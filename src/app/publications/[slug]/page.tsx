@@ -1,4 +1,3 @@
-import { PublicationMediaPreview } from "@/components/PublicationsWithSearch";
 import { getPublication, getPublications } from "@/lib/content";
 import {
   publicationHref,
@@ -13,7 +12,11 @@ import {
   jsonLdProps,
   publicationSchema,
 } from "@/lib/structured-data";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import CopyCitation from "@/components/publications/CopyCitation";
+import FigureGallery from "@/components/publications/FigureGallery";
+import { buttonVariants } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -118,7 +121,7 @@ export default async function PublicationPage({ params }: Params) {
   const venue = publicationVenue(publication);
 
   return (
-    <article className="page-shell">
+    <article className="page-shell gap-14">
       <script
         {...jsonLdProps({
           "@context": "https://schema.org",
@@ -135,80 +138,86 @@ export default async function PublicationPage({ params }: Params) {
         )}
       />
 
-      <nav aria-label="Breadcrumb" className="-mb-2">
-        <Link
-          href={`/publications#${slug}`}
-          className="link-ink inline-flex items-center gap-1.5 text-sm font-semibold"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          All publications
-        </Link>
-      </nav>
+      <div className="flex flex-col gap-8">
+        <nav aria-label="Breadcrumb">
+          <Link
+            href={`/publications#${slug}`}
+            className="press text-muted-foreground hover:text-foreground inline-flex h-9 items-center gap-1.5 rounded-[10px] pr-3 text-sm font-medium"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            All publications
+          </Link>
+        </nav>
 
-      <header className="flex max-w-3xl flex-col gap-4">
-        <p className="text-muted-foreground text-sm font-medium">
-          {publication.type} · {publication.year} · {publication.status}
-        </p>
-        <h1 className="font-serif text-3xl leading-[1.1] font-normal text-balance sm:text-4xl">
-          {publication.title}
-        </h1>
-        <p className="text-base leading-relaxed">{publication.authors}</p>
-        {venue && (
-          <p className="text-muted-foreground text-sm">
-            {venue}
-            {publication.journalQuartile
-              ? ` · ${publication.journalQuartile}`
-              : ""}
-            {publication.impactFactor
-              ? ` · IF ${publication.impactFactor}`
-              : ""}
+        <header className="flex max-w-4xl flex-col gap-5">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="chip">{publication.type}</span>
+            <span
+              className={
+                publication.status === "Published" || publication.status === "Accepted"
+                  ? "chip chip-accent"
+                  : "chip"
+              }
+            >
+              {publication.status}
+            </span>
+            <span className="mono-label ml-1">{publication.year}</span>
           </p>
-        )}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {link && (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-ink inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
-            >
-              {link.label}
-              <ExternalLink className="size-3.5" aria-hidden />
-            </a>
+          <h1 className="text-[clamp(1.9rem,1.1rem+2.6vw,3.2rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">
+            {publication.title}
+          </h1>
+          <p className="text-lg leading-relaxed">{publication.authors}</p>
+          {venue && (
+            <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="text-foreground/85 font-medium">{venue}</span>
+              {publication.journalQuartile && (
+                <span className="font-mono text-sm text-[hsl(var(--accent-ink))]">
+                  {publication.journalQuartile}
+                </span>
+              )}
+              {publication.impactFactor && (
+                <span className="mono-label">IF {publication.impactFactor}</span>
+              )}
+            </p>
           )}
-          {publication.doi && publication.preprint && (
-            <a
-              href={publication.preprint}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium"
-            >
-              Preprint
-              <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          )}
-        </div>
-      </header>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            {link && (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ size: "lg" }))}
+              >
+                {link.label}
+                <ArrowUpRight aria-hidden />
+              </a>
+            )}
+            {publication.doi && publication.preprint && (
+              <a
+                href={publication.preprint}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              >
+                Preprint
+                <ArrowUpRight aria-hidden />
+              </a>
+            )}
+          </div>
+        </header>
+      </div>
 
       {item.media.length > 0 && (
-        <section
-          aria-label="Figures"
-          className="record-surface flex justify-center rounded-lg p-6"
-        >
-          <PublicationMediaPreview
-            media={item.media}
-            title={publication.title}
-          />
+        <section aria-label="Figures">
+          <FigureGallery media={item.media} title={publication.title} />
         </section>
       )}
 
-      <section aria-labelledby="cite-heading" className="flex flex-col gap-3">
+      <section aria-labelledby="cite-heading" className="flex flex-col gap-4">
         <h2 id="cite-heading" className="section-title">
           cite
         </h2>
-        <p className="record-surface rounded-lg p-4 font-mono text-sm leading-relaxed break-words select-all">
-          {citation(publication)}
-        </p>
+        <CopyCitation text={citation(publication)} />
       </section>
     </article>
   );

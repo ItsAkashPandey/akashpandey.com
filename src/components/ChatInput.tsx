@@ -1,5 +1,6 @@
-import { LoaderCircle, SendHorizontal, Trash } from "lucide-react";
+import { SendHorizontal, Trash } from "lucide-react";
 import { useEffect, useRef } from "react";
+import ThinkingOrb from "./fx/ThinkingOrb";
 import { Button } from "./ui/Button";
 
 interface ChatInputProps {
@@ -43,15 +44,15 @@ export default function ChatInput({
         event.preventDefault();
         onSubmit();
       }}
-      className="kasi-divider border-t px-3 py-3"
+      className="kasi-divider border-t-[0.5px] px-3 py-3"
     >
-      <div className="bg-background/70 focus-within:ring-ink/20 border-border/60 flex items-end gap-2 rounded-lg border p-2 shadow-sm ring-0 transition focus-within:ring-4">
+      <div className="bg-card flex items-end gap-2 rounded-[16px] p-1.5 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16)] transition-shadow focus-within:shadow-[0_0_0_1.5px_hsl(var(--ring)),0_0_0_4px_hsl(var(--ring)/0.14)]">
         <Button
           title="Clear chat"
           aria-label="Clear chat"
           variant="ghost"
           onClick={onClearChat}
-          className="text-tone-rose hover:bg-tone-rose/10 size-10 shrink-0 rounded-md"
+          className="text-muted-foreground hover:text-foreground size-10 shrink-0 rounded-[12px]"
           disabled={!canClear || isLoading}
           type="button"
         >
@@ -87,12 +88,12 @@ export default function ChatInput({
           title="Send message"
           aria-label="Send message"
           variant="default"
-          className="size-10 shrink-0 rounded-md"
+          className="size-10 shrink-0 rounded-[12px]"
           disabled={input.trim().length === 0 || isLoading}
           type="submit"
         >
           {isLoading ? (
-            <LoaderCircle className="size-4 animate-spin" />
+            <ThinkingOrb variant="orbit" size={20} className="text-primary-foreground" />
           ) : (
             <SendHorizontal className="size-4" />
           )}

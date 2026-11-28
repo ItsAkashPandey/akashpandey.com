@@ -3,13 +3,14 @@
 import { sendEmail } from "@/lib/actions";
 import { ContactFormSchema } from "@/lib/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { SubmitErrorHandler, SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import ThinkingOrb from "./fx/ThinkingOrb";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { Textarea } from "./ui/Textarea";
@@ -56,6 +57,19 @@ export default function ContactForm() {
     });
   };
 
+  // A wrong field shakes as well as turning red; the form then focuses it.
+  const handleInvalid: SubmitErrorHandler<Inputs> = (fieldErrors) => {
+    const names = Object.keys(fieldErrors);
+    names.forEach((name) => {
+      const field = document.getElementById(name)?.parentElement;
+      if (!field) return;
+      field.classList.remove("shake");
+      void field.offsetWidth;
+      field.classList.add("shake");
+      window.setTimeout(() => field.classList.remove("shake"), 700);
+    });
+  };
+
   const handleFormSubmit: SubmitHandler<Inputs> = async (data) => {
     try {
       const result = await sendEmail(data, {
@@ -98,7 +112,7 @@ export default function ContactForm() {
 
   return (
     <form
-      onSubmit={handleSubmit(handleFormSubmit)}
+      onSubmit={handleSubmit(handleFormSubmit, handleInvalid)}
       className="contact-surface record-surface relative"
       noValidate
     >
@@ -115,7 +129,7 @@ export default function ContactForm() {
 
       <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
         <div className="min-h-20">
-          <label htmlFor="name" className="mb-2 block text-sm font-semibold">
+          <label htmlFor="name" className="mb-2 block text-sm font-medium">
             Name
           </label>
           <Input
@@ -123,7 +137,6 @@ export default function ContactForm() {
             type="text"
             placeholder="Your name"
             autoComplete="name"
-            className="bg-background/55 h-11"
             {...describedBy("name")}
             {...register("name")}
           />
@@ -131,7 +144,7 @@ export default function ContactForm() {
         </div>
 
         <div className="min-h-20">
-          <label htmlFor="email" className="mb-2 block text-sm font-semibold">
+          <label htmlFor="email" className="mb-2 block text-sm font-medium">
             Email
           </label>
           <Input
@@ -139,7 +152,6 @@ export default function ContactForm() {
             type="email"
             placeholder="you@example.com"
             autoComplete="email"
-            className="bg-background/55 h-11"
             {...describedBy("email")}
             {...register("email")}
           />
@@ -147,7 +159,7 @@ export default function ContactForm() {
         </div>
 
         <div className="min-h-44 sm:col-span-2">
-          <label htmlFor="message" className="mb-2 block text-sm font-semibold">
+          <label htmlFor="message" className="mb-2 block text-sm font-medium">
             Message
           </label>
           <Textarea
@@ -155,7 +167,7 @@ export default function ContactForm() {
             rows={4}
             placeholder="Drop your message here."
             autoComplete="off"
-            className="ios-prevent-zoom bg-background/55 min-h-36 resize-y"
+            className="ios-prevent-zoom min-h-40 resize-y"
             {...describedBy("message")}
             {...register("message")}
           />
@@ -174,10 +186,10 @@ export default function ContactForm() {
         </>
       )}
 
-      <div className="border-border/60 mt-5 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-4 pt-5 shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.12)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground text-xs">
           By sending this, you agree to the{" "}
-          <Link href="/privacy" className="link font-semibold">
+          <Link href="/privacy" className="link font-medium underline underline-offset-4">
             privacy&nbsp;policy
           </Link>
           .
@@ -187,15 +199,17 @@ export default function ContactForm() {
           disabled={
             isSubmitting || Boolean(TURNSTILE_SITE_KEY && !turnstileToken)
           }
-          className="h-11 w-full px-6 disabled:opacity-50 sm:w-auto sm:min-w-44"
+          size="lg"
+          aria-busy={isSubmitting || undefined}
+          className="w-full sm:w-auto sm:min-w-48"
         >
-          <span className="flex items-center gap-2">
-            <span>{isSubmitting ? "Sending..." : "Send message"}</span>
+          <span className="flex items-center gap-2.5">
             {isSubmitting ? (
-              <LoaderCircle className="size-4 animate-spin" />
+              <ThinkingOrb variant="flow" size={20} className="text-primary-foreground" />
             ) : (
-              <Send className="size-4" />
+              <Send className="size-4" aria-hidden />
             )}
+            <span>{isSubmitting ? "Sending" : "Send message"}</span>
           </span>
         </Button>
       </div>

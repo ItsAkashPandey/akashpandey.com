@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityCard } from "./ActivityCard";
+import ThinkingOrb from "./fx/ThinkingOrb";
 import { LegendIcon, PlateIcon, ShootIcon } from "./icons/FieldIcons";
 import TimelineBar from "./TimelineBar";
 import { Button } from "./ui/Button";
@@ -322,7 +323,7 @@ export default function ProgressiveActivitiesList({
       <div
         role="search"
         aria-label="Filter activities"
-        className="filter-rail rounded-lg p-4 lg:sticky lg:top-24"
+        className="filter-rail rounded-[20px] p-4 lg:sticky lg:top-24"
       >
         <div className="border-border/50 mb-4 flex items-center justify-between gap-3 border-b pb-4">
           <div>
@@ -372,7 +373,7 @@ export default function ProgressiveActivitiesList({
                 onChange={(event) =>
                   updateFilters({ query: event.target.value })
                 }
-                className="border-border/60 bg-background/70 h-10 rounded-lg pl-10 text-sm shadow-none"
+                className="h-10 pl-10 text-sm"
               />
             </div>
           </div>
@@ -391,10 +392,10 @@ export default function ProgressiveActivitiesList({
                     aria-pressed={selected}
                     onClick={() => updateFilters({ focus })}
                     className={cn(
-                      "group flex min-w-0 items-center gap-2.5 rounded-lg border p-2 text-left transition-colors",
+                      "press group flex min-w-0 items-center gap-2.5 rounded-[12px] p-2 text-left transition-[background-color,box-shadow]",
                       selected
-                        ? "border-foreground/25 bg-foreground/[0.055] shadow-sm"
-                        : "hover:border-border/70 hover:bg-muted/55 border-transparent",
+                        ? "bg-foreground/[0.06] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.16)]"
+                        : "hover:bg-foreground/[0.035]",
                     )}
                   >
                     <span
@@ -406,14 +407,14 @@ export default function ProgressiveActivitiesList({
                       <Icon className="size-[1.15rem]" strokeWidth={1.5} />
                     </span>
                     <span className="hidden min-w-0 lg:block">
-                      <span className="block truncate text-xs font-semibold">
+                      <span className="block truncate text-[13px] font-medium">
                         {option.label}
                       </span>
-                      <span className="text-muted-foreground block text-[11px]">
+                      <span className="text-muted-foreground block font-mono text-[11px]">
                         {focusCounts[focus]} items
                       </span>
                     </span>
-                    <span className="truncate text-[11px] font-semibold lg:hidden">
+                    <span className="truncate text-xs font-medium lg:hidden">
                       {option.short}
                     </span>
                   </button>
@@ -433,7 +434,7 @@ export default function ProgressiveActivitiesList({
               >
                 <SelectTrigger
                   id="activity-year-filter"
-                  className="border-border/60 bg-background/70 h-10 w-full rounded-lg shadow-none"
+                  className="h-10 w-full"
                 >
                   <CalendarDays className="text-muted-foreground mr-2 size-3.5 shrink-0" />
                   <SelectValue />
@@ -461,7 +462,7 @@ export default function ProgressiveActivitiesList({
               >
                 <SelectTrigger
                   id="activity-sort-filter"
-                  className="border-border/60 bg-background/70 h-10 w-full rounded-lg shadow-none"
+                  className="h-10 w-full"
                 >
                   <ArrowUpDown className="text-muted-foreground mr-2 size-3.5 shrink-0" />
                   <SelectValue />
@@ -479,7 +480,8 @@ export default function ProgressiveActivitiesList({
       <div className="flex min-w-0 flex-col gap-5">
         <section className="relative z-10 flex min-w-0 flex-col gap-6">
           {filteredActivities.length === 0 ? (
-            <div className="bg-muted/55 text-muted-foreground flex flex-col items-center gap-3 rounded-lg px-6 py-16 text-center text-sm">
+            <div className="text-muted-foreground flex flex-col items-center gap-4 rounded-[24px] bg-foreground/[0.03] px-6 py-16 text-center text-sm">
+              <ThinkingOrb variant="scan" size={64} paused className="text-foreground/50" />
               No activities match these filters.
               <Button
                 type="button"
@@ -496,7 +498,7 @@ export default function ProgressiveActivitiesList({
                 key={activity.slug}
                 id={activity.slug}
                 className={cn(
-                  "scroll-mt-24 rounded-lg transition-shadow duration-700",
+                  "scroll-mt-24 rounded-[24px] transition-shadow duration-700",
                   highlighted === activity.slug &&
                     "ring-ink/60 ring-offset-background ring-2 ring-offset-4",
                 )}
@@ -521,15 +523,14 @@ export default function ProgressiveActivitiesList({
                     Math.min(count + BATCH_SIZE, filteredActivities.length),
                   )
                 }
-                className="rounded-lg"
               >
                 Load more
               </Button>
             </div>
           ) : filteredActivities.length > 0 ? (
             <div className="flex flex-col items-center gap-3 py-8">
-              <div className="from-primary/20 h-12 w-px bg-gradient-to-b to-transparent" />
-              <p className="text-muted-foreground text-xs font-medium">
+              <span className="bg-foreground/15 h-12 w-px" aria-hidden />
+              <p className="text-muted-foreground font-mono text-xs">
                 {filters.sort === "newest"
                   ? "You've reached the beginning."
                   : "You've reached the latest."}

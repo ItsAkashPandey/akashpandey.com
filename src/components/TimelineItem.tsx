@@ -22,7 +22,7 @@ export default function TimelineItem({ experience }: Props) {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="timeline-mark flex size-9 items-center justify-center overflow-hidden rounded-full transition-transform duration-200 hover:scale-[1.04] sm:size-10"
+              className="timeline-mark flex size-9 items-center justify-center overflow-hidden rounded-[10px] bg-white shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.14),var(--e-1)] transition-transform duration-200 hover:scale-[1.04] sm:size-10"
             >
               <Image
                 src={logoSrc}
@@ -36,12 +36,12 @@ export default function TimelineItem({ experience }: Props) {
         })}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-start gap-1.5">
-        <h3 className="text-[15px] leading-tight font-bold tracking-normal">
+        <h3 className="text-base leading-tight font-semibold tracking-[-0.01em]">
           <Link
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="hover:text-ink w-fit transition-colors"
+            className="w-fit transition-colors hover:text-[hsl(var(--accent-ink))]"
           >
             {name}
           </Link>
@@ -50,21 +50,21 @@ export default function TimelineItem({ experience }: Props) {
           {positions.map((position) => (
             <div key={`${position.title}-${position.start}`}>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <p className="text-muted-foreground min-w-0 text-sm leading-tight font-semibold">
+                <p className="text-foreground/80 min-w-0 text-sm leading-tight font-medium">
                   {position.title}
                 </p>
-                <p className="text-muted-foreground text-xs tabular-nums">
+                <p className="text-muted-foreground font-mono text-xs tabular-nums">
                   <span>{position.start}</span>
-                  <span>{" - "}</span>
+                  <span>{" – "}</span>
                   <span>{position.end ?? "Present"}</span>
                 </p>
               </div>
               {position.description && (
-                <ul className="mt-1.5 ml-4 list-outside list-disc space-y-0.5">
+                <ul className="marker:text-foreground/30 mt-2 ml-4 list-outside list-disc space-y-1">
                   {position.description.map((desc, i) => (
                     <li
                       key={i}
-                      className="text-muted-foreground max-w-none pr-0 text-sm leading-snug sm:pr-2"
+                      className="text-muted-foreground max-w-[68ch] pr-0 text-sm leading-relaxed sm:pr-2"
                     >
                       {desc}
                     </li>

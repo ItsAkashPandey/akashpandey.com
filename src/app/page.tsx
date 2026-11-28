@@ -1,47 +1,22 @@
-import Activities from "@/components/Activities";
-import ChatPromptButton from "@/components/ChatPromptButton";
+import { getActivityListItems } from "@/components/Activities";
+import PaperCollage, { type CollageScene } from "@/components/collage/PaperCollage";
 import Experience from "@/components/Experience";
 import PlacesGlobe from "@/components/globe/PlacesGlobe";
-import LinkWithIcon from "@/components/LinkWithIcon";
-import SectionHeading from "@/components/SectionHeading";
-import SkillLogoTile from "@/components/SkillLogoTile";
+import ActivityReel from "@/components/home/ActivityReel";
+import BandStack from "@/components/home/BandStack";
+import HeroActions from "@/components/home/HeroActions";
+import KasiDemo from "@/components/home/KasiDemo";
+import PublicationsShowcase from "@/components/home/PublicationsShowcase";
+import ToolsBento from "@/components/home/ToolsBento";
+import SectionLink from "@/components/SectionLink";
 import Socials from "@/components/Socials";
-import SwipeCards from "@/components/SwipeCards";
-import { Badge } from "@/components/ui/Badge";
-import { buttonVariants } from "@/components/ui/Button";
 import homeContent from "@/data/home.json";
-import {
-  getAllTools,
-  getCareer,
-  getEducation,
-  getPublications,
-} from "@/lib/content";
-import {
-  publicationHref,
-  publicationLink,
-  toolSlug,
-} from "@/lib/content-utils";
+import { getCareer, getEducation } from "@/lib/content";
+import { activityHref, formatActivityDate } from "@/lib/content-utils";
 import { buildGlobeData } from "@/lib/globe-data";
-import { getPhotos } from "@/lib/photos";
+import { getPhoto } from "@/lib/photos";
 import { jsonLdProps, profilePageSchema } from "@/lib/structured-data";
-import { cn } from "@/lib/utils";
-import { ArrowRightIcon, ExternalLink, FileDown, Wrench } from "lucide-react";
-import Link from "next/link";
 import { Fragment } from "react";
-
-const RECENT_COUNT = 2;
-
-const FEATURED_SKILLS = [
-  "Python",
-  "LaTeX",
-  "Google Earth Engine",
-  "QGIS",
-  "CloudCompare",
-  "PhenoCam",
-  "Trinity F90+",
-  "Weather Station",
-  "FARO TLS",
-];
 
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
@@ -67,7 +42,6 @@ function CurrentRoles() {
   return roles.map((role, index) => (
     <Fragment key={`${role.title}-${role.org}`}>
       {index > 0 && (index === roles.length - 1 ? " and " : ", ")}
-      {/* Keeps "Co-Director" from breaking at its hyphen. */}
       <span className="whitespace-nowrap">{role.title}</span> at {role.org}
     </Fragment>
   ));
@@ -82,254 +56,264 @@ function latestDegree() {
   }`;
 }
 
-const SkillTile = ({
-  skill,
-}: {
-  skill: ReturnType<typeof getAllTools>[number];
-}) => (
-  <Link
-    href={`/skills#${toolSlug(skill.name)}`}
-    className="group/tool flex flex-col items-center gap-1.5 transition-transform duration-200 hover:-translate-y-0.5 sm:gap-2"
-  >
-    <SkillLogoTile
-      logo={skill.logo}
-      name={skill.name}
-      className="size-11 sm:size-16"
-      imageClassName="p-1.5 sm:p-2.5"
-    />
-    <span className="text-foreground/85 max-w-[76px] text-center text-[11px] leading-tight font-semibold sm:max-w-[110px] sm:text-sm">
-      {skill.name}
-    </span>
-  </Link>
-);
+const ALMORA = "/Almora_Phenocam_Installation";
+const KVK = "/PhenoCam_Installation_KVK";
+
+const seasonScenes: CollageScene[] = [
+  {
+    id: "mast",
+    title: "A camera on a mast",
+    body: "A PhenoCam photographs the same patch of crop or forest through the day, every day of the season. At KVK Dhanauri it sits about 6.5 m up, facing north to keep direct sun out of the frame.",
+    paper: "#d6ecdf",
+    pieces: [
+      { kind: "strip", text: "a camera on a mast", size: "lg", x: 40, y: 7, rotate: -2, m: { x: 5, y: 4, rotate: -2 } },
+      {
+        kind: "sticker",
+        photo: getPhoto(`${KVK}/9.webp`),
+        alt: "PhenoCam and sensor boxes on a lattice mast against the sky",
+        aspect: 4 / 5,
+        tape: "top",
+        x: 7,
+        y: 12,
+        w: 29,
+        rotate: -3,
+        m: { x: 5, y: 17, w: 48, rotate: -3 },
+      },
+      {
+        kind: "sticker",
+        photo: getPhoto(`${KVK}/1.webp`),
+        alt: "A wheat field at KVK Dhanauri with the camera tower at its edge",
+        tape: "corner",
+        x: 44,
+        y: 27,
+        w: 43,
+        rotate: 2.5,
+        m: { x: 30, y: 50, w: 64, rotate: 2.5 },
+      },
+      { kind: "strip", text: "6.5 m up, facing north", size: "sm", x: 52, y: 80, rotate: 1.5, m: { x: 26, y: 88, rotate: 1.5 } },
+      { kind: "doodle", shape: "arrow", x: 32, y: 56, w: 13, rotate: 8, m: { x: 54, y: 30, w: 26, rotate: 40 } },
+    ],
+  },
+  {
+    id: "number",
+    title: "Every frame, one number",
+    body: "Each photo is reduced to how green the canopy in it is, so a season of pictures becomes a long column of greenness values, one per frame.",
+    paper: "#d9e5f3",
+    pieces: [
+      {
+        kind: "sticker",
+        photo: getPhoto(`${ALMORA}/3.webp`),
+        alt: "A PhenoCam frame of pine and oak canopy at Sitlakhet, Almora",
+        tape: "top",
+        x: 6,
+        y: 13,
+        w: 42,
+        rotate: -2,
+        m: { x: 5, y: 8, w: 72, rotate: -2 },
+      },
+      { kind: "doodle", shape: "arrow", x: 46, y: 30, w: 12, rotate: 4, m: { x: 58, y: 44, w: 24, rotate: 70 } },
+      { kind: "dots", count: 30, text: "one value per photo", x: 59, y: 16, w: 32, rotate: 2, m: { x: 30, y: 52, w: 62, rotate: 2 } },
+      { kind: "strip", text: "every frame, one number", size: "lg", x: 22, y: 74, rotate: -1.5, m: { x: 4, y: 88, rotate: -1.5 } },
+    ],
+  },
+  {
+    id: "curve",
+    title: "A season, one curve",
+    body: "Plotted across the season, the values trace green-up, peak and senescence. My wheat paper compares those dates with the ones Sentinel-2 and PlanetScope give for the same fields.",
+    paper: "#f2e2d6",
+    pieces: [
+      { kind: "curve", x: 6, y: 16, w: 56, rotate: -1, m: { x: 4, y: 14, w: 92, rotate: -1 } },
+      {
+        kind: "sticker",
+        photo: getPhoto("/publications/wheat-phenology/graphical-abstract.webp"),
+        alt: "Graphical abstract of the wheat phenology paper",
+        aspect: 1,
+        tape: "corner",
+        x: 66,
+        y: 9,
+        w: 27,
+        rotate: 4,
+        m: { x: 52, y: 52, w: 42, rotate: 4 },
+      },
+      { kind: "strip", text: "a season, one curve", size: "lg", x: 8, y: 75, rotate: 1, m: { x: 4, y: 88, rotate: 1 } },
+      { kind: "strip", text: "vs Sentinel-2 and PlanetScope", size: "sm", x: 52, y: 64, rotate: -2, m: { x: 4, y: 60, rotate: -2 } },
+      { kind: "doodle", shape: "loop", x: 25, y: 4, w: 16, rotate: -6, m: { x: 30, y: 6, w: 30, rotate: -6 } },
+    ],
+  },
+];
 
 export default function Home() {
   const { introduction, portraits } = homeContent;
-  const tools = getAllTools();
-  const featuredSkills = FEATURED_SKILLS.map((name) =>
-    tools.find((tool) => tool.name === name),
-  ).filter((tool) => tool !== undefined);
-  const recentPublications = getPublications()
-    .filter((publication) => publication.status === "Published")
-    .sort((a, b) => b.year - a.year)
-    .slice(0, RECENT_COUNT);
+  const reel = getActivityListItems()
+    .filter((activity) => activity.photos.length > 0)
+    .slice(0, 9)
+    .map((activity) => ({
+      slug: activity.slug,
+      name: activity.name,
+      date: activity.date,
+      dateLabel: formatActivityDate(activity.date, { month: "short", year: "numeric" }),
+      location: activity.location,
+      photo: getPhoto(activity.photos[0].src),
+      fieldwork: activity.kind === "fieldwork",
+    }));
+
+  const bands = [
+    {
+      id: "visible",
+      label: "Visible",
+      note: "Visible light: pine and oak canopy, with an early-flowering Rhododendron kept in view.",
+      photo: getPhoto(`${ALMORA}/3.webp`),
+      alt: "PhenoCam frame of a pine and oak forest canopy in visible light",
+    },
+    {
+      id: "nir",
+      label: "Near-infrared",
+      note: "Near-infrared: the same view through the camera's infrared channel.",
+      photo: getPhoto(`${ALMORA}/4.webp`),
+      alt: "The same canopy recorded in near-infrared",
+    },
+    {
+      id: "false-colour",
+      label: "False colour",
+      note: "False colour: the same frame mapped onto a colour scale.",
+      photo: getPhoto(`${ALMORA}/5.webp`),
+      alt: "The same canopy as a false-colour image",
+    },
+  ];
 
   return (
-    <article className="mx-auto mt-6 flex w-full max-w-6xl flex-col gap-10 pb-16 sm:mt-8 sm:gap-12">
+    <article className="flex w-full flex-col pb-10">
       <script {...jsonLdProps(profilePageSchema)} />
-      <section className="record-surface relative flex flex-col gap-1 overflow-hidden rounded-lg p-3 sm:p-5">
-        <div className="flex flex-col gap-6 px-2 py-2 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-10 sm:px-4 sm:py-4">
-          <SwipeCards
-            photos={getPhotos(portraits)}
-            alt="Akash Kumar"
-            priority
-            className="mx-auto shrink-0 sm:mx-0"
-          />
 
-          <div className="flex min-w-0 flex-1 flex-col items-center text-center sm:max-w-3xl sm:items-start sm:text-left">
-            <h1 className="title text-[1.9rem] leading-tight text-balance sm:text-[2.6rem]">
-              {introduction.greeting}
-              <span
-                aria-hidden
-                className="ml-2 inline-block origin-bottom-right hover:animate-[wave_1.3s_ease-in-out]"
-              >
-                👋
-              </span>
-            </h1>
-
-            <p className="mt-3 max-w-xl text-lg leading-snug font-medium text-balance sm:text-xl">
-              {introduction.lede}
-            </p>
-
-            <p className="text-muted-foreground mx-auto mt-3 max-w-2xl text-sm text-balance sm:mx-0 sm:text-base">
-              <span className="text-foreground font-semibold">
-                {introduction.name}
-              </span>
-              , <CurrentRoles />. {latestDegree()}.
-            </p>
-
-            <div className="mx-auto w-full max-w-md sm:mx-0">
-              <ChatPromptButton chatPrompt={introduction.chatPrompt} />
-            </div>
-
-            <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-3 sm:justify-start sm:gap-4">
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener"
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "h-9 px-3 text-sm sm:h-10 sm:px-4",
-                )}
-              >
-                <span className="font-semibold">Resume</span>
-                <FileDown className="size-4" aria-hidden />
-              </a>
-              <Socials />
-            </div>
-          </div>
+      {/* ------------------------------------------------------------ hero */}
+      <section
+        aria-labelledby="hero-heading"
+        className="grid items-center gap-10 pt-10 pb-16 sm:pt-14 lg:min-h-[calc(100svh-var(--header-h)-12px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-4 lg:pt-6 lg:pb-12"
+      >
+        <div className="flex flex-col items-start gap-7">
+          <h1 id="hero-heading" className="display">
+            {introduction.greeting}
+            <span
+              aria-hidden
+              className="ml-3 inline-block origin-[70%_80%] text-[0.72em] motion-safe:hover:animate-[wave_1.3s_ease-in-out]"
+            >
+              👋
+            </span>
+          </h1>
+          <p className="max-w-[30ch] text-xl leading-snug font-medium tracking-[-0.015em] sm:text-2xl">
+            {introduction.lede}
+          </p>
+          <p className="text-muted-foreground max-w-[56ch] text-base leading-relaxed">
+            <span className="text-foreground font-medium">{introduction.name}</span>
+            , <CurrentRoles />. {latestDegree()}.
+          </p>
+          <HeroActions />
+          <Socials />
         </div>
+
+        <BandStack
+          bands={bands}
+          portrait={getPhoto(portraits[0])}
+          href={activityHref("almora-phenomet-2026")}
+          caption="PhenoCam at Sitlakhet, Almora, February 2026"
+        />
       </section>
 
-      {/* No content-visibility on these sections. It held 640px for each
-          until scrolled near, but on a phone they run to 2,000px, so a jump
-          down the page landed in the wrong place and slid away. Skipping
-          them saved no measurable time. */}
+      {/* ----------------------------------------------------- the path */}
       <section
         id="experience"
-        className="paper-band paper-band--sage scroll-mt-20"
+        aria-labelledby="path-heading"
+        className="grid scroll-mt-24 gap-8 py-16 sm:py-24 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16"
       >
-        <div className="flex flex-col gap-5">
-          <SectionHeading title="the path so far" />
+        <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
+          <h2 id="path-heading" className="section-title">
+            the path so far
+          </h2>
+          <p className="text-muted-foreground max-w-[40ch]">
+            Where I have worked and studied, newest first. Each place has a pin on the map.
+          </p>
+        </div>
+        <div className="min-w-0">
           <Experience />
         </div>
       </section>
 
-      <section className="paper-band paper-band--paper">
-        <div className="flex flex-col gap-7">
-          <SectionHeading
-            title="skills & tools"
-            detail={
-              <Badge variant="secondary" className="text-xs">
-                {tools.length}
-              </Badge>
-            }
-            action={
-              <LinkWithIcon
-                href="/skills"
-                position="right"
-                icon={<ArrowRightIcon className="size-5" />}
-                text="view all"
-              />
-            }
-          />
+      {/* ------------------------------------------------- collage explainer */}
+      <div className="py-16 sm:py-24">
+        <PaperCollage
+          id="season"
+          heading="how a season becomes a curve"
+          intro="What my PhenoCam work does, in three cuts of paper."
+          scenes={seasonScenes}
+        />
+      </div>
 
-          <div className="relative overflow-hidden py-1">
-            <div className="relative z-10 flex flex-col gap-6">
-              <div className="flex flex-wrap justify-center gap-1.5 sm:gap-6">
-                {featuredSkills.slice(0, 5).map((skill) => (
-                  <SkillTile key={skill.name} skill={skill} />
-                ))}
-              </div>
-              <div className="flex flex-wrap justify-center gap-1.5 sm:gap-6">
-                {featuredSkills.slice(5).map((skill) => (
-                  <SkillTile key={skill.name} skill={skill} />
-                ))}
-              </div>
-            </div>
+      {/* ---------------------------------------------------- publications */}
+      <section aria-labelledby="papers-heading" className="flex flex-col gap-10 py-16 sm:py-24">
+        <div className="section-heading">
+          <h2 id="papers-heading" className="section-title">
+            recent publications
+          </h2>
+          <SectionLink href="/publications">All publications</SectionLink>
+        </div>
+        <PublicationsShowcase />
+      </section>
 
-            <div className="text-muted-foreground mt-6 flex items-center justify-center gap-2 text-center text-sm">
-              <Wrench className="size-4 shrink-0" aria-hidden />
-              <span>
-                and more across UAVs, surveying, GIS and civil engineering
-              </span>
-            </div>
+      {/* ------------------------------------------------------- activities */}
+      <section aria-labelledby="reel-heading" className="flex flex-col gap-8 py-16 sm:py-24">
+        <div className="section-heading">
+          <div className="flex flex-col gap-3">
+            <h2 id="reel-heading" className="section-title">
+              recent activities
+            </h2>
+            <p className="text-muted-foreground max-w-[48ch]">
+              Field visits, talks and startup events, newest first.{" "}
+              <SectionLink href="/activities" inline>
+                See all of them
+              </SectionLink>
+            </p>
           </div>
         </div>
+        <ActivityReel items={reel} />
       </section>
 
-      <section className="paper-band paper-band--blue">
-        <div className="flex flex-col gap-7">
-          <SectionHeading
-            title="recent publications"
-            action={
-              <LinkWithIcon
-                href="/publications"
-                position="right"
-                icon={<ArrowRightIcon className="size-5" />}
-                text="view all"
-              />
-            }
-          />
-          <div className="flex flex-col gap-4">
-            {recentPublications.map((publication) => {
-              const link = publicationLink(publication);
-              return (
-                <div
-                  key={publication.id}
-                  className="border-border/70 border-b py-5 last:border-b-0"
-                >
-                  <div className="flex flex-col gap-3">
-                    <h3 className="text-base leading-snug font-semibold">
-                      <Link
-                        href={publicationHref(publication.slug)}
-                        className="hover:text-ink transition-colors"
-                      >
-                        {publication.title}
-                      </Link>
-                    </h3>
-                    <p className="text-muted-foreground text-sm">
-                      {publication.authors}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary" className="text-[11px]">
-                        {publication.type}
-                      </Badge>
-                      {(publication.journal || publication.conference) && (
-                        <Badge variant="outline" className="text-xs">
-                          {publication.journal || publication.conference}
-                        </Badge>
-                      )}
-                      <Badge variant="outline" className="text-xs">
-                        {publication.year}
-                      </Badge>
-                      {publication.journalQuartile && (
-                        <Badge className="bg-tone-green/10 text-tone-green text-xs">
-                          {publication.journalQuartile}
-                        </Badge>
-                      )}
-                    </div>
-                    {link && (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-ink inline-flex w-fit items-center gap-2 text-sm font-medium underline-offset-4 transition-colors hover:underline"
-                      >
-                        <span>{link.label}</span>
-                        <ExternalLink className="size-3.5" aria-hidden />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* ------------------------------------------------------------ tools */}
+      <section aria-labelledby="tools-heading" className="flex flex-col gap-10 py-16 sm:py-24">
+        <div className="section-heading">
+          <h2 id="tools-heading" className="section-title">
+            skills &amp; tools
+          </h2>
+          <SectionLink href="/skills">Every tool</SectionLink>
         </div>
+        <ToolsBento />
       </section>
 
-      <section className="paper-band paper-band--coral">
-        <div className="flex flex-col gap-7">
-          <SectionHeading
-            title="recent activities"
-            action={
-              <LinkWithIcon
-                href="/activities"
-                position="right"
-                icon={<ArrowRightIcon className="size-5" />}
-                text="view all"
-              />
-            }
-          />
-          <Activities limit={RECENT_COUNT} />
+      {/* ------------------------------------------------------------- Kasi */}
+      <section
+        aria-labelledby="kasi-heading"
+        className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-14"
+      >
+        <div className="flex flex-col gap-4">
+          <h2 id="kasi-heading" className="section-title">
+            ask kasi
+          </h2>
+          <p className="text-muted-foreground max-w-[40ch]">
+            {introduction.chatPrompt}. Kasi answers from the same papers,
+            activities and tools you see on this site, and links you to them.
+          </p>
         </div>
+        <KasiDemo />
       </section>
 
-      <section className="paper-band paper-band--blue">
-        <div className="flex flex-col gap-7">
-          <SectionHeading
-            title="places along the way"
-            action={
-              <LinkWithIcon
-                href="/contact#map"
-                position="right"
-                icon={<ArrowRightIcon className="size-5" />}
-                text="full map"
-              />
-            }
-          />
-          <PlacesGlobe data={buildGlobeData()} />
+      {/* ------------------------------------------------------------ globe */}
+      <section aria-labelledby="places-heading" className="flex flex-col gap-8 py-16 sm:py-24">
+        <div className="section-heading">
+          <h2 id="places-heading" className="section-title">
+            places along the way
+          </h2>
+          <SectionLink href="/contact#map">Full map</SectionLink>
         </div>
+        <PlacesGlobe data={buildGlobeData()} />
       </section>
     </article>
   );

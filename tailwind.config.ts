@@ -10,9 +10,13 @@ const config: Config = {
   theme: {
     extend: {
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xs: "6px",
+        sm: "8px",
+        md: "10px",
+        lg: "12px",
+        xl: "16px",
+        "2xl": "24px",
+        "3xl": "28px",
       },
       colors: {
         background: "hsl(var(--background))",
@@ -68,7 +72,13 @@ const config: Config = {
       },
       fontFamily: {
         sans: "var(--font-sans)",
-        serif: "var(--font-serif)",
+        mono: "var(--font-mono)",
+        // Kept as an alias so any stray font-serif renders in the one sans.
+        serif: "var(--font-sans)",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
+        in: "cubic-bezier(0.4, 0, 1, 1)",
       },
       keyframes: {
         "accordion-down": {
@@ -79,15 +89,11 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "smooth-bounce": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-15%)" },
-        },
+
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "smooth-bounce": "smooth-bounce 1s ease-in-out infinite",
+        "accordion-down": "accordion-down 0.24s cubic-bezier(0.22, 1, 0.36, 1)",
+        "accordion-up": "accordion-up 0.17s cubic-bezier(0.4, 0, 1, 1)",
       },
     },
   },

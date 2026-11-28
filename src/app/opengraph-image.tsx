@@ -7,7 +7,7 @@ export const alt = "Dr. Akash Kumar, geospatial researcher";
 
 export default async function Image() {
   return renderOgImage({
-    kicker: "Geospatial research · IIT Roorkee",
+    kicker: "Geospatial research, IIT Roorkee",
     title: "Dr. Akash Kumar",
     subtitle:
       "Crop and vegetation phenology with PhenoCams, UAVs and satellite data.",

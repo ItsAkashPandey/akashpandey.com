@@ -12,9 +12,8 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
         <span className="truncate text-sm leading-tight font-semibold">
           {compact ? "Ask Kasi" : "Kasi"}
         </span>
-        <span className="text-muted-foreground mt-1 flex items-center gap-1.5 truncate text-[11px] leading-none">
-          <span aria-hidden className="bg-tone-green size-1.5 rounded-full" />
-          {compact ? "Portfolio guide" : "Akash's portfolio guide"}
+        <span className="text-muted-foreground mt-1 truncate text-xs leading-none">
+          {compact ? "Site guide" : "Akash's site guide"}
         </span>
       </span>
     </span>

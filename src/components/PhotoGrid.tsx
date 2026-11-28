@@ -39,7 +39,7 @@ function GridPhoto({
     <button
       type="button"
       onClick={() => onOpen(index)}
-      className="group bg-muted relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-md focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] focus-visible:outline-none"
+      className="photo-tile group bg-muted relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-[16px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--ring))]"
       style={{
         aspectRatio:
           photo.width && photo.height
@@ -71,7 +71,7 @@ function GridPhoto({
         decoding="async"
         onLoad={onLoad}
         className={cn(
-          "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.02]",
+          "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.03]",
           loaded ? "opacity-100" : "opacity-0",
         )}
       />
@@ -93,7 +93,7 @@ export default function PhotoGrid({
 
   return (
     <>
-      <div className="columns-2 gap-3 sm:columns-3">
+      <div className="photo-grid columns-2 gap-3 sm:columns-3">
         {photos.map((photo, index) => (
           <GridPhoto
             key={photo.src}

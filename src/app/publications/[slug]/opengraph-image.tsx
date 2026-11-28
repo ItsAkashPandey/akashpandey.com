@@ -21,7 +21,7 @@ export default async function Image({
     return renderOgImage({ kicker: "Publications", title: "Dr. Akash Kumar" });
   }
   return renderOgImage({
-    kicker: `${publication.type} · ${publication.year}`,
+    kicker: `${publication.type}, ${publication.year}`,
     title: publication.title,
     subtitle: publicationVenue(publication) || publication.status,
     photo: publication.media?.[0]?.image,

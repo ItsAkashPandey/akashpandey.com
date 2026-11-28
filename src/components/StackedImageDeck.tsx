@@ -173,8 +173,7 @@ function CardFace({ photo, showImage, label, counter, ...rest }: CardChrome) {
 
       {label && (
         <>
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 to-transparent" />
-          <span className="pointer-events-none absolute bottom-2.5 left-2.5 max-w-[calc(100%-5.5rem)] truncate rounded-sm bg-black/45 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+          <span className="glass-dark pointer-events-none absolute bottom-2.5 left-2.5 max-w-[calc(100%-5.5rem)] truncate rounded-full px-2.5 py-1 text-[11px] font-medium">
             {label}
           </span>
         </>
@@ -184,7 +183,7 @@ function CardFace({ photo, showImage, label, counter, ...rest }: CardChrome) {
 }
 
 const CARD_BASE =
-  "absolute inset-0 origin-bottom overflow-hidden rounded-lg bg-muted [grid-area:1/1]";
+  "absolute inset-0 origin-bottom overflow-hidden rounded-[18px] bg-muted shadow-[0_0_0_0.5px_rgb(255_255_255/0.5),0_10px_24px_-10px_rgb(10_14_22/0.4)] [grid-area:1/1]";
 
 /**
  * The card behind the front one. Static, never grabbable, and unaware of any

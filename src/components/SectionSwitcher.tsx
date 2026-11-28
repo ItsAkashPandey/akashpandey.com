@@ -2,17 +2,14 @@ import { cn } from "@/lib/utils";
 import type { ComponentType, SVGProps } from "react";
 
 /**
- * A bordered box holding bordered buttons drew two hard rectangles around the
- * same control. One hairline runs under the whole rail instead, and the active
- * tab claims a segment of it in the accent ink — the same rule the section
- * headings use, so the switcher reads as part of the page rather than as a
- * widget dropped onto it.
+ * A segmented control: one soft track, the active segment raised on it as a
+ * small white sheet. Icons stay in ink; the count rides in mono.
  */
 export const sectionSwitcherListClass =
-  "border-border/60 grid h-auto w-full grid-cols-2 gap-0 rounded-none border-0 border-b bg-transparent p-0 shadow-none";
+  "grid h-auto w-full grid-cols-2 gap-1 rounded-[14px] bg-foreground/[0.05] p-1 shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.08)] sm:w-fit sm:min-w-[360px]";
 
 export const sectionSwitcherTriggerClass =
-  "group relative flex h-auto min-w-0 items-center justify-start gap-2 rounded-none border-0 bg-transparent px-1 pt-2 pb-3 text-left text-sm shadow-none transition-colors sm:gap-3 sm:px-2 after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:origin-left after:scale-x-0 after:bg-[hsl(var(--accent-ink))] after:transition-transform after:duration-200 data-[state=active]:after:scale-x-100 data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground";
+  "press group relative flex h-11 min-w-0 items-center justify-start gap-2.5 rounded-[10px] px-3 text-left text-sm transition-[color,background-color,box-shadow] duration-150 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),0_1px_3px_rgb(10_14_22/0.1)] data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground";
 
 /**
  * Ink only. A pastel rounded square behind a line icon is the most generic
@@ -20,10 +17,10 @@ export const sectionSwitcherTriggerClass =
  * the site. The colour coding survives — it just lives in the stroke now.
  */
 const toneClasses = {
-  sky: "text-tone-sky",
-  green: "text-tone-green",
-  rose: "text-tone-rose",
-  teal: "text-tone-teal",
+  sky: "text-foreground",
+  green: "text-foreground",
+  rose: "text-foreground",
+  teal: "text-foreground",
 };
 
 export function SectionSwitcherVisual({
@@ -43,7 +40,7 @@ export function SectionSwitcherVisual({
     <>
       <span
         className={cn(
-          "grid shrink-0 place-items-center transition-opacity group-data-[state=inactive]:opacity-45",
+          "grid shrink-0 place-items-center transition-opacity group-data-[state=inactive]:opacity-55",
           toneClasses[tone],
         )}
       >
@@ -51,11 +48,11 @@ export function SectionSwitcherVisual({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="text-left text-sm leading-tight font-bold whitespace-normal sm:truncate sm:text-[15px]">
+          <span className="text-left text-sm leading-tight font-medium whitespace-normal sm:truncate sm:text-[15px]">
             {title}
           </span>
           {typeof count === "number" && (
-            <span className="bg-muted text-muted-foreground hidden shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums sm:inline-flex">
+            <span className="text-muted-foreground hidden shrink-0 font-mono text-[11px] tabular-nums sm:inline-flex">
               {count}
             </span>
           )}

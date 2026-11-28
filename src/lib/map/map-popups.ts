@@ -68,7 +68,7 @@ export function pointPopupHtml(point: MapPoint) {
 export function groupPopupHtml(points: MapPoint[], includesHome: boolean) {
   const labels = Array.from(new Set(points.map((point) => point.label)));
   const title =
-    labels.length <= 2 ? labels.join(" · ") : `${labels[0]} and nearby`;
+    labels.length <= 2 ? labels.join(" and ") : `${labels[0]} and nearby`;
 
   const sections = CATEGORIES.map((category) => {
     const inCategory = points.filter((point) => point.category === category);
@@ -76,7 +76,7 @@ export function groupPopupHtml(points: MapPoint[], includesHome: boolean) {
     const items = inCategory.flatMap((point) =>
       point.items.map((item) => ({
         ...item,
-        when: labels.length > 1 ? `${item.when} · ${point.label}` : item.when,
+        when: labels.length > 1 ? `${item.when}, ${point.label}` : item.when,
       })),
     );
     return `<li class="map-popup-section" data-category="${category}">

@@ -65,7 +65,7 @@ export function buildSearchIndex(): SearchEntry[] {
     entries.push({
       group: "Activities",
       title: activity.name,
-      detail: `${formatActivityDate(activity.date, { month: "short", year: "numeric" })} · ${place.city}`,
+      detail: `${formatActivityDate(activity.date, { month: "short", year: "numeric" })}, ${place.city}`,
       href: activityHref(activity.slug),
       keywords: [
         activity.location,
@@ -82,7 +82,7 @@ export function buildSearchIndex(): SearchEntry[] {
       title: publication.title,
       detail: [publication.type, venue, publication.year]
         .filter(Boolean)
-        .join(" · "),
+        .join(", "),
       href: publicationHref(publication.slug),
       keywords: [publication.authors, publication.status],
     });
@@ -96,7 +96,7 @@ export function buildSearchIndex(): SearchEntry[] {
           title: tool.name,
           detail:
             tool.model && tool.model !== tool.name
-              ? `${tool.model} · ${subcategory.name}`
+              ? `${tool.model}, ${subcategory.name}`
               : subcategory.name,
           href: `/skills#${toolSlug(tool.name)}`,
           keywords: [
@@ -115,7 +115,7 @@ export function buildSearchIndex(): SearchEntry[] {
         entries.push({
           group: "Experience",
           title: position.title,
-          detail: `${org.name} · ${position.start} – ${position.end ?? "Present"}`,
+          detail: `${org.name}, ${position.start} – ${position.end ?? "Present"}`,
           href,
           keywords: [org.shortName],
         });

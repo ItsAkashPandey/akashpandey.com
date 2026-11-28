@@ -12,20 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { toolSlug } from "@/lib/content-utils";
 import type { Photo } from "@/lib/photo";
 import type { SkillCategory, SkillTool } from "@/lib/schemas";
+import Icon3D, { type Icon3DName } from "@/components/fx/Icon3D";
 import { cn } from "@/lib/utils";
-import {
-  Blocks,
-  Building2,
-  Camera,
-  Code2,
-  GalleryHorizontalEnd,
-  Globe2,
-  MapPin,
-  Plane,
-  RadioTower,
-  Ruler,
-  Sparkles,
-} from "lucide-react";
+import { Blocks, GalleryHorizontalEnd, RadioTower } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export type SkillToolView = SkillTool & { photos: Photo[] };
@@ -34,26 +23,13 @@ export type SkillCategoryView = Omit<SkillCategory, "subcategories"> & {
   subcategories: { name: string; tools: SkillToolView[] }[];
 };
 
-const subcategoryConfig: Record<string, { Icon: typeof Plane; tone: string }> =
-  {
-    UAVs: { Icon: Plane, tone: "text-tone-amber bg-tone-amber/10" },
-    "Ground Sensors": {
-      Icon: RadioTower,
-      tone: "text-tone-rose bg-tone-rose/10",
-    },
-    GPS: { Icon: MapPin, tone: "text-tone-sky bg-tone-sky/10" },
-    Surveying: { Icon: Ruler, tone: "text-tone-slate bg-tone-slate/10" },
-    Programming: { Icon: Code2, tone: "text-tone-violet bg-tone-violet/10" },
-    "Geospatial Analysis": {
-      Icon: Globe2,
-      tone: "text-tone-green bg-tone-green/10",
-    },
-    Photogrammetry: { Icon: Camera, tone: "text-tone-teal bg-tone-teal/10" },
-    "Civil Engineering": {
-      Icon: Building2,
-      tone: "text-tone-amber bg-tone-amber/10",
-    },
-  };
+/** Field instruments get the site's clay icons; software groups stay typographic. */
+const subcategoryIcon: Record<string, Icon3DName> = {
+  UAVs: "drone",
+  "Ground Sensors": "phenocam",
+  GPS: "globe",
+  Surveying: "tripod",
+};
 
 function categoryLabel(value: string) {
   return value === "instrument handling" ? "Field instruments" : "Software";
@@ -72,26 +48,26 @@ function ToolCard({
       <SkillLogoTile
         logo={tool.logo}
         name={tool.name}
-        className="h-[74px] w-[86px] rounded-sm"
+        className="h-[74px] w-[86px] rounded-[12px]"
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className="text-sm leading-5 font-bold">{tool.name}</h4>
+            <h4 className="text-[15px] leading-5 font-semibold tracking-[-0.01em]">{tool.name}</h4>
             {tool.model && tool.model !== tool.name && (
-              <p className="text-muted-foreground mt-0.5 text-xs font-medium">
+              <p className="text-muted-foreground mt-0.5 font-mono text-xs">
                 {tool.model}
               </p>
             )}
           </div>
           {hasPhotos && (
-            <span className="bg-muted text-muted-foreground group-hover/tool:text-foreground inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold transition-colors">
+            <span className="chip text-muted-foreground group-hover/tool:text-foreground h-6 shrink-0 text-[11px] transition-colors">
               <GalleryHorizontalEnd className="size-3" aria-hidden />
               {tool.photos.length} photos
             </span>
           )}
         </div>
-        <p className="text-muted-foreground mt-2 text-[13px] leading-5">
+        <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
           {tool.experience}
         </p>
       </div>
@@ -105,7 +81,7 @@ function ToolCard({
           type="button"
           onClick={() => onOpenPhotos(tool)}
           aria-label={`${tool.name}: view ${tool.photos.length} photos`}
-          className="hover:bg-muted/40 focus-visible:ring-ring -mx-2 w-[calc(100%+1rem)] rounded-md px-2 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          className="press -mx-3 w-[calc(100%+1.5rem)] rounded-[16px] px-3 py-3 text-left transition-colors hover:bg-foreground/[0.035] focus-visible:outline-2 focus-visible:outline-ring"
         >
           {body}
         </button>
@@ -132,9 +108,12 @@ export default function SkillsExplorer({
     const reveal = () => {
       const slug = decodeURIComponent(window.location.hash.slice(1));
       if (!slug) return;
+      // A tool (#pix4d-mapper) or a whole group (#group-uavs).
       const category = categories.find((candidate) =>
-        candidate.subcategories.some((subcategory) =>
-          subcategory.tools.some((tool) => toolSlug(tool.name) === slug),
+        candidate.subcategories.some(
+          (subcategory) =>
+            `group-${toolSlug(subcategory.name)}` === slug ||
+            subcategory.tools.some((tool) => toolSlug(tool.name) === slug),
         ),
       );
       if (!category) return;
@@ -143,7 +122,12 @@ export default function SkillsExplorer({
         requestAnimationFrame(() =>
           document
             .getElementById(slug)
-            ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+            ?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+              block: slug.startsWith("group-") ? "start" : "center",
+            }),
         ),
       );
     };
@@ -155,7 +139,7 @@ export default function SkillsExplorer({
   return (
     <>
       <Tabs value={activeId} onValueChange={setActiveId}>
-        <TabsList className={cn(sectionSwitcherListClass, "mb-5")}>
+        <TabsList className={cn(sectionSwitcherListClass, "mb-8")}>
           {categories.map((category) => (
             <TabsTrigger
               key={category.id}
@@ -170,7 +154,7 @@ export default function SkillsExplorer({
                   (total, subcategory) => total + subcategory.tools.length,
                   0,
                 )}
-                tone={category.id === 1 ? "rose" : "teal"}
+                tone="teal"
               />
             </TabsTrigger>
           ))}
@@ -182,12 +166,12 @@ export default function SkillsExplorer({
             value={String(category.id)}
             className="mt-0"
           >
-            <section className="grid gap-5 px-1 pb-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:items-center">
+            <section className="grid gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_264px] lg:items-center">
               <div className="min-w-0">
-                <h2 className="font-serif text-3xl leading-tight sm:text-4xl">
+                <h2 className="section-title">
                   {categoryLabel(category.mainCategory).toLowerCase()}
                 </h2>
-                <p className="text-muted-foreground mt-3 max-w-[70ch] text-sm leading-6 sm:text-base">
+                <p className="text-muted-foreground mt-3 max-w-[64ch] leading-relaxed">
                   {category.description}
                 </p>
               </div>
@@ -201,40 +185,26 @@ export default function SkillsExplorer({
                     baselineHeight={3}
                   />
                 </div>
-              ) : (
-                <div
-                  aria-hidden
-                  className="bg-muted/35 relative hidden aspect-square w-[180px] overflow-hidden rounded-md lg:grid lg:place-items-center"
-                >
-                  <Code2 className="text-primary size-12" strokeWidth={1.3} />
-                </div>
-              )}
+              ) : null}
             </section>
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
               {category.subcategories.map((subcategory) => {
-                const config = subcategoryConfig[subcategory.name] ?? {
-                  Icon: Sparkles,
-                  tone: "text-foreground bg-muted",
-                };
-                const SubcategoryIcon = config.Icon;
+                const icon = subcategoryIcon[subcategory.name];
 
                 return (
-                  <section key={subcategory.name} className="min-w-0 pt-5">
-                    <div className="mb-4 flex items-center gap-3">
-                      <span
-                        className={cn(
-                          "grid size-9 place-items-center rounded-md",
-                          config.tone,
-                        )}
-                      >
-                        <SubcategoryIcon className="size-4" aria-hidden />
-                      </span>
+                  <section
+                    key={subcategory.name}
+                    id={`group-${toolSlug(subcategory.name)}`}
+                    className="min-w-0 scroll-mt-28 pt-6 shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.14)]"
+                  >
+                    <div className="mb-3 flex items-center gap-3">
+                      {icon && <Icon3D name={icon} size={56} className="-my-2 -ml-1" />}
                       <div>
-                        <h3 className="text-sm font-bold">
+                        <h3 className="text-lg font-semibold tracking-[-0.02em]">
                           {subcategory.name}
                         </h3>
-                        <p className="text-muted-foreground text-xs">
+                        <p className="text-muted-foreground font-mono text-xs">
                           {subcategory.tools.length} tools
                         </p>
                       </div>

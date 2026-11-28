@@ -10,19 +10,23 @@ import {
 import { cn } from "@/lib/utils";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Calistoga, Inter } from "next/font/google";
+import SvgFilters from "@/components/fx/SvgFilters";
+import { Geist, Geist_Mono } from "next/font/google";
 import "yet-another-react-lightbox/styles.css";
 import "./globals.css";
 
-const inter = Inter({
+// One sans for everything and one mono for dates, counts and coordinates.
+// Both are variable fonts, so 400 to 600 come from a single file each.
+const geist = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
-const calistoga = Calistoga({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-serif",
-  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
+  preload: false,
 });
 
 const description =
@@ -98,10 +102,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // The paper colour of each theme (--background), for the browser chrome.
+  // Each theme's --background, for the browser chrome.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f7f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#231e1a" },
+    { media: "(prefers-color-scheme: light)", color: "#f9fafb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1014" },
   ],
 };
 
@@ -121,16 +125,23 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          "bg-background min-h-screen font-sans antialiased",
-          inter.variable,
-          calistoga.variable,
+          "bg-background min-h-dvh font-sans antialiased",
+          geist.variable,
+          geistMono.variable,
         )}
         suppressHydrationWarning
       >
+        <a
+          href="#main"
+          className="bg-primary text-primary-foreground fixed top-3 left-3 z-[100] -translate-y-24 rounded-[10px] px-4 py-2.5 text-sm font-medium focus-visible:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <SvgFilters />
         <Providers>
           <Header />
           <div className="site-shell relative z-10 flex flex-col">
-            <main id="main" className="grow">
+            <main id="main" tabIndex={-1} className="grow outline-none">
               {children}
             </main>
           </div>

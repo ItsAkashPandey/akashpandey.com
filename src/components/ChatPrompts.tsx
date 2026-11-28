@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react";
 import { Button } from "./ui/Button";
 
 interface ChatPromptsProps {
@@ -17,10 +16,7 @@ const prompts = [
 export default function ChatPrompts({ onPromptClick }: ChatPromptsProps) {
   return (
     <div className="mt-4 flex w-full flex-col gap-2 pl-9">
-      <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-        <Sparkles className="size-3" aria-hidden />
-        Try asking
-      </p>
+      <p className="text-muted-foreground text-xs">Try asking</p>
       <div className="flex flex-wrap gap-1.5">
         {prompts.map((prompt) => (
           <Button
@@ -28,7 +24,7 @@ export default function ChatPrompts({ onPromptClick }: ChatPromptsProps) {
             variant="outline"
             size="sm"
             onClick={() => onPromptClick(prompt)}
-            className="h-auto min-h-8 rounded-full px-3 py-1.5 text-left text-xs whitespace-normal"
+            className="h-auto min-h-8 rounded-full px-3 py-1.5 text-left text-[13px] whitespace-normal"
           >
             {prompt}
           </Button>

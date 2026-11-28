@@ -36,8 +36,7 @@ export function ActivityCard({
   const { name, date, location, links, slug } = activity;
 
   return (
-    <article className="record-surface group relative max-w-full overflow-hidden rounded-lg p-4 transition-shadow duration-200 hover:shadow-[10px_16px_42px_hsl(var(--foreground)/0.11)] sm:p-6">
-      <div className="bg-foreground/45 absolute top-0 left-8 h-[3px] w-12 rounded-b-full" />
+    <article className="record-surface group relative max-w-full overflow-hidden rounded-[24px] p-4 transition-shadow duration-300 hover:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-2)] sm:p-6">
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-[300px_1fr] sm:items-center">
         <div className="flex flex-col items-center gap-3 sm:items-start">
@@ -60,17 +59,17 @@ export function ActivityCard({
             share="morph"
             default="none"
           >
-            <h2 className="text-xl leading-snug font-bold sm:text-2xl">
+            <h2 className="text-xl leading-snug font-semibold tracking-[-0.02em] sm:text-[1.4rem]">
               <Link
                 href={activityHref(slug)}
-                className="decoration-primary/30 hover:text-primary decoration-2 underline-offset-4 transition-colors hover:underline"
+                className="decoration-current/25 underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
               >
                 <HighlightText text={name} query={searchQuery} />
               </Link>
             </h2>
           </ViewTransition>
 
-          <div className="bg-border h-px w-full" />
+          <hr className="hairline w-full" />
 
           <ActivityBody activity={activity} query={searchQuery} />
           <ActivityLinks links={links} />
@@ -92,10 +91,8 @@ export function ActivityMeta({
   return (
     <div className="flex w-full flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <span className="bg-primary/12 text-primary inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-bold tabular-nums">
-          {activityYear(date)}
-        </span>
-        <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs font-medium">
+        <span className="chip font-mono tabular-nums">{activityYear(date)}</span>
+        <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs">
           <Calendar className="size-3.5" aria-hidden />
           <time dateTime={date}>
             {formatActivityDate(date, { month: "short", day: "numeric" })}
@@ -116,15 +113,23 @@ export function ActivityMeta({
 export function ActivityBody({
   activity,
   query = "",
+  large = false,
 }: {
   activity: Activity;
   query?: string;
+  /** Reading size, for the activity's own page. */
+  large?: boolean;
 }) {
   const { body, collaborators } = splitDescription(activity.description);
   const terms = getHighlightTerms(query, activity.description);
 
   return (
-    <div className="prose text-muted-foreground dark:prose-invert max-w-full text-left font-sans text-sm leading-relaxed">
+    <div
+      className={cn(
+        "prose dark:prose-invert max-w-full text-left font-sans leading-relaxed",
+        large ? "text-foreground/85 text-[17px]" : "text-muted-foreground text-sm",
+      )}
+    >
       <Markdown
         rehypePlugins={
           terms.length ? [[rehypeMark, { terms, className: MARK_CLASS }]] : []
@@ -134,8 +139,8 @@ export function ActivityBody({
       </Markdown>
 
       {collaborators && (
-        <div className="border-primary/10 mt-4 flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center">
-          <div className="text-primary bg-primary/8 dark:bg-primary/12 flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold">
+        <div className="mt-4 flex flex-col gap-2 border-t-[0.5px] border-[hsl(var(--foreground)/0.12)] pt-3 sm:flex-row sm:items-center">
+          <div className="chip h-6 w-fit shrink-0 text-[11px]">
             <Users className="size-3" aria-hidden />
             <span>With</span>
           </div>

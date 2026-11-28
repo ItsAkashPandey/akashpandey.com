@@ -69,9 +69,9 @@ export default function SearchTrigger() {
         title="Search the site"
         className="header-icon-button relative w-auto gap-2 px-2 md:pr-2.5"
       >
-        <Search className="text-foreground/80 size-4" aria-hidden />
-        <span className="hidden text-sm font-semibold md:inline">Search</span>
-        <kbd className="text-muted-foreground border-border hidden rounded border px-1.5 py-px font-sans text-[10px] font-medium lg:inline">
+        <Search className="size-4" aria-hidden />
+        <span className="hidden text-sm font-medium lg:inline">Search</span>
+        <kbd className="text-muted-foreground hidden rounded-[6px] px-1.5 py-px font-mono text-[11px] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.2)] lg:inline">
           {shortcut}
         </kbd>
       </Button>

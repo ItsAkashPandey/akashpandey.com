@@ -36,6 +36,7 @@ import {
 } from "@/lib/search";
 import { useUrlFilters } from "@/lib/use-url-filters";
 import { cn } from "@/lib/utils";
+import ThinkingOrb from "./fx/ThinkingOrb";
 import {
   ArrowUpDown,
   CalendarDays,
@@ -89,7 +90,6 @@ const typeStyles = {
     rail: "bg-tone-green",
     chip: "border-tone-green/35 text-tone-green",
     ink: "text-tone-green",
-    surface: "record-surface--sage",
   },
   Conference: {
     label: "Conferences",
@@ -97,7 +97,6 @@ const typeStyles = {
     rail: "bg-tone-sky",
     chip: "border-tone-sky/35 text-tone-sky",
     ink: "text-tone-sky",
-    surface: "record-surface--blue",
   },
   Book: {
     label: "Books",
@@ -105,7 +104,6 @@ const typeStyles = {
     rail: "bg-tone-teal",
     chip: "border-tone-teal/35 text-tone-teal",
     ink: "text-tone-teal",
-    surface: "record-surface--coral",
   },
   "Book Chapter": {
     label: "Book chapters",
@@ -113,7 +111,6 @@ const typeStyles = {
     rail: "bg-tone-amber",
     chip: "border-tone-amber/35 text-tone-amber",
     ink: "text-tone-amber",
-    surface: "record-surface--coral",
   },
   Manuscript: {
     label: "Manuscripts",
@@ -121,7 +118,6 @@ const typeStyles = {
     rail: "bg-tone-violet",
     chip: "border-tone-violet/35 text-tone-violet",
     ink: "text-tone-violet",
-    surface: "",
   },
 } satisfies Record<
   PublicationType,
@@ -131,7 +127,6 @@ const typeStyles = {
     rail: string;
     chip: string;
     ink: string;
-    surface: string;
   }
 >;
 
@@ -254,7 +249,7 @@ export default function PublicationsWithSearch({
       <div
         role="search"
         aria-label="Filter publications"
-        className="filter-rail rounded-lg p-4 lg:sticky lg:top-24"
+        className="filter-rail rounded-[20px] p-4 lg:sticky lg:top-24"
       >
         <div className="border-border/50 mb-4 flex items-center justify-between gap-3 border-b pb-4">
           <div>
@@ -303,7 +298,7 @@ export default function PublicationsWithSearch({
                 onChange={(event) =>
                   updateFilters({ query: event.target.value })
                 }
-                className="border-border/60 bg-background/70 h-10 rounded-lg pl-10 text-sm shadow-none"
+                className="h-10 pl-10 text-sm"
               />
             </div>
           </div>
@@ -329,10 +324,10 @@ export default function PublicationsWithSearch({
                     aria-pressed={selected}
                     onClick={() => updateFilters({ type })}
                     className={cn(
-                      "group flex min-w-0 items-center gap-2.5 rounded-lg border p-2 text-left transition-colors",
+                      "press group flex min-w-0 items-center gap-2.5 rounded-[12px] p-2 text-left transition-[background-color,box-shadow]",
                       selected
-                        ? "border-foreground/25 bg-foreground/[0.055] shadow-sm"
-                        : "hover:border-border/70 hover:bg-muted/55 border-transparent",
+                        ? "bg-foreground/[0.06] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.16)]"
+                        : "hover:bg-foreground/[0.035]",
                     )}
                   >
                     <span
@@ -344,10 +339,10 @@ export default function PublicationsWithSearch({
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-semibold">
+                      <span className="block truncate text-[13px] font-medium">
                         {config.label}
                       </span>
-                      <span className="text-muted-foreground block text-[11px]">
+                      <span className="text-muted-foreground block font-mono text-[11px]">
                         {typeCounts[type] ?? 0} items
                       </span>
                     </span>
@@ -367,7 +362,7 @@ export default function PublicationsWithSearch({
                 onValueChange={(year) => updateFilters({ year })}
               >
                 <SelectTrigger
-                  className="border-border/60 bg-background/70 h-10 w-full rounded-lg shadow-none"
+                  className="h-10 w-full"
                   id="year-filter"
                 >
                   <CalendarDays className="text-muted-foreground mr-2 size-3.5 shrink-0" />
@@ -393,7 +388,7 @@ export default function PublicationsWithSearch({
                 onValueChange={(sort) => updateFilters({ sort })}
               >
                 <SelectTrigger
-                  className="border-border/60 bg-background/70 h-10 w-full rounded-lg shadow-none"
+                  className="h-10 w-full"
                   id="sort-filter"
                 >
                   <ArrowUpDown className="text-muted-foreground mr-2 size-3.5 shrink-0" />
@@ -412,7 +407,8 @@ export default function PublicationsWithSearch({
 
       <div className="min-w-0 space-y-4">
         {filtered.length === 0 ? (
-          <div className="bg-muted/55 text-muted-foreground flex flex-col items-center gap-3 rounded-lg px-6 py-16 text-center text-sm">
+          <div className="text-muted-foreground flex flex-col items-center gap-4 rounded-[24px] bg-foreground/[0.03] px-6 py-16 text-center text-sm">
+            <ThinkingOrb variant="scan" size={64} paused className="text-foreground/50" />
             No publications match these filters.
             <Button
               type="button"
@@ -456,23 +452,13 @@ function PublicationCard({
   return (
     <article
       id={publication.slug}
-      className={cn(
-        "record-surface group relative scroll-mt-24 overflow-hidden rounded-lg p-4 transition-shadow duration-200 hover:shadow-[8px_12px_34px_hsl(var(--foreground)/0.1)]",
-        typeConfig.surface,
-      )}
+      className="record-surface group relative scroll-mt-24 overflow-hidden rounded-[24px] p-5 transition-shadow duration-300 hover:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-2)] sm:p-6"
     >
-      <div
-        className={cn(
-          "absolute top-0 left-7 h-[3px] w-12 rounded-b-full",
-          typeConfig.rail,
-        )}
-      />
-
-      <header className="border-border/65 border-b pb-3">
-        <h2 className="text-lg leading-snug font-semibold text-balance sm:text-xl">
+      <header className="pb-4 shadow-[inset_0_-0.5px_0_hsl(var(--foreground)/0.12)]">
+        <h2 className="text-lg leading-snug font-semibold tracking-[-0.015em] text-balance sm:text-xl">
           <Link
             href={publicationHref(publication.slug)}
-            className="hover:text-ink transition-colors"
+            className="transition-colors hover:text-[hsl(var(--accent-ink))]"
           >
             <HighlightText text={publication.title} query={query} />
           </Link>
@@ -499,7 +485,7 @@ function PublicationCard({
                   alt=""
                   width={36}
                   height={36}
-                  className="bg-card size-9 shrink-0 rounded-sm object-contain p-1"
+                  className="size-9 shrink-0 rounded-[8px] bg-white object-contain p-1 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]"
                 />
               ) : (
                 <span
@@ -512,15 +498,15 @@ function PublicationCard({
                 </span>
               )}
               <div className="min-w-0">
-                <p className="text-[13px] leading-snug font-semibold text-pretty">
+                <p className="text-[13px] leading-snug font-medium text-pretty">
                   <HighlightText text={venue} query={query} />
                 </p>
-                <div className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+                <div className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px]">
                   {publication.impactFactor && (
                     <span>IF {publication.impactFactor}</span>
                   )}
                   {publication.journalQuartile && (
-                    <span className="text-tone-green font-semibold">
+                    <span className="font-medium text-[hsl(var(--accent-ink))]">
                       {publication.journalQuartile}
                     </span>
                   )}
@@ -536,7 +522,7 @@ function PublicationCard({
 
         <div className="flex min-w-0 flex-col gap-4">
           <div>
-            <p className="text-muted-foreground text-xs font-semibold">
+            <p className="text-muted-foreground text-xs font-medium">
               Authors
             </p>
             <p className="mt-1.5 text-sm leading-relaxed">
@@ -550,7 +536,7 @@ function PublicationCard({
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:text-primary/75 inline-flex h-8 items-center gap-1.5 border-b border-current text-xs font-semibold transition-colors"
+                className="press inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-foreground/[0.05] px-3 text-[13px] font-medium text-[hsl(var(--accent-ink))] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.1)] hover:bg-foreground/[0.08]"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="size-3.5" aria-hidden />
@@ -578,7 +564,7 @@ function PublicationCard({
           // In one column this is the last grid cell, which stranded the figure
           // at the very bottom of the card. Below the three-column breakpoint
           // it moves up under the title instead, where a figure belongs.
-          <div className="border-border/55 order-first flex min-w-0 justify-center border-b pb-4 lg:order-none lg:block lg:border-t-0 lg:border-b-0 lg:border-l lg:pt-0 lg:pl-4">
+          <div className="order-first flex min-w-0 justify-center pb-2 lg:order-none lg:block lg:pt-0 lg:pl-2">
             <PublicationMediaPreview
               media={publication.media}
               title={publication.title}
@@ -604,13 +590,8 @@ function PublicationMetadata({
 
   return (
     <div className="flex flex-row flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] md:flex-col md:items-start">
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 font-semibold",
-          typeConfig.chip,
-        )}
-      >
-        <TypeIcon className="size-3" />
+      <span className="chip h-6 text-[11px]">
+        <TypeIcon className={cn("size-3", typeConfig.ink)} />
         <HighlightText text={publication.type} query={query} />
       </span>
       <span
@@ -622,7 +603,7 @@ function PublicationMetadata({
         <StatusIcon className="size-3" />
         <HighlightText text={publication.status} query={query} />
       </span>
-      <span className="text-muted-foreground inline-flex items-center gap-1.5 font-medium">
+      <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono">
         <CalendarDays className="size-3" />
         <HighlightText text={publication.year} query={query} />
       </span>
@@ -653,7 +634,7 @@ export function PublicationMediaPreview({
           quality={86}
           fit="cover"
           stackSize={Math.min(3, media.length)}
-          className={cn(DECK_SIZE.landscape, "rounded-lg")}
+          className={cn(DECK_SIZE.landscape, "rounded-[18px]")}
           onImageClick={setLightboxIndex}
         />
       </div>

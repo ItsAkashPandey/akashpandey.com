@@ -1,9 +1,10 @@
 import { cn, sitePath } from "@/lib/utils";
 import type { ChatAction, ChatMessageShape } from "@/lib/chat-types";
-import { ArrowUpRight, LoaderCircle, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import ThinkingOrb from "./fx/ThinkingOrb";
 import KasiMark from "./KasiMark";
 
 interface ChatMessageProps {
@@ -30,7 +31,7 @@ function ActionLink({
       <button
         type="button"
         onClick={() => onPromptClick?.(action.prompt!)}
-        className="bg-primary/10 text-primary hover:bg-primary/15 rounded-full px-3 py-1 text-xs font-medium transition"
+        className="chip chip-accent press hover:bg-[hsl(var(--accent-ink)/0.14)]"
       >
         {action.label}
       </button>
@@ -73,8 +74,8 @@ export default function ChatMessage({
     return (
       <div className="flex items-center justify-start">
         <KasiMark active size="sm" className="mt-0.5 mr-2 size-7 shrink-0" />
-        <div className="bg-card/80 border-border/60 flex items-center gap-2 rounded-full border px-3 py-1.5 shadow-sm">
-          <LoaderCircle className="text-muted-foreground size-3.5 animate-spin" />
+        <div className="bg-card flex items-center gap-2.5 rounded-full py-1.5 pr-3.5 pl-2 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]">
+          <ThinkingOrb variant="sphere" size={20} className="text-foreground/80" />
           <p className="text-muted-foreground text-xs">Thinking</p>
         </div>
       </div>
@@ -93,10 +94,10 @@ export default function ChatMessage({
       )}
       <div
         className={cn(
-          "max-w-[86%] min-w-0 rounded-lg border px-3.5 py-2.5 text-sm break-words shadow-sm sm:max-w-[330px]",
+          "max-w-[86%] min-w-0 px-3.5 py-2.5 text-sm leading-relaxed break-words sm:max-w-[330px]",
           isBot
-            ? "bg-card/85 border-border/60"
-            : "bg-primary text-primary-foreground border-primary shadow-md",
+            ? "bg-card rounded-[16px] rounded-tl-[6px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),0_1px_2px_rgb(10_14_22/0.04)]"
+            : "bg-foreground text-background rounded-[16px] rounded-br-[6px]",
           pending && "kasi-streaming",
         )}
       >
@@ -165,9 +166,8 @@ export default function ChatMessage({
           <div className="mt-3 grid gap-2">
             {cards.slice(0, 3).map((card) => {
               const body = (
-                <span className="bg-background/65 hover:bg-background block rounded-lg border p-3 transition">
-                  <span className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
-                    <Sparkles className="text-primary size-3" />
+                <span className="bg-background hover:bg-accent block rounded-[12px] p-3 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1)] transition-colors">
+                  <span className="text-foreground block text-xs font-medium">
                     {card.title}
                   </span>
                   {card.meta && (

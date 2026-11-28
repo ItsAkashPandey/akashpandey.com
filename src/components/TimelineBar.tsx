@@ -231,7 +231,7 @@ export default function TimelineBar({
               className={cn(
                 "absolute right-0 left-0 border-t transition-[background-color,border-color] duration-300",
                 isActive
-                  ? "border-ink/60 bg-ink/[0.08] shadow-[inset_2px_0_0_hsl(var(--accent-ink)/0.7)]"
+                  ? "border-ink/50 bg-ink/[0.07] rounded-[6px]"
                   : index % 2 === 0
                     ? "border-border/65"
                     : "border-border/45",
@@ -251,7 +251,7 @@ export default function TimelineBar({
                 aria-hidden
                 data-entry={year.firstId}
                 className={cn(
-                  "absolute top-1/2 right-[17px] -translate-y-1/2 cursor-pointer rounded-sm px-1 py-0.5 text-[11px] font-bold tabular-nums transition-colors duration-200",
+                  "absolute top-1/2 right-[17px] -translate-y-1/2 cursor-pointer rounded-[6px] px-1 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-200",
                   isActive
                     ? "bg-background/85 text-ink shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
@@ -288,7 +288,7 @@ export default function TimelineBar({
             animate={{ top: `${activeStop.position}%` }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
           >
-            <span className="text-foreground border-ink block border-b px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap">
+            <span className="glass text-foreground block rounded-full px-2 py-0.5 font-mono text-[11px] whitespace-nowrap">
               {activeStop.shortLabel}
             </span>
             <span className="bg-ink h-px w-2" />

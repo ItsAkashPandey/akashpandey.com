@@ -14,11 +14,11 @@ export default function ChatToggle() {
       data-kasi-toggle
       onClick={toggleChat}
       aria-expanded={isOpen}
-      className="header-icon-button relative w-auto gap-1.5 px-2 md:pr-3"
+      className="header-icon-button relative w-auto gap-1.5 px-1.5 lg:pr-3"
       title={label}
     >
       <KasiMark active={isOpen} size="sm" />
-      <span className="sr-only md:not-sr-only md:text-sm md:font-semibold">
+      <span className="sr-only lg:not-sr-only lg:text-sm lg:font-medium">
         {label}
       </span>
     </Button>

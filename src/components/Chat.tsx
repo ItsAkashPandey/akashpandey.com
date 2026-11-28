@@ -77,9 +77,9 @@ export default function Chat() {
         data-kasi-window
         value="kasi"
         className={cn(
-          "kasi-glass fixed right-4 bottom-4 overflow-hidden rounded-md border transition-[width,border-radius] duration-300 ease-out sm:right-8 sm:bottom-8",
+          "kasi-glass fixed right-3 bottom-3 overflow-hidden rounded-[22px] transition-[width,border-radius] duration-300 ease-out sm:right-6 sm:bottom-6",
           isOpen
-            ? "left-4 w-auto sm:left-auto sm:w-[420px]"
+            ? "left-3 w-auto sm:left-auto sm:w-[420px]"
             : // Closed, it is a small launcher. It only shows where the page
               // has a margin to hold it; on narrower screens the header's
               // Kasi button does the job without covering the content.
@@ -89,7 +89,7 @@ export default function Chat() {
         <AccordionTrigger
           className={cn(
             "kasi-divider transition-colors hover:no-underline [&>svg:last-child]:hidden",
-            isOpen ? "border-b px-5 py-3.5" : "h-[64px] px-3 py-2",
+            isOpen ? "border-b-[0.5px] px-5 py-3" : "h-[64px] px-3 py-2",
           )}
           aria-label={
             isOpen ? "Close Kasi" : "Open Kasi, Akash's portfolio guide"

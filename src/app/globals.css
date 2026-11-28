@@ -3,131 +3,153 @@
 /* In the base layer so the map styles further down can override it. */
 @import "maplibre-gl/dist/maplibre-gl.css" layer(base);
 
+/* ------------------------------------------------------------------------
+   Tokens.
+
+   Colours stay as HSL triplets because the globe and the map read them with
+   getComputedStyle and parse them; the values themselves are a cool neutral
+   scale (no cream), ink for text, and one chlorophyll green that marks every
+   action, focus ring and data highlight. Real photos carry the rest of the
+   colour.
+   ------------------------------------------------------------------------ */
 @layer base {
   :root {
-    /* A soft near-white sheet, warm enough not to glare but light enough to
-       read as white. The bands are laid on top of it like sheets on a desk;
-       the texture comes from the grain, not from the colour. */
-    --background: 40 24% 96.5%;
-    --foreground: 28 26% 12%;
-    --card: 40 44% 99%;
-    --card-foreground: 28 26% 12%;
-    --popover: 40 44% 99%;
-    --popover-foreground: 28 26% 12%;
-    --primary: 26 30% 15%;
-    --primary-foreground: 40 44% 99%;
-    --secondary: 38 18% 91%;
-    --secondary-foreground: 26 28% 17%;
-    --muted: 38 16% 92%;
-    /* A tint of the paper rather than a neutral grey, so secondary text sits
-       in the same light as everything around it. */
-    --muted-foreground: 28 14% 36%;
-    --accent: 36 18% 92%;
-    --accent-foreground: 26 28% 17%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 34 16% 83%;
-    --input: 34 16% 78%;
-    --ring: 188 46% 26%;
-    --radius: 0.5rem;
-    /* Four sheets a reader can actually tell apart. The old set spanned four
-       percent of lightness and eight of saturation, so a "sage" band and a
-       "blue" band were the same grey and the scroll had no rhythm. */
-    --surface-sage: 104 14% 89%;
-    --surface-blue: 202 20% 90%;
-    --surface-warm: 24 28% 90%;
-    --surface-paper: 42 30% 95%;
-    /* Both inks already existed on the map — the survey teal and the burnt
-       sienna of the location markers. Promoted here so the rest of the site
-       can speak in the same two colours instead of pure black. */
-    --accent-ink: 188 46% 26%;
-    --accent-warm: 24 62% 37%;
-    --map-accent: 188 46% 30%;
-    --edge-accent: 190 28% 40%;
-    /* Third ink for the map: everywhere an activity happened. Ochre is
-       Akash, teal is the visitor — this needed a hue neither one leans
-       toward, saturated enough to read as "highlighted" against the paper
-       basemap instead of blending into it. */
+    color-scheme: light;
+    --background: 220 23% 98.6%;
+    --foreground: 225 22% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 225 22% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 225 22% 11%;
+    --primary: 153 64% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 18% 95%;
+    --secondary-foreground: 225 20% 16%;
+    --muted: 220 18% 95%;
+    --muted-foreground: 222 10% 38%;
+    --accent: 220 16% 93.5%;
+    --accent-foreground: 225 20% 14%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 14% 88.5%;
+    --input: 222 12% 80%;
+    --ring: 153 64% 30%;
+    --radius: 0.625rem;
+
+    --accent-ink: 153 64% 28%;
+    --accent-warm: 24 72% 40%;
+    --map-accent: 153 64% 30%;
+    --edge-accent: 222 12% 46%;
     --activity-accent: 341 68% 45%;
-    /* Fourth and fifth: where each school was, where each job was. Green
-       for study, violet for work — both far enough from ochre/teal/berry
-       to stay legible in the same cluster. */
-    --education-accent: 150 45% 30%;
-    --experience-accent: 258 42% 46%;
-    /* Category inks for publication types, skill groups and statuses.
-       Deep enough to read as text on the paper surfaces. */
-    --tone-teal: 188 46% 28%;
-    --tone-sky: 204 64% 36%;
-    --tone-green: 152 50% 28%;
-    --tone-rose: 348 62% 42%;
-    --tone-amber: 30 82% 34%;
-    --tone-violet: 262 42% 48%;
-    --tone-slate: 214 16% 38%;
+    --education-accent: 199 78% 34%;
+    --experience-accent: 258 46% 50%;
+
+    --tone-teal: 186 60% 28%;
+    --tone-sky: 206 76% 36%;
+    --tone-green: 153 64% 27%;
+    --tone-rose: 348 64% 42%;
+    --tone-amber: 32 86% 33%;
+    --tone-violet: 262 46% 48%;
+    --tone-slate: 218 16% 38%;
+
+    /* Glass: only for chrome that floats over something rich. */
+    --glass-tint: rgb(255 255 255 / 0.68);
+    --glass-tint-strong: rgb(255 255 255 / 0.84);
+    --glass-edge: rgb(255 255 255 / 0.62);
+    --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.72);
+    --glass-ring: 0 0 0 0.5px rgb(15 20 30 / 0.12);
+
+    /* Elevation: ambient plus contact, neutral black at low alpha. */
+    --e-1: 0 1px 1px rgb(15 20 30 / 0.04), 0 1px 3px rgb(15 20 30 / 0.06);
+    --e-2: 0 2px 4px rgb(15 20 30 / 0.05), 0 10px 28px rgb(15 20 30 / 0.09);
+    --e-3: 0 6px 12px rgb(15 20 30 / 0.07), 0 28px 72px rgb(15 20 30 / 0.16);
+
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141,
+      0.281 6.7%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077,
+      1.121,
+      1.149 24.3%,
+      1.159,
+      1.163,
+      1.161,
+      1.154 29.9%,
+      1.129 32.8%,
+      1.051 39.6%,
+      1.017 43.1%,
+      0.991,
+      0.977 51%,
+      0.974 53.8%,
+      0.975 57.1%,
+      0.997 69.8%,
+      1.003 76.9%,
+      1
+    );
+    --d-press: 100ms;
+    --d-fast: 160ms;
+    --d-ui: 240ms;
+    --d-move: 380ms;
+
+    --gutter: clamp(16px, 4vw, 32px);
+    --header-h: 64px;
   }
 
   .dark {
-    /* The same sheets under a lamp: deeper stock, warmer ink, and the band
-       hues held far enough apart to survive the drop in lightness. */
-    --background: 28 14% 12%;
-    --foreground: 38 22% 91%;
-    --card: 28 13% 17%;
-    --card-foreground: 38 22% 91%;
-    --popover: 28 14% 16%;
-    --popover-foreground: 38 22% 91%;
-    --primary: 38 22% 92%;
-    --primary-foreground: 26 18% 12%;
-    --secondary: 28 11% 23%;
-    --secondary-foreground: 38 20% 91%;
-    --muted: 28 11% 22%;
-    --muted-foreground: 34 14% 68%;
-    --accent: 32 12% 28%;
-    --accent-foreground: 38 20% 91%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 30 12% 30%;
-    --input: 30 12% 34%;
-    --ring: 184 42% 62%;
-    --surface-sage: 108 12% 19%;
-    --surface-blue: 202 18% 20%;
-    --surface-warm: 24 20% 20%;
-    --surface-paper: 34 14% 18%;
-    --accent-ink: 184 44% 64%;
-    --accent-warm: 26 62% 62%;
-    --map-accent: 184 42% 64%;
-    --edge-accent: 188 24% 66%;
-    --activity-accent: 341 74% 68%;
-    --education-accent: 150 42% 60%;
-    --experience-accent: 258 55% 74%;
-    --tone-teal: 184 42% 64%;
-    --tone-sky: 204 72% 72%;
-    --tone-green: 150 44% 62%;
-    --tone-rose: 348 72% 74%;
-    --tone-amber: 38 82% 66%;
-    --tone-violet: 262 62% 78%;
-    --tone-slate: 214 18% 72%;
+    color-scheme: dark;
+    --background: 225 16% 6.5%;
+    --foreground: 220 16% 94%;
+    --card: 225 14% 9.5%;
+    --card-foreground: 220 16% 94%;
+    --popover: 225 14% 10.5%;
+    --popover-foreground: 220 16% 94%;
+    --primary: 150 56% 56%;
+    --primary-foreground: 225 24% 7%;
+    --secondary: 225 12% 13%;
+    --secondary-foreground: 220 14% 92%;
+    --muted: 225 12% 12.5%;
+    --muted-foreground: 222 9% 66%;
+    --accent: 225 12% 15.5%;
+    --accent-foreground: 220 14% 94%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 225 24% 7%;
+    --border: 225 10% 18%;
+    --input: 225 10% 26%;
+    --ring: 150 56% 56%;
+
+    --accent-ink: 150 56% 58%;
+    --accent-warm: 28 80% 62%;
+    --map-accent: 150 56% 58%;
+    --edge-accent: 222 10% 66%;
+    --activity-accent: 341 76% 68%;
+    --education-accent: 199 80% 66%;
+    --experience-accent: 258 64% 76%;
+
+    --tone-teal: 184 50% 62%;
+    --tone-sky: 206 80% 70%;
+    --tone-green: 150 56% 60%;
+    --tone-rose: 348 76% 74%;
+    --tone-amber: 38 86% 64%;
+    --tone-violet: 262 66% 78%;
+    --tone-slate: 218 16% 72%;
+
+    --glass-tint: rgb(18 20 26 / 0.62);
+    --glass-tint-strong: rgb(18 20 26 / 0.82);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --glass-ring: 0 0 0 0.5px rgb(255 255 255 / 0.1);
+
+    --e-1: 0 1px 1px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.32);
+    --e-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.42);
+    --e-3: 0 6px 12px rgb(0 0 0 / 0.32), 0 30px 80px rgb(0 0 0 / 0.55);
   }
-}
-
-.site-lightbox .yarl__container {
-  background: rgb(8 22 23 / 0.96);
-  backdrop-filter: blur(12px);
-}
-
-.site-lightbox .yarl__slide_image {
-  border-radius: 4px;
-  box-shadow: 0 24px 65px rgb(0 0 0 / 0.34);
-}
-
-.site-lightbox .yarl__button {
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 999px;
-  background: rgb(8 22 23 / 0.7);
-  color: rgb(248 244 235);
-  filter: none;
-}
-
-.dark .site-lightbox .yarl__slide_image {
-  box-shadow: 0 24px 70px rgb(0 0 0 / 0.48);
 }
 
 @layer base {
@@ -135,115 +157,96 @@
     @apply border-border;
   }
 
-  html,
-  body {
-    @apply max-w-full;
-    overflow-x: clip;
-    scroll-behavior: smooth;
-  }
-
   html {
     scrollbar-gutter: stable;
-    /* The parts the browser draws (scrollbars, the text caret, checkboxes,
-       selected text) take the site's ink instead of the system blue. */
-    scrollbar-color: hsl(var(--foreground) / 0.3) transparent;
+    scrollbar-color: hsl(var(--foreground) / 0.28) transparent;
     caret-color: hsl(var(--accent-ink));
     accent-color: hsl(var(--accent-ink));
+    interpolate-size: allow-keywords;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100vw;
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground relative min-h-dvh antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: hsl(var(--accent-ink) / 0.2);
+    background-color: hsl(var(--accent-ink) / 0.22);
     color: hsl(var(--foreground));
   }
 
-  /* A fallback ring for anything that doesn't style its own focus; the
-     components that do (buttons, inputs) override it with their utilities. */
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
 
   a {
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.22em;
     text-decoration-thickness: from-font;
   }
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
   }
 
   p,
-  li {
+  li,
+  dd {
     text-wrap: pretty;
   }
 
-  body {
-    @apply bg-background text-foreground relative min-h-screen text-base antialiased;
-    background-attachment: fixed;
+  time,
+  .num {
+    font-variant-numeric: tabular-nums;
   }
 
-  body::before {
-    content: "";
-    @apply pointer-events-none fixed inset-0 z-[-1];
-    background-image: url("/img/paper-grain.png");
-    background-size: 128px 128px;
-    opacity: 0.62;
-    mix-blend-mode: multiply;
-  }
-
-  .dark body::before {
-    opacity: 0.24;
-    mix-blend-mode: soft-light;
-  }
-
-  html,
-  body {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: clip !important;
-    position: relative;
-    max-width: 100vw;
+  /* Display scale. Size and colour carry the contrast, not 800 weights. */
+  .display {
+    font-size: clamp(2.9rem, 1.2rem + 6vw, 6rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
 
   .title {
-    @apply font-serif text-5xl leading-[1.02] font-normal sm:text-6xl;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-weight: 600;
   }
 
   .link {
     @apply text-muted-foreground hover:text-foreground transition-colors;
   }
 
-  /* The survey teal from the map, doing a second job: it marks every control
-     that leaves the current view, so navigation reads as colour rather than as
-     one more grey pill. */
   .link-ink {
     color: hsl(var(--accent-ink));
   }
 
   .link-ink:hover {
     color: hsl(var(--accent-ink));
-    border-color: hsl(var(--accent-ink) / 0.4);
-    background-color: hsl(var(--accent-ink) / 0.07);
-  }
-
-  .prose pre {
-    @apply bg-accent overflow-x-auto rounded-lg px-5 py-4 text-sm;
-  }
-
-  .prose pre code {
-    @apply p-0 leading-[1.75];
-  }
-
-  .prose code {
-    @apply rounded-lg px-1 py-0.5;
-  }
-
-  .prose code span {
-    @apply font-medium;
   }
 
   .input-error {
@@ -257,114 +260,221 @@
 
   @media (min-width: 640px) {
     .ios-prevent-zoom {
-      font-size: 0.875rem !important;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html,
-    body {
-      scroll-behavior: auto;
-    }
-
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      font-size: 0.9375rem !important;
     }
   }
 }
 
 @layer components {
+  /* ---------------------------------------------------------------- shell */
   .site-shell {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  /* One column width for every page. The home page was max-w-6xl while the
-     rest ran the full max-w-7xl shell, so headings and card edges shifted
-     sideways as you moved between pages. */
   .page-shell {
-    @apply mx-auto mt-10 flex w-full max-w-6xl flex-col gap-8 pb-16;
+    @apply mx-auto flex w-full max-w-[1200px] flex-col gap-12 pt-10 pb-24 sm:pt-14;
   }
 
   .page-heading {
-    @apply flex max-w-3xl flex-col gap-3;
+    @apply flex max-w-3xl flex-col gap-4;
   }
 
   .page-lede {
-    @apply text-muted-foreground max-w-[70ch] text-base leading-relaxed sm:text-lg;
+    @apply text-muted-foreground max-w-[62ch] text-lg leading-relaxed;
   }
 
-  /* Small labels over filters and form groups. Sentence case at a readable
-     size, rather than 9px capitals. */
   .filter-label {
-    @apply text-muted-foreground px-1 text-xs font-semibold;
+    @apply text-muted-foreground px-0.5 text-[13px] font-medium;
   }
 
-  /* On a phone the heading and its action fought over one row and squeezed
-     "skills & tools" onto two cramped lines. Let the action drop below. */
   .section-heading {
-    @apply flex min-h-10 flex-wrap items-start justify-between gap-x-5 gap-y-3;
+    @apply flex min-h-10 flex-wrap items-end justify-between gap-x-6 gap-y-3;
   }
 
-  /* A section heading was the page title's typeface at a smaller size, which
-     gave the scroll two tiers that looked like one. The printer's rule under
-     it marks the tier without inventing a second typeface. */
   .section-title {
-    @apply font-serif text-2xl leading-tight font-normal sm:text-3xl;
-    letter-spacing: -0.015em;
+    font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    font-weight: 600;
   }
 
-  .section-title::after {
-    content: "";
-    display: block;
-    width: 2.25rem;
-    height: 2px;
-    margin-top: 0.55rem;
-    background: hsl(var(--accent-ink) / 0.85);
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    @apply text-muted-foreground;
   }
 
-  /* Each band is a separate sheet laid over the page: a lit top edge, a shaded
-     bottom one, and enough room that the reader feels a break rather than one
-     continuous scroll. */
-  .paper-band {
-    @apply border-border/50 relative overflow-hidden border-y px-5 py-9 sm:px-9 sm:py-12;
-    background-color: hsl(var(--paper-band-color, var(--surface-paper)));
+  /* ------------------------------------------------------------- surfaces */
+  /* A solid sheet: hairline ring plus a soft lift, never a 1px grey box. */
+  .surface,
+  .record-surface {
+    background-color: hsl(var(--card));
+    border-radius: 16px;
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.5),
-      inset 0 -1px 0 hsl(var(--foreground) / 0.05),
-      0 16px 40px -24px hsl(var(--foreground) / 0.28);
+      0 0 0 0.5px hsl(var(--foreground) / 0.1),
+      var(--e-1);
   }
 
-  .dark .paper-band {
+  .surface-raised {
+    background-color: hsl(var(--card));
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.05),
-      inset 0 -1px 0 hsl(0 0% 0% / 0.3),
-      0 16px 40px -22px hsl(0 0% 0% / 0.55);
+      0 0 0 0.5px hsl(var(--foreground) / 0.1),
+      var(--e-2);
   }
 
-  .paper-band::before {
+  .hairline {
+    border: 0;
+    border-block-start: 0.5px solid hsl(var(--foreground) / 0.14);
+  }
+
+  .rows > * + * {
+    border-block-start: 0.5px solid hsl(var(--foreground) / 0.12);
+  }
+
+  /* Glass for floating chrome. The inset top line is the specular edge. */
+  .glass {
+    background-color: var(--glass-tint);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    box-shadow:
+      var(--glass-hi),
+      var(--glass-ring),
+      var(--e-2);
+  }
+
+  .glass-strong {
+    background-color: var(--glass-tint-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow:
+      var(--glass-hi),
+      var(--glass-ring),
+      var(--e-3);
+  }
+
+  /* Glass sitting on a photo: dark tint so white text holds 4.5:1 against
+     the brightest frame behind it. */
+  .glass-dark {
+    color: rgb(255 255 255);
+    background-color: rgb(14 16 22 / 0.52);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 0.5px rgb(255 255 255 / 0.16),
+      0 8px 24px rgb(0 0 0 / 0.22);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-strong {
+      background-color: hsl(var(--card));
+    }
+    .glass-dark {
+      background-color: rgb(14 16 22 / 0.86);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+      background-color: hsl(var(--card));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-dark {
+      background-color: rgb(14 16 22 / 0.9);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Liquid glass: real refraction through an SVG displacement map. Chromium
+     only, so it is switched on from script (LiquidGlassFilter) and every
+     other browser keeps the plain glass above. */
+  .liquid-on .liquid {
+    -webkit-backdrop-filter: url(#liquid-glass) blur(6px) saturate(1.8);
+    backdrop-filter: url(#liquid-glass) blur(6px) saturate(1.8);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-on .liquid {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* -------------------------------------------------------------- buttons */
+  .press {
+    transition:
+      background-color var(--d-fast) var(--ease),
+      color var(--d-fast) var(--ease),
+      box-shadow var(--d-fast) var(--ease),
+      transform var(--d-press) var(--ease);
+  }
+
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press:active:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  /* An icon button keeps a 44px hit area even when it draws smaller. */
+  .hit {
+    position: relative;
+  }
+
+  .hit::before {
     content: "";
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("/img/paper-grain.png");
-    background-size: 128px 128px;
-    opacity: 0.7;
-    mix-blend-mode: multiply;
+    inset: -4px;
   }
 
-  .paper-band > * {
-    position: relative;
-    z-index: 1;
+  .header-icon-button {
+    @apply text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06] relative inline-flex size-10 items-center justify-center rounded-[10px];
   }
 
-  /* Degrees and posts used to sit in one undivided run with nothing but
-     padding between them. A single rule now travels the length of the list and
-     every entry hangs its mark on it, with a hairline closing each entry off —
-     one sequence with visible stops instead of stacked paragraphs. */
+  .header-icon-button::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  /* --------------------------------------------------------- activities UI */
+  .filter-rail {
+    background-color: hsl(var(--card));
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 0.5px hsl(var(--foreground) / 0.1),
+      var(--e-1);
+  }
+
+  .skill-logo-tile {
+    background-color: hsl(var(--card));
+    box-shadow:
+      0 0 0 0.5px hsl(var(--foreground) / 0.1),
+      var(--e-1);
+  }
+
+  .dark .skill-logo-tile {
+    background-color: hsl(0 0% 100% / 0.92);
+  }
+
+  .skill-logo-color {
+    opacity: 1;
+  }
+
+  /* Degrees and posts: a hairline rule down the list, every entry hangs its
+     mark on it. */
   .timeline {
     position: relative;
   }
@@ -376,24 +486,16 @@
     bottom: 1.25rem;
     left: -1.23rem;
     width: 1px;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      hsl(var(--border)) 6%,
-      hsl(var(--border)) 94%,
-      transparent
-    );
+    background: hsl(var(--foreground) / 0.12);
   }
 
   .timeline-entry + .timeline-entry {
-    border-top: 1px solid hsl(var(--border) / 0.5);
+    border-top: 0.5px solid hsl(var(--foreground) / 0.12);
   }
 
-  /* The mark has to sit on the rule, not behind it, so it carries the surface
-     colour of whichever band the list is printed on. */
   .timeline-mark {
-    background: hsl(var(--paper-band-color, var(--card)));
-    box-shadow: 0 0 0 4px hsl(var(--paper-band-color, var(--card)));
+    background: hsl(var(--card));
+    box-shadow: 0 0 0 4px hsl(var(--card));
   }
 
   @media (min-width: 640px) {
@@ -402,158 +504,98 @@
     }
   }
 
-  .paper-band--sage {
-    --paper-band-color: var(--surface-sage);
-  }
-
-  .paper-band--blue {
-    --paper-band-color: var(--surface-blue);
-  }
-
-  .paper-band--coral {
-    --paper-band-color: var(--surface-warm);
-  }
-
-  .paper-band--paper {
-    --paper-band-color: var(--surface-paper);
-  }
-
-  .dark .paper-band::before {
-    opacity: 0.24;
-    mix-blend-mode: soft-light;
-  }
-
-  .filter-rail {
-    background-color: hsl(var(--surface-paper) / 0.96);
-    background-image: url("/img/paper-grain.png");
-    box-shadow: 7px 10px 28px hsl(var(--foreground) / 0.055);
-  }
-
-  .dark .filter-rail {
-    box-shadow: 7px 10px 28px hsl(220 20% 5% / 0.18);
-  }
-
-  .skill-logo-tile {
-    background-color: hsl(var(--card) / 0.88);
+  /* ------------------------------------------------------------- photo deck */
+  .deck-nav {
+    @apply inline-flex items-center overflow-hidden rounded-full;
+    pointer-events: none;
+    background: rgb(14 16 22 / 0.46);
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
     box-shadow:
-      3px 4px 0 hsl(var(--foreground) / 0.055),
-      0 10px 24px hsl(var(--foreground) / 0.06);
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 0.5px rgb(255 255 255 / 0.18);
   }
 
-  .dark .skill-logo-tile {
-    background-color: hsl(var(--secondary) / 0.86);
+  .deck-nav__btn {
+    @apply grid h-[26px] w-[30px] place-items-center text-white/75 transition-colors duration-150 hover:text-white;
+    pointer-events: auto;
+  }
+
+  .deck-nav__btn:active {
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  .deck-nav__rule {
+    @apply h-3 w-px bg-white/25;
+  }
+
+  .deck-count {
+    @apply rounded-full px-2 py-0.5 text-[11px] font-medium text-white tabular-nums;
+    font-family: var(--font-mono);
+    background: rgb(14 16 22 / 0.46);
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
     box-shadow:
-      3px 4px 0 hsl(var(--foreground) / 0.045),
-      0 10px 24px hsl(220 20% 5% / 0.17);
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 0.5px rgb(255 255 255 / 0.18);
   }
 
-  .skill-logo-color {
-    opacity: 1;
-  }
-
-  .dark .skill-logo-color {
-    opacity: 1;
-  }
-
-  /* A sheet laid on the desk: a hairline edge, a tight contact shadow where it
-     meets the surface, and a wider soft one for the lift. One long blur on its
-     own left every card floating with no edge to catch. */
-  .record-surface {
-    background-color: hsl(var(--card) / 0.94);
-    background-image: url("/img/paper-grain.png");
-    background-size: 128px 128px;
-    border: 1px solid hsl(var(--border) / 0.6);
-    box-shadow:
-      0 1px 2px hsl(var(--foreground) / 0.06),
-      0 12px 28px -12px hsl(var(--foreground) / 0.16);
-  }
-
-  .dark .record-surface {
-    border-color: hsl(var(--border) / 0.5);
-    box-shadow:
-      0 1px 2px hsl(0 0% 0% / 0.3),
-      0 14px 30px -14px hsl(0 0% 0% / 0.5);
-  }
-
-  .record-surface--sage {
-    background-color: hsl(var(--surface-sage));
-  }
-
-  .record-surface--blue {
-    background-color: hsl(var(--surface-blue));
-  }
-
-  .record-surface--coral {
-    background-color: hsl(var(--surface-warm));
-  }
-
-  /* The home page globe: a paper disc until WebGL draws over it (and for
-     good if it can't), and a soft contact shadow so it sits on the band. */
+  /* ------------------------------------------------------------------ globe */
   .globe-frame::after {
     content: "";
     position: absolute;
-    left: 24%;
-    right: 24%;
-    bottom: 2%;
-    height: 7%;
+    left: 22%;
+    right: 22%;
+    bottom: 1%;
+    height: 6%;
     pointer-events: none;
-    background: radial-gradient(
-      closest-side,
-      hsl(var(--foreground) / 0.2),
-      transparent
-    );
-    filter: blur(8px);
+    background: radial-gradient(closest-side, rgb(15 20 30 / 0.22), transparent);
     z-index: -1;
   }
 
   .dark .globe-frame::after {
-    background: radial-gradient(closest-side, hsl(0 0% 0% / 0.5), transparent);
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
   }
 
   .globe-placeholder {
     background: radial-gradient(
-      circle at 36% 32%,
+      circle at 36% 30%,
       hsl(var(--card)) 0%,
-      hsl(var(--card)) 58%,
+      hsl(var(--muted)) 62%,
       hsl(var(--border)) 100%
     );
   }
 
   .globe-tip {
-    background-color: hsl(var(--card) / 0.97);
-    border: 1px solid hsl(var(--border) / 0.8);
+    background-color: var(--glass-tint-strong);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
     box-shadow:
-      0 1px 2px hsl(var(--foreground) / 0.08),
-      0 10px 24px -10px hsl(var(--foreground) / 0.3);
+      var(--glass-hi),
+      var(--glass-ring),
+      var(--e-2);
   }
 
+  /* -------------------------------------------------------------------- map */
   .map-frame {
-    @apply border-border/70 overflow-hidden rounded-xl border;
+    overflow: hidden;
+    border-radius: 24px;
     background: hsl(var(--muted));
     box-shadow:
-      0 1px 0 hsl(0 0% 100% / 0.5) inset,
-      0 18px 44px -22px hsl(var(--foreground) / 0.32);
-  }
-
-  .dark .map-frame {
-    box-shadow:
-      0 1px 0 hsl(0 0% 100% / 0.06) inset,
-      0 18px 44px -20px hsl(0 0% 0% / 0.6);
+      0 0 0 0.5px hsl(var(--foreground) / 0.12),
+      var(--e-2);
   }
 
   .map-frame > div {
     border-radius: inherit !important;
   }
 
-  /* OpenStreetMap, OpenFreeMap and Esri require visible credit. Kept small
-     and in the site's colours rather than hidden. */
   .map-frame .maplibregl-ctrl-attrib {
-    background: hsl(var(--card) / 0.82);
+    background: hsl(var(--card) / 0.86);
     color: hsl(var(--muted-foreground));
     font-size: 11px;
   }
 
-  /* Underlined so the credits read as links without relying on colour. */
   .map-frame .maplibregl-ctrl-attrib a {
     color: hsl(var(--foreground) / 0.85);
     text-decoration: underline;
@@ -565,39 +607,24 @@
     filter: invert(1);
   }
 
-  /* The map popup: same frosted paper as the Kasi panel, so a card floating
-     over the map still reads as this site's, not a stock MapLibre tooltip
-     with a name pasted into it. Shared by all three pin categories — the
-     `data-category` attribute on `.map-popup-card` is what tints it. */
+  /* Map popups are solid: blur over a moving map drops frames on phones. */
   .map-frame .maplibregl-popup.map-popup .maplibregl-popup-content {
-    border-radius: 12px;
-    background: hsl(var(--card) / 0.97);
-    background-image: url("/img/paper-grain.png");
-    background-size: 128px 128px;
+    border-radius: 14px;
+    background: hsl(var(--popover));
     color: hsl(var(--foreground));
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.5),
-      0 4px 10px hsl(var(--foreground) / 0.1),
-      0 24px 48px -20px hsl(var(--foreground) / 0.32);
+      0 0 0 0.5px hsl(var(--foreground) / 0.12),
+      var(--e-3);
     padding: 0;
     width: 268px;
     max-width: 80vw;
   }
 
-  .dark .map-frame .maplibregl-popup.map-popup .maplibregl-popup-content {
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.06),
-      0 4px 10px hsl(0 0% 0% / 0.4),
-      0 24px 48px -18px hsl(0 0% 0% / 0.55);
-  }
-
   .map-frame .maplibregl-popup.map-popup .maplibregl-popup-tip {
-    border-top-color: hsl(var(--card)) !important;
-    border-bottom-color: hsl(var(--card)) !important;
+    border-top-color: hsl(var(--popover)) !important;
+    border-bottom-color: hsl(var(--popover)) !important;
   }
 
-  /* Above the zoom and layer buttons (z-30): on a phone the card is nearly
-     as wide as the map, and its left edge sat under them. */
   .map-frame .maplibregl-popup.map-popup {
     z-index: 35;
   }
@@ -605,12 +632,12 @@
   .map-frame .maplibregl-popup-close-button {
     top: 6px;
     right: 6px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
+    border-radius: 8px;
     font-size: 15px;
     line-height: 1;
     color: hsl(var(--muted-foreground));
@@ -627,11 +654,7 @@
   .map-popup-card {
     display: flex;
     flex-direction: column;
-    /* Shorter than the map itself (320px on phones), so panning can always
-       bring the whole card into view; the list scrolls inside it. */
     max-height: min(300px, calc(100cqh - 80px));
-    /* Falls back to the activity ink; education/experience cards set their
-       own tint below. */
     --popup-accent: var(--activity-accent);
   }
 
@@ -659,7 +682,7 @@
   .map-popup-section + .map-popup-section {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid hsl(var(--border) / 0.5);
+    border-top: 0.5px solid hsl(var(--foreground) / 0.12);
   }
 
   .map-popup-section > ul {
@@ -673,7 +696,7 @@
     justify-content: space-between;
     margin: 2px 8px 2px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     color: hsl(var(--popup-accent));
   }
 
@@ -705,14 +728,14 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 30px 8px 12px;
-    border-bottom: 1px solid hsl(var(--border) / 0.55);
+    padding: 10px 32px 8px 12px;
+    border-bottom: 0.5px solid hsl(var(--foreground) / 0.12);
   }
 
   .map-popup-place {
     flex: 1;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
     color: hsl(var(--foreground));
     text-decoration: none;
@@ -726,10 +749,9 @@
 
   .map-popup-count {
     flex-shrink: 0;
+    font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: 500;
     color: hsl(var(--popup-accent));
   }
 
@@ -749,7 +771,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 6px 8px;
     text-decoration: none;
     color: inherit;
@@ -784,6 +806,7 @@
   }
 
   .map-popup-date {
+    font-family: var(--font-mono);
     font-size: 11px;
     color: hsl(var(--muted-foreground));
   }
@@ -805,26 +828,23 @@
     border-radius: 999px;
   }
 
+  /* The home pin's ring: a slow expanding ring, still under reduced motion. */
   .marker-pulse {
-    animation: markerPulse 2.6s ease-out infinite;
+    opacity: 0.4;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
     .marker-pulse {
-      animation: none;
-      opacity: 0.45;
+      animation: markerRing 2.8s var(--ease) infinite;
     }
   }
 
-  @keyframes markerPulse {
+  @keyframes markerRing {
     0% {
       transform: scale(0.9);
-      opacity: 0.55;
+      opacity: 0.5;
     }
-    70% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
+    70%,
     100% {
       transform: scale(2.4);
       opacity: 0;
@@ -845,40 +865,30 @@
     }
   }
 
-  /* Paper seen through frosted glass. The panel used to be white-on-blur with
-     white borders, which read as a different product bolted onto the corner of
-     the page; it now carries the site's own stock, grain and ink. */
+  /* ------------------------------------------------------------------- Kasi */
   .kasi-glass {
-    /* Nearly opaque: re-sampling whatever scrolls behind the panel every frame
-       made it strobe. The glass is an edge treatment, not a window. */
-    background-color: hsl(var(--card) / 0.94);
-    background-image: url("/img/paper-grain.png");
-    background-size: 128px 128px;
-    border-color: hsl(var(--border) / 0.6);
-    backdrop-filter: blur(16px) saturate(1.2);
+    background-color: var(--glass-tint-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.55),
-      0 2px 6px hsl(var(--foreground) / 0.06),
-      0 24px 64px -20px hsl(var(--foreground) / 0.3);
-    /* The panel resizes as the accordion opens, and Chrome re-samples the
-       backdrop against a changing box every frame unless the element owns a
-       compositing layer — which is what made it strobe. */
+      var(--glass-hi),
+      var(--glass-ring),
+      var(--e-3);
+    /* The panel resizes as it opens; owning a compositing layer stops
+       Chrome re-sampling the backdrop every frame. */
     transform: translateZ(0);
-    will-change: width, height;
     backface-visibility: hidden;
     contain: paint;
   }
 
-  .dark .kasi-glass {
-    background-color: hsl(var(--card) / 0.95);
-    border-color: hsl(var(--border) / 0.7);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.07),
-      0 2px 6px hsl(0 0% 0% / 0.35),
-      0 24px 64px -20px hsl(0 0% 0% / 0.6);
+  @media (prefers-reduced-transparency: reduce) {
+    .kasi-glass {
+      background-color: hsl(var(--popover));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
-  /* A caret after the last word while a reply is still streaming in. */
   .kasi-streaming > :last-child::after {
     content: "";
     display: inline-block;
@@ -886,9 +896,15 @@
     height: 1em;
     margin-left: 2px;
     vertical-align: -0.15em;
-    background: currentColor;
-    opacity: 0.45;
-    animation: kasi-caret 1s steps(2, start) infinite;
+    background: hsl(var(--accent-ink));
+    opacity: 0.7;
+    border-radius: 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kasi-streaming > :last-child::after {
+      animation: kasi-caret 1s steps(2, start) infinite;
+    }
   }
 
   @keyframes kasi-caret {
@@ -898,77 +914,27 @@
   }
 
   .kasi-divider {
-    border-color: hsl(var(--border) / 0.55);
+    border-color: hsl(var(--foreground) / 0.1);
   }
 
   .kasi-divider:hover {
     background-color: hsl(var(--accent-ink) / 0.06);
   }
 
-  .header-icon-button {
-    @apply border-border/65 bg-card/65 hover:bg-card size-10 rounded-lg border shadow-sm transition-colors;
-  }
-
-  /* Cut into the photo rather than floating beside it: a dark inset lip on top,
-     a light one underneath, so the pill reads as pressed into the print. */
-  .deck-nav {
-    @apply inline-flex items-center overflow-hidden rounded-full;
-    /* The pill sits directly on the draggable card, so it must not steal the
-       pointer-down that starts a swipe. Only the two buttons opt back in. */
-    pointer-events: none;
-    background: rgb(12 18 20 / 0.4);
-    backdrop-filter: blur(6px) saturate(1.15);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.6),
-      inset 0 -1px 0 rgb(255 255 255 / 0.16),
-      0 1px 0 rgb(255 255 255 / 0.12);
-  }
-
-  .deck-nav__btn {
-    @apply grid h-[22px] w-[26px] place-items-center text-white/65 transition-colors duration-150 hover:text-white;
-    pointer-events: auto;
-    text-shadow: 0 1px 0 rgb(0 0 0 / 0.65);
-  }
-
-  .deck-nav__btn:active {
-    background: rgb(0 0 0 / 0.28);
-  }
-
-  .deck-nav__rule {
-    @apply h-3 w-px;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(255 255 255 / 0.24),
-      transparent
-    );
-  }
-
-  /* Same pressed-in treatment at a badge scale, for the frame counter. */
-  .deck-count {
-    @apply rounded-sm px-1.5 py-0.5 text-[11px] font-semibold text-white/85 tabular-nums;
-    background: rgb(12 18 20 / 0.4);
-    backdrop-filter: blur(6px) saturate(1.15);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.55),
-      inset 0 -1px 0 rgb(255 255 255 / 0.14);
+  /* ---------------------------------------------------------------- footer */
+  .site-footer {
+    border-top: 0.5px solid hsl(var(--foreground) / 0.12);
   }
 
   .contact-surface {
-    @apply w-full rounded-lg p-5 sm:p-7;
+    @apply w-full rounded-[24px] p-5 sm:p-8;
   }
 
-  .site-footer {
-    @apply border-border/55 bg-card/20 border-t;
-    background-image: url("/img/paper-grain.png");
-  }
-
-  /* Minimal prose customizations - let typography plugin handle most styling */
+  /* ------------------------------------------------------------------ prose */
   .prose {
-    /* Use your design system colors */
-    --tw-prose-links: hsl(var(--primary));
+    --tw-prose-links: hsl(var(--accent-ink));
     --tw-prose-headings: hsl(var(--foreground));
-    --tw-prose-body: hsl(var(--foreground) / 0.9);
+    --tw-prose-body: hsl(var(--foreground) / 0.86);
     --tw-prose-bold: hsl(var(--foreground));
     --tw-prose-code: hsl(var(--foreground));
     --tw-prose-pre-code: hsl(var(--muted-foreground));
@@ -976,108 +942,754 @@
     --tw-prose-th-borders: hsl(var(--border));
     --tw-prose-td-borders: hsl(var(--border));
     --tw-prose-quotes: hsl(var(--muted-foreground));
-    --tw-prose-quote-borders: hsl(var(--primary));
+    --tw-prose-quote-borders: hsl(var(--border));
     --tw-prose-hr: hsl(var(--border));
+    --tw-prose-bullets: hsl(var(--foreground) / 0.35);
+    --tw-prose-counters: hsl(var(--muted-foreground));
   }
 
-  /* A quote rule, at the weight a printed page would set it. */
   .prose blockquote {
-    border-left: 1px solid hsl(var(--accent-ink) / 0.55);
-    padding-left: 1.15rem;
+    border-left-width: 0;
+    padding-left: 0;
     font-style: normal;
   }
 
   .prose pre {
-    @apply rounded-lg border shadow-lg;
+    @apply overflow-x-auto rounded-[14px] px-5 py-4 text-sm;
   }
 
   .prose code {
-    @apply rounded-md;
+    @apply rounded-md px-1 py-0.5;
   }
 
   .prose img {
-    @apply rounded-lg shadow-lg;
+    @apply rounded-[16px];
   }
 
   .prose table {
-    @apply border-separate border-spacing-0 overflow-hidden rounded-lg border;
+    @apply border-separate border-spacing-0 overflow-hidden rounded-[14px] border;
+  }
+
+  /* ---------------------------------------------------- spatial / 3D bits */
+  .perspective {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  /* A grounded contact shadow under an object, never a coloured halo. */
+  .contact-shadow {
+    position: absolute;
+    inset: auto 12% -3% 12%;
+    height: 8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(10 14 22 / 0.3), transparent);
+    pointer-events: none;
+  }
+
+  /* Product pop tied to scroll. Visible at every scroll position; without
+     support or with reduced motion it rests in its final pose. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .pop {
+        transform-origin: 50% 80%;
+        animation: pop linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 38%;
+      }
+      .pop-soft {
+        animation: pop-soft linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------- chips */
+  .chip {
+    @apply inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium;
+    background: hsl(var(--foreground) / 0.05);
+    box-shadow: inset 0 0 0 0.5px hsl(var(--foreground) / 0.1);
+  }
+
+  .chip-accent {
+    color: hsl(var(--accent-ink));
+    background: hsl(var(--accent-ink) / 0.09);
+    box-shadow: inset 0 0 0 0.5px hsl(var(--accent-ink) / 0.24);
+  }
+
+  /* -------------------------------------------------------- carousel track */
+  .track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .track.dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  .track.dragging * {
+    pointer-events: none;
   }
 }
 
-/* Wave animation for the hand emoji */
-@keyframes wave {
+/* --------------------------------------------------------- paper collage */
+.collage-track {
+  min-height: calc(var(--scenes) * 78vh);
+}
+
+.collage-sticky {
+  position: sticky;
+  top: calc(var(--header-h) + 36px);
+}
+
+.collage-steps {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--scenes), 1fr);
+  pointer-events: none;
+}
+
+.collage-step-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--d-ui) var(--ease);
+}
+
+.collage-step-body > span {
+  overflow: hidden;
+}
+
+.collage-step-body.is-open {
+  grid-template-rows: 1fr;
+}
+
+.collage-frame {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 0.5px hsl(var(--foreground) / 0.12),
+    var(--e-2);
+  isolation: isolate;
+  background: #e9edf2;
+}
+
+@media (max-width: 639px) {
+  .collage-frame {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* The paper ground lives inside the frame only: pastel stock, a faint
+   grid, and a real paper texture at low contrast. */
+.collage-scene {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgb(30 36 48 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(30 36 48 / 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  transition: translate 460ms steps(6, end);
+}
+
+.collage-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/img/paper-grain.png");
+  background-size: 160px;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.collage-scene[data-state="past"] {
+  translate: 0 -104%;
+}
+
+.collage-scene[data-state="next"] {
+  translate: 0 104%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage-scene {
+    transition: opacity 160ms linear;
+    translate: none !important;
+    opacity: 0;
+  }
+  .collage-scene[data-state="on"] {
+    opacity: 1;
+  }
+}
+
+.collage-piece {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  rotate: var(--r);
+}
+
+@media (max-width: 639px) {
+  .collage-piece {
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+    rotate: var(--mr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collage-scene[data-state="on"] .collage-piece {
+    animation: paper-land 300ms steps(4, end) both;
+    animation-delay: calc(160ms + var(--i) * 80ms);
+  }
+}
+
+/* Lands with a small overshoot: 0.97 to 1.02 to 1. */
+@keyframes paper-land {
   0% {
-    transform: rotate(0deg);
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 10px;
   }
-
-  10% {
-    transform: rotate(14deg);
+  45% {
+    opacity: 1;
+    scale: 1.02;
+    translate: 0 -2px;
   }
-
-  20% {
-    transform: rotate(-8deg);
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
   }
+}
 
-  30% {
-    transform: rotate(14deg);
+.collage-strip {
+  position: relative;
+  display: inline-block;
+  padding: 0.38em 0.6em 0.42em;
+  color: #1c222d;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 1px rgb(20 24 32 / 0.12))
+    drop-shadow(0 6px 10px rgb(20 24 32 / 0.12));
+}
+
+.collage-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fbfbf8;
+  filter: url(#torn-edge);
+}
+
+.collage-strip--lg {
+  font-size: clamp(1.35rem, 0.7rem + 2.2vw, 2.4rem);
+}
+
+.collage-strip--md {
+  font-size: clamp(1rem, 0.7rem + 1vw, 1.5rem);
+}
+
+.collage-strip--sm {
+  font-size: clamp(0.8rem, 0.7rem + 0.4vw, 1rem);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.collage-sticker {
+  position: relative;
+  padding: clamp(5px, 0.8vw, 9px);
+  background: #fff;
+  border-radius: 4px;
+  box-shadow:
+    0 1px 2px rgb(20 24 32 / 0.16),
+    0 14px 28px -8px rgb(20 24 32 / 0.3);
+}
+
+.collage-sticker img {
+  border-radius: 2px;
+}
+
+.collage-cutout {
+  filter: drop-shadow(0 2px 2px rgb(20 24 32 / 0.16)) drop-shadow(0 14px 18px rgb(20 24 32 / 0.18));
+}
+
+.collage-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 34%;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgb(255 255 255 / 0.58);
+  box-shadow: 0 1px 2px rgb(20 24 32 / 0.1);
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+}
+
+.collage-tape--corner {
+  top: -8px;
+  left: auto;
+  right: -14px;
+  width: 30%;
+  translate: 0 0;
+  rotate: 38deg;
+}
+
+.collage-doodle path {
+  stroke: #1f8a57;
+}
+
+.collage-piece--doodle:nth-child(even) .collage-doodle path {
+  stroke: #1c222d;
+}
+
+.collage-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collage-scene[data-state="on"] .collage-draw {
+    animation: draw-on 900ms var(--ease) both;
+    animation-delay: calc(420ms + var(--i, 0) * 80ms);
   }
-
-  40% {
-    transform: rotate(-4deg);
+  .collage-scene[data-state="on"] .collage-dot {
+    animation: paper-land 240ms steps(3, end) both;
+    animation-delay: calc(300ms + var(--d) * 45ms);
   }
-
-  50% {
-    transform: rotate(10deg);
+  .collage-scene[data-state="on"] .collage-chip {
+    animation: paper-land 240ms steps(3, end) both;
+    animation-delay: calc(300ms + var(--d) * 28ms);
   }
+}
 
-  60% {
-    transform: rotate(0deg);
+@keyframes draw-on {
+  from {
+    stroke-dashoffset: 1;
   }
+}
 
+.collage-note {
+  display: inline-block;
+  white-space: pre-line;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.65rem + 0.25vw, 13px);
+  line-height: 1.35;
+  color: rgb(28 34 45 / 0.85);
+}
+
+.collage-piece--note .collage-note {
+  padding: 6px 9px;
+  background: rgb(255 255 255 / 0.7);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(20 24 32 / 0.12);
+}
+
+.collage-card {
+  position: relative;
+  padding: 12px 12px 8px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow:
+    0 1px 2px rgb(20 24 32 / 0.14),
+    0 16px 32px -10px rgb(20 24 32 / 0.28);
+}
+
+.collage-card--dots {
+  display: block;
+  padding: 12px;
+}
+
+.collage-chip {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: rgb(31 138 87 / var(--g));
+}
+
+.collage-tag {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgb(28 34 45 / 0.55);
+}
+
+/* ------------------------------------------------- isometric mechanism */
+.iso-wrap {
+  background-color: hsl(var(--card));
+  background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.iso :is(polygon, line, path, ellipse, circle) {
+  stroke: hsl(var(--foreground) / 0.82);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 160ms var(--ease);
+}
+
+.iso .face-top {
+  fill: hsl(var(--card));
+}
+
+.iso .face-left {
+  fill: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 7%);
+}
+
+.iso .face-right {
+  fill: color-mix(in oklab, hsl(var(--card)), hsl(var(--foreground)) 15%);
+}
+
+.iso .face-panel {
+  fill: rgb(52 80 122 / 0.28);
+}
+
+.iso .face-screen {
+  fill: hsl(var(--accent-ink) / 0.12);
+}
+
+.iso .face-map {
+  fill: hsl(var(--accent-ink) / 0.22);
+}
+
+.iso .iso-row {
+  stroke: hsl(var(--accent-ink) / 0.45);
+}
+
+.iso .iso-shadow {
+  stroke: hsl(var(--foreground) / 0.18);
+  stroke-width: 5;
+}
+
+.iso .iso-flow {
+  fill: none;
+  stroke: hsl(var(--accent-ink));
+  stroke-width: 1.8;
+  stroke-dasharray: 0.03 0.05;
+}
+
+.iso .iso-flow.is-still {
+  stroke: hsl(var(--foreground) / 0.22);
+}
+
+.iso .iso-view {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.18);
+  stroke-dasharray: 3 5;
+}
+
+.iso .iso-view.is-on {
+  stroke: hsl(var(--accent-ink) / 0.7);
+}
+
+.iso .iso-rotor {
+  fill: hsl(var(--card) / 0.6);
+}
+
+.iso .iso-sun {
+  fill: hsl(var(--accent-warm) / 0.25);
+  stroke: hsl(var(--accent-warm));
+}
+
+.iso-part {
+  cursor: pointer;
+  outline: none;
+}
+
+.iso-part[data-active="true"] :is(polygon, line, path, ellipse, circle) {
+  stroke: hsl(var(--accent-ink));
+  stroke-width: 1.8;
+}
+
+/* ------------------------------------------------------------ band stack */
+@property --spread {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 52px;
+}
+
+.band-stage {
+  perspective: 1700px;
+  perspective-origin: 50% 20%;
+}
+
+.band-stack {
+  transform: rotateX(calc(52deg + var(--tilt-x, 0deg)))
+    rotateZ(calc(-30deg + var(--tilt-y, 0deg) * 1.6));
+  transform-origin: 50% 54%;
+}
+
+.band-plate {
+  left: 16%;
+  top: 24%;
+  width: 68%;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  transform: translateZ(calc(var(--level) * var(--spread)));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.55),
+    0 28px 56px -18px rgb(10 14 22 / 0.42);
+  transition:
+    transform 520ms var(--ease),
+    opacity 320ms var(--ease),
+    filter 320ms var(--ease);
+}
+
+.band-plate.is-lifted {
+  transform: translateZ(calc(var(--level) * var(--spread) + 46px));
+}
+
+.band-plate.is-dimmed {
+  opacity: 0.42;
+  filter: saturate(0.5);
+}
+
+.band-label {
+  top: calc(54% - var(--level) * var(--spread) * 0.79);
+  translate: 0 -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .band-plate {
+    animation: plate-in 1000ms var(--ease) both;
+    animation-delay: calc(120ms + var(--level) * 90ms);
+  }
+}
+
+@keyframes plate-in {
+  from {
+    translate: 0 0 calc(var(--level) * -1 * var(--spread));
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band-figure {
+      animation: band-spread linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 75%;
+    }
+  }
+}
+
+@keyframes band-spread {
+  from {
+    --spread: 52px;
+  }
+  to {
+    --spread: 120px;
+  }
+}
+
+/* Photos pan a little inside their frame as a card crosses the reel. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-img {
+      animation: reel-pan linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes reel-pan {
+  from {
+    translate: 7% 0;
+  }
+  to {
+    translate: -7% 0;
+  }
+}
+
+/* The activities wall: columns drift at their own rate with the scroll. */
+.photo-wall {
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
+  mask-image: linear-gradient(to bottom, black 78%, transparent);
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-wall {
+      view-timeline: --wall;
+    }
+    .wall-column {
+      animation: wall-drift linear both;
+      animation-timeline: --wall;
+      animation-range: cover 0% cover 100%;
+    }
+    .photo-grid .photo-tile {
+      animation: tile-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+@keyframes wall-drift {
+  from {
+    translate: 0 calc(var(--rate) * 90px);
+  }
+  to {
+    translate: 0 calc(var(--rate) * -150px);
+  }
+}
+
+@keyframes tile-rise {
+  from {
+    transform: translateY(28px) scale(0.96);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(32px) scale(0.95) rotate(-1.2deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pop-soft {
+  from {
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes wave {
+  0%,
+  60%,
   100% {
     transform: rotate(0deg);
   }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
 }
 
-/* Skeleton shimmer */
 @keyframes shimmer {
   from {
     transform: translateX(-100%);
   }
-
   to {
     transform: translateX(100%);
   }
 }
 
-/* View transitions: an activity card's heading morphs into the heading on
-   the activity's page. Clicks reach the page while it runs, and there is no
-   motion for anyone who asked for less. */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.shake {
+  animation: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+    outline: 2px solid hsl(var(--destructive));
+    outline-offset: 2px;
+  }
+}
+
+/* --------------------------------------------------------------- lightbox */
+.site-lightbox .yarl__container {
+  background: rgb(8 10 14 / 0.94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.site-lightbox .yarl__slide_image {
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+}
+
+.site-lightbox .yarl__button {
+  border-radius: 12px;
+  background: rgb(14 16 22 / 0.5);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 0.5px rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255);
+  filter: none;
+}
+
+/* ---------------------------------------------------------- view transitions */
 ::view-transition {
   pointer-events: none;
 }
 
 ::view-transition-group(.morph) {
-  animation-duration: 350ms;
-}
-
-/* The card's sans heading and the page's serif one overlap on the way; a
-   touch of blur mid-flight hides the seams. */
-::view-transition-image-pair(.morph) {
-  animation-name: via-blur;
-}
-
-@keyframes via-blur {
-  30% {
-    filter: blur(3px);
-  }
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
   ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

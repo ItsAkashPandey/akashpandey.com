@@ -9,7 +9,7 @@ export default function MapLegend() {
   return (
     <ul
       aria-label="Map legend"
-      className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+      className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-xs"
     >
       {ITEMS.map((item) => (
         <li key={item.label} className="inline-flex items-center gap-1.5">

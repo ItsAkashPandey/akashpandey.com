@@ -41,7 +41,7 @@ export default function ActivitySwipeCards({
         quality={82}
         priority={priority}
         showCounter
-        className={cn(DECK_SIZE.landscape, "rounded-lg", className)}
+        className={cn(DECK_SIZE.landscape, "rounded-[18px]", className)}
         onImageClick={openLightbox}
       />
 

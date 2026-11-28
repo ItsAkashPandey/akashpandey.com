@@ -1,5 +1,6 @@
 "use client";
 
+import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import { buttonVariants } from "@/components/ui/Button";
 import type { GlobeData, GlobeStop } from "@/lib/globe-data";
 import { countLabel, type MarkerCategory } from "@/lib/map/map-types";
@@ -58,7 +59,7 @@ function markerFor(stop: GlobeStop, index: number): GlobeMarker {
 function countsText(stop: GlobeStop) {
   return CATEGORY_ORDER.filter((key) => stop.counts[key] > 0)
     .map((key) => countLabel(key, stop.counts[key]))
-    .join(" · ");
+    .join(", ");
 }
 
 const distanceFormat = new Intl.NumberFormat("en-IN");
@@ -222,29 +223,32 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
         </p>
 
         <div aria-live="polite" className="min-h-[19rem]">
-          <h3 className="title text-3xl leading-tight sm:text-4xl">
+          <h3 className="text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-[2.6rem]">
             {stop.city}
             {stop.country !== "India" && (
               <span className="text-muted-foreground">, {stop.country}</span>
             )}
           </h3>
-          <p className="text-muted-foreground mt-1.5 text-sm tabular-nums">
-            {stop.distanceKm === 0
-              ? "Home base"
-              : `${distanceFormat.format(stop.distanceKm)} km from Roorkee`}{" "}
-            · {countsText(stop)}
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span className="font-mono text-[13px] text-[hsl(var(--accent-ink))] tabular-nums">
+              {stop.distanceKm === 0
+                ? "Home base"
+                : `${distanceFormat.format(stop.distanceKm)} km from Roorkee`}
+            </span>
+            <span className="text-muted-foreground">{countsText(stop)}</span>
           </p>
           <ul className="mt-4 flex flex-col gap-2.5">
             {stop.items.slice(0, ITEMS_SHOWN).map((item) => (
               <li key={`${item.href}-${item.title}`} className="flex flex-col">
                 <Link
                   href={item.href}
-                  className="hover:text-ink w-fit text-[15px] leading-snug font-semibold text-balance underline-offset-4 transition-colors hover:underline"
+                  className="w-fit text-[15px] leading-snug font-medium text-balance underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
                 >
                   {item.title}
                 </Link>
-                <span className="text-muted-foreground text-xs">
-                  {item.when} · {item.place}
+                <span className="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
+                  <span className="font-mono">{item.when}</span>
+                  <span>{item.place}</span>
                 </span>
               </li>
             ))}
@@ -252,7 +256,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
           {extra > 0 ? (
             <Link
               href={mapHref}
-              className="link-ink mt-3 inline-flex items-center gap-1 text-sm font-semibold"
+              className="link-ink mt-3 inline-flex items-center gap-1 text-sm font-medium"
             >
               {extra} more on the map
               <ArrowUpRight className="size-3.5" aria-hidden />
@@ -260,7 +264,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
           ) : (
             <Link
               href={mapHref}
-              className="text-muted-foreground hover:text-ink mt-3 inline-flex items-center gap-1 text-sm font-semibold transition-colors"
+              className="text-muted-foreground mt-3 inline-flex items-center gap-1 text-sm font-medium transition-colors hover:text-[hsl(var(--accent-ink))]"
             >
               See on the map
               <MapPin className="size-3.5" aria-hidden />
@@ -291,7 +295,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
           >
             <ChevronRight aria-hidden />
           </button>
-          <span className="text-muted-foreground text-sm tabular-nums">
+          <span className="text-muted-foreground font-mono text-sm tabular-nums">
             {index + 1} / {stops.length}
           </span>
         </div>
@@ -310,6 +314,14 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
             ready && !failed && "opacity-0",
           )}
         />
+        {!ready && !failed && (
+          <div className="text-muted-foreground absolute inset-0 grid place-items-center">
+            <span className="flex flex-col items-center gap-3 text-sm">
+              <ThinkingOrb variant="grid" size={64} className="text-foreground/70" />
+              Drawing the globe
+            </span>
+          </div>
+        )}
         {/* Round, so a zoomed-in globe, bigger than the frame, still reads
             as a globe rather than a square. */}
         <div
@@ -321,13 +333,12 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
         />
         {hovered && hover && (
           <div
-            className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap"
+            className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[10px] px-2.5 py-1.5 text-xs whitespace-nowrap"
             style={{ left: hover.x, top: hover.y }}
           >
             <span className="font-semibold">{hovered.city}</span>
-            <span className="text-muted-foreground">
-              {" "}
-              · {countsText(hovered)}
+            <span className="text-muted-foreground ml-2">
+              {countsText(hovered)}
             </span>
           </div>
         )}

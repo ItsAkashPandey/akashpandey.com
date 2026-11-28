@@ -1,6 +1,6 @@
+import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import {
   House,
-  LoaderCircle,
   Map as MapIcon,
   Minus,
   Plus,
@@ -22,7 +22,7 @@ type MapControlsProps = {
 };
 
 const buttonClass =
-  "text-foreground hover:bg-accent focus-visible:ring-ring flex size-9 items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40";
+  "press text-foreground hover:bg-foreground/[0.07] flex size-10 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40";
 
 function ControlButton({
   label,
@@ -53,7 +53,7 @@ function ControlButton({
 }
 
 const groupClass =
-  "bg-background/90 border-border/70 divide-border/65 flex flex-col divide-y overflow-hidden rounded-lg border shadow-[0_8px_24px_hsl(var(--foreground)/0.14)] backdrop-blur-md";
+  "glass-strong flex flex-col divide-y divide-[hsl(var(--foreground)/0.1)] overflow-hidden rounded-[12px]";
 
 export default function MapControls({
   disabled,
@@ -91,7 +91,7 @@ export default function MapControls({
           onClick={onLocate}
         >
           {locating ? (
-            <LoaderCircle className="text-ink size-4 animate-spin" />
+            <ThinkingOrb variant="ripple" size={20} className="text-ink" />
           ) : (
             <Waypoints className="text-ink size-4" />
           )}

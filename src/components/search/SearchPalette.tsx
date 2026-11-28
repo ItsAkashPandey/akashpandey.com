@@ -2,6 +2,7 @@
 
 import { useChatbot } from "@/contexts/ChatContext";
 import type { SearchEntry } from "@/lib/search-index";
+import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import { cn } from "@/lib/utils";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Command, defaultFilter } from "cmdk";
@@ -87,7 +88,7 @@ function loadIndex() {
 }
 
 const itemClass =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm outline-none select-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground";
+  "flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm outline-none select-none data-[selected=true]:bg-foreground/[0.07] data-[selected=true]:text-foreground";
 
 export default function SearchPalette({
   open,
@@ -226,10 +227,10 @@ export default function SearchPalette({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="bg-foreground/25 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-[70] backdrop-blur-[2px] motion-reduce:animate-none" />
+        <DialogPrimitive.Overlay className="data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-[70] bg-[rgb(8_10_14/0.32)] backdrop-blur-[3px] motion-reduce:animate-none" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="bg-card border-border data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 fixed top-3 left-1/2 z-[71] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border shadow-[0_1px_2px_hsl(var(--foreground)/0.08),0_24px_60px_-20px_hsl(var(--foreground)/0.4)] motion-reduce:animate-none sm:top-[12vh]"
+          className="glass-strong data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98] data-[state=open]:slide-in-from-top-2 fixed top-3 left-1/2 z-[71] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-[20px] motion-reduce:animate-none sm:top-[12vh]"
         >
           <DialogPrimitive.Title className="sr-only">
             Search the site
@@ -238,9 +239,9 @@ export default function SearchPalette({
             label="Search the site"
             loop
             shouldFilter={false}
-            className="[&_[cmdk-group-heading]]:text-muted-foreground flex flex-col [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold"
+            className="[&_[cmdk-group-heading]]:text-muted-foreground flex flex-col [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium"
           >
-            <div className="border-border/70 flex items-center gap-2 border-b px-3">
+            <div className="flex items-center gap-2.5 px-4 shadow-[inset_0_-0.5px_0_hsl(var(--foreground)/0.12)]">
               <Search
                 className="text-muted-foreground size-4 shrink-0"
                 aria-hidden
@@ -249,9 +250,9 @@ export default function SearchPalette({
                 value={query}
                 onValueChange={setQuery}
                 placeholder="Search activities, papers, tools…"
-                className="ios-prevent-zoom placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
+                className="ios-prevent-zoom placeholder:text-muted-foreground h-14 w-full bg-transparent text-[15px] outline-none"
               />
-              <kbd className="text-muted-foreground border-border hidden rounded border px-1.5 py-0.5 text-[10px] font-medium sm:inline">
+              <kbd className="text-muted-foreground hidden rounded-[6px] px-1.5 py-0.5 font-mono text-[11px] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.2)] sm:inline">
                 Esc
               </kbd>
             </div>
@@ -259,8 +260,9 @@ export default function SearchPalette({
             <Command.List className="max-h-[60dvh] overflow-y-auto overscroll-contain p-1.5 sm:max-h-[min(60vh,28rem)]">
               {!entries && !failed && (
                 <Command.Loading>
-                  <p className="text-muted-foreground px-3 py-6 text-center text-sm">
-                    Loading…
+                  <p className="text-muted-foreground flex flex-col items-center gap-3 px-3 py-8 text-center text-sm">
+                    <ThinkingOrb variant="scan" size={64} className="text-foreground/70" />
+                    Gathering pages, papers and tools
                   </p>
                 </Command.Loading>
               )}
@@ -311,16 +313,16 @@ export default function SearchPalette({
               })}
             </Command.List>
 
-            <div className="border-border/70 text-muted-foreground hidden items-center gap-4 border-t px-3 py-2 text-[11px] sm:flex">
+            <div className="text-muted-foreground hidden items-center gap-4 px-4 py-2.5 text-[11px] shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.12)] sm:flex">
               <span>
-                <kbd className="font-sans">↑↓</kbd> to move
+                <kbd className="font-mono">↑↓</kbd> to move
               </span>
               <span>
-                <kbd className="font-sans">↵</kbd> to open
+                <kbd className="font-mono">↵</kbd> to open
               </span>
               <span className="ml-auto">
-                <kbd className="font-sans">/</kbd> or{" "}
-                <kbd className="font-sans">{shortcut}</kbd> from anywhere
+                <kbd className="font-mono">/</kbd> or{" "}
+                <kbd className="font-mono">{shortcut}</kbd> from anywhere
               </span>
             </div>
           </Command>

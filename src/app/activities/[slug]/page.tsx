@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 import { ActivityBody, ActivityLinks } from "@/components/ActivityCard";
 import PhotoGrid from "@/components/PhotoGrid";
 import siteData from "@/data/site.json";
@@ -10,6 +11,7 @@ import {
   plainText,
   truncate,
 } from "@/lib/content-utils";
+import { photoSrcSet } from "@/lib/photo";
 import { getPhotos } from "@/lib/photos";
 import { getPlace } from "@/lib/places";
 import { breadcrumbSchema, jsonLdProps } from "@/lib/structured-data";
@@ -124,8 +126,12 @@ export default async function ActivityPage({ params }: Params) {
           performer: { "@id": `${siteData.url}/#akash` },
         };
 
+  const cover = photos[0];
+  const newerCover = newer ? getPhotos(getActivityImages(newer).slice(0, 1))[0] : undefined;
+  const olderCover = older ? getPhotos(getActivityImages(older).slice(0, 1))[0] : undefined;
+
   return (
-    <article className="page-shell">
+    <article className="page-shell gap-14">
       <script {...jsonLdProps(activitySchema)} />
       <script
         {...jsonLdProps(
@@ -137,54 +143,91 @@ export default async function ActivityPage({ params }: Params) {
         )}
       />
 
-      <nav aria-label="Breadcrumb" className="-mb-2">
-        <Link
-          href={`/activities#${slug}`}
-          className="link-ink inline-flex items-center gap-1.5 text-sm font-semibold"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          All activities
-        </Link>
-      </nav>
+      <div className="flex flex-col gap-8">
+        <nav aria-label="Breadcrumb">
+          <Link
+            href={`/activities#${slug}`}
+            className="press text-muted-foreground hover:text-foreground inline-flex h-9 items-center gap-1.5 rounded-[10px] pr-3 text-sm font-medium"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            All activities
+          </Link>
+        </nav>
 
-      <header className="flex max-w-3xl flex-col gap-4">
-        <p className="text-muted-foreground text-sm font-medium">
-          {CATEGORY_LABEL[activity.category]} ·{" "}
-          <time dateTime={activity.date}>
-            {formatActivityDate(activity.date, {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </time>
-        </p>
-        {/* The activity card's heading morphs into this one. */}
-        <ViewTransition name={`activity-${slug}`} share="morph" default="none">
-          <h1 className="font-serif text-4xl leading-[1.08] font-normal text-balance sm:text-5xl">
-            {activity.name}
-          </h1>
-        </ViewTransition>
-        <p className="text-muted-foreground inline-flex items-start gap-1.5 text-sm">
-          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {activity.location}
-        </p>
-      </header>
+        <header className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center">
+          <div className="flex flex-col gap-5">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="chip">{CATEGORY_LABEL[activity.category]}</span>
+              {activity.kind === "fieldwork" && <span className="chip chip-accent">Fieldwork</span>}
+              <time dateTime={activity.date} className="mono-label ml-1">
+                {formatActivityDate(activity.date, {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+            </p>
+            {/* The activity card's heading morphs into this one. */}
+            <ViewTransition name={`activity-${slug}`} share="morph" default="none">
+              <h1 className="text-[clamp(2.1rem,1.2rem+3vw,3.6rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
+                {activity.name}
+              </h1>
+            </ViewTransition>
+            <p className="text-muted-foreground inline-flex items-start gap-2 text-[15px]">
+              <MapPin className="mt-1 size-4 shrink-0" aria-hidden />
+              {activity.location}
+            </p>
+          </div>
+          {cover && (
+            <figure className="pop relative lg:-mr-[max(0px,calc((100vw-1200px)/2))]">
+              <img
+                src={cover.src}
+                srcSet={photoSrcSet(cover) || undefined}
+                sizes="(min-width: 1024px) 55vw, 92vw"
+                width={cover.width}
+                height={cover.height}
+                alt={`${activity.name}, cover photo`}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-3)] lg:rounded-r-none"
+                style={
+                  cover.blur
+                    ? { backgroundImage: `url(${cover.blur})`, backgroundSize: "cover" }
+                    : undefined
+                }
+              />
+              {photos.length > 1 && (
+                <a
+                  href="#photos-heading"
+                  className="glass press absolute bottom-4 left-4 inline-flex h-9 items-center rounded-full px-3.5 font-mono text-xs"
+                >
+                  {photos.length} photos
+                </a>
+              )}
+            </figure>
+          )}
+        </header>
+      </div>
 
-      <section className="record-surface grid gap-6 rounded-lg p-5 sm:p-7">
-        <ActivityBody activity={activity} />
-        <ActivityLinks links={activity.links} />
+      <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.42fr)]">
+        <div className="max-w-[68ch] text-base">
+          <ActivityBody activity={activity} large />
+        </div>
+        {activity.links.length > 0 && (
+          <aside className="flex flex-col gap-3 lg:pt-1">
+            <h2 className="text-sm font-medium">Links</h2>
+            <ActivityLinks links={activity.links} />
+          </aside>
+        )}
       </section>
 
       {photos.length > 0 && (
-        <section
-          aria-labelledby="photos-heading"
-          className="flex flex-col gap-4"
-        >
+        <section aria-labelledby="photos-heading" className="flex scroll-mt-24 flex-col gap-6">
           <div className="section-heading">
             <h2 id="photos-heading" className="section-title">
               photos
             </h2>
-            <span className="text-muted-foreground text-sm">
+            <span className="mono-label">
               {photos.length} {photos.length === 1 ? "photo" : "photos"}
             </span>
           </div>
@@ -192,41 +235,45 @@ export default async function ActivityPage({ params }: Params) {
         </section>
       )}
 
-      <nav
-        aria-label="More activities"
-        className="border-border/60 grid gap-3 border-t pt-6 sm:grid-cols-2"
-      >
-        {newer ? (
-          <Link
-            href={activityHref(newer.slug)}
-            className="record-surface hover:border-ink/40 group flex flex-col gap-1 rounded-lg p-4 transition-colors"
-          >
-            <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs font-semibold">
-              <ArrowLeft className="size-3.5" aria-hidden /> Newer
-            </span>
-            <span className="group-hover:text-ink font-semibold transition-colors">
-              {newer.name}
-            </span>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {older && (
-          <Link
-            href={activityHref(older.slug)}
-            className="record-surface hover:border-ink/40 group flex flex-col items-end gap-1 rounded-lg p-4 text-right transition-colors"
-          >
-            <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs font-semibold">
-              Older <ArrowRight className="size-3.5" aria-hidden />
-            </span>
-            <span className="group-hover:text-ink font-semibold transition-colors">
-              {older.name}
-            </span>
-          </Link>
+      <nav aria-label="More activities" className="grid gap-3 sm:grid-cols-2">
+        {[
+          { item: newer, photo: newerCover, label: "Newer", Icon: ArrowLeft, end: false },
+          { item: older, photo: olderCover, label: "Older", Icon: ArrowRight, end: true },
+        ].map(({ item, photo, label, Icon, end }) =>
+          item ? (
+            <Link
+              key={label}
+              href={activityHref(item.slug)}
+              className={`record-surface press group flex items-center gap-4 rounded-[20px] p-3 transition-shadow hover:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.14),var(--e-2)] ${end ? "sm:flex-row-reverse sm:text-right" : ""}`}
+            >
+              {photo && (
+                <img
+                  src={photo.src}
+                  srcSet={photoSrcSet(photo) || undefined}
+                  sizes="96px"
+                  alt=""
+                  loading="lazy"
+                  className="size-20 shrink-0 rounded-[14px] object-cover"
+                />
+              )}
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className={`text-muted-foreground inline-flex items-center gap-1.5 text-xs font-medium ${end ? "sm:justify-end" : ""}`}>
+                  {!end && <Icon className="size-3.5" aria-hidden />}
+                  {label}
+                  {end && <Icon className="size-3.5" aria-hidden />}
+                </span>
+                <span className="line-clamp-2 font-medium transition-colors group-hover:text-[hsl(var(--accent-ink))]">
+                  {item.name}
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <span key={label} className="hidden sm:block" />
+          ),
         )}
         <Link
           href={`/activities#${slug}`}
-          className="link-ink inline-flex items-center gap-1.5 text-sm font-semibold sm:col-span-2 sm:justify-self-center"
+          className="link-ink inline-flex items-center gap-1.5 text-sm font-medium sm:col-span-2 sm:justify-self-center"
         >
           <ListFilter className="size-4" aria-hidden />
           See it in the timeline

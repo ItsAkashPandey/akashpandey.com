@@ -584,7 +584,7 @@ export default function LocationMap({ data }: { data: MapData }) {
     <>
       <a
         href="#map-end"
-        className="bg-background text-foreground sr-only z-50 rounded-md px-3 py-2 text-sm font-semibold focus:not-sr-only focus:absolute focus:m-3"
+        className="bg-background text-foreground sr-only z-50 rounded-[10px] px-3 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:m-3"
       >
         Skip the map
       </a>
@@ -593,7 +593,7 @@ export default function LocationMap({ data }: { data: MapData }) {
           be capped at the map's height (globals.css). */}
       <div
         onClick={onClick}
-        className="group bg-muted [container-type:size] relative isolate h-80 overflow-hidden rounded-md sm:h-[28rem]"
+        className="group bg-muted [container-type:size] relative isolate h-[22rem] overflow-hidden sm:h-[34rem]"
       >
         <div
           ref={containerRef}
@@ -619,7 +619,7 @@ export default function LocationMap({ data }: { data: MapData }) {
         {visitorDistance !== null && (
           <>
             <div
-              className="bg-background/92 border-border/65 pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-sm border px-2 py-1 text-xs font-semibold shadow-sm backdrop-blur-md"
+              className="glass-strong pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 font-mono text-xs"
               style={{
                 left: distanceLabelPosition.x,
                 top: distanceLabelPosition.y,
@@ -627,13 +627,13 @@ export default function LocationMap({ data }: { data: MapData }) {
             >
               {formatDistance(visitorDistance)}
             </div>
-            <div className="bg-background/90 border-border/65 pointer-events-none absolute top-3 right-3 z-30 flex flex-col items-center rounded-md border px-2.5 py-2 text-xs shadow-sm backdrop-blur-md">
-              <span className="text-ink font-semibold">You</span>
+            <div className="glass-strong pointer-events-none absolute top-3 right-3 z-30 flex flex-col items-center rounded-[12px] px-3 py-2 text-xs">
+              <span className="text-ink font-medium">You</span>
               <span className="border-warm/60 my-1 h-8 border-l border-dashed" />
-              <span className="font-semibold tabular-nums">
+              <span className="font-mono tabular-nums">
                 {formatDistance(visitorDistance)}
               </span>
-              <span className="text-warm mt-1 font-semibold">Akash</span>
+              <span className="text-warm mt-1 font-medium">Akash</span>
             </div>
           </>
         )}
@@ -641,7 +641,7 @@ export default function LocationMap({ data }: { data: MapData }) {
         {locationMessage && (
           <div
             role="status"
-            className="bg-background/94 border-border/70 text-foreground absolute top-3 left-16 z-40 rounded-md border px-3 py-1.5 text-xs shadow-md"
+            className="glass-strong text-foreground absolute top-3 left-16 z-40 rounded-[10px] px-3 py-1.5 text-xs"
           >
             {locationMessage}
           </div>
@@ -650,7 +650,7 @@ export default function LocationMap({ data }: { data: MapData }) {
         {mapState === "failed" && (
           <div
             role="status"
-            className="bg-background/92 text-muted-foreground absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm backdrop-blur-sm"
+            className="bg-background/94 text-muted-foreground absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm"
           >
             The map could not load. The tile servers may be slow right now.
             <button
@@ -659,7 +659,7 @@ export default function LocationMap({ data }: { data: MapData }) {
                 setMapState("loading");
                 setAttempt((value) => value + 1);
               }}
-              className="border-border bg-card hover:bg-accent text-foreground rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors"
+              className="press bg-card hover:bg-accent text-foreground h-10 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16)] transition-colors"
             >
               Try again
             </button>

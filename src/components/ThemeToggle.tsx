@@ -36,15 +36,7 @@ export default function ThemeToggle() {
       onClick={() => setTheme(next)}
       title={`${LABELS[current]}. Switch to: ${LABELS[next].toLowerCase()}`}
     >
-      <Icon
-        className={
-          current === "light"
-            ? "text-tone-amber size-4"
-            : current === "dark"
-              ? "text-tone-sky size-4"
-              : "text-muted-foreground size-4"
-        }
-      />
+      <Icon className="size-4" aria-hidden />
       <span className="sr-only">
         {LABELS[current]}. Switch to {LABELS[next].toLowerCase()}
       </span>

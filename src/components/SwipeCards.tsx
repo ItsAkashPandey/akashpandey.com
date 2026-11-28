@@ -41,7 +41,7 @@ export default function SwipeCards({
         stackSize={4}
         className={cn(
           landscape ? DECK_SIZE.landscape : DECK_SIZE.portrait,
-          "rounded-lg",
+          "rounded-[18px]",
           className,
         )}
         onImageClick={setLightboxIndex}
