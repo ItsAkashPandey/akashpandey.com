@@ -1,7 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 import TiltFrame from "@/components/fx/TiltFrame";
 import { getPublications } from "@/lib/content";
-import { publicationHref, publicationLink, publicationVenue } from "@/lib/content-utils";
+import {
+  publicationHref,
+  publicationLink,
+  publicationVenue,
+} from "@/lib/content-utils";
 import { getPhoto } from "@/lib/photos";
 import { photoSrcSet } from "@/lib/photo";
 import { ArrowUpRight } from "lucide-react";
@@ -17,8 +21,11 @@ export default function PublicationsShowcase() {
   const published = all
     .filter((publication) => publication.status === "Published")
     .sort((a, b) => b.year - a.year);
-  const featured = published.find((publication) => publication.media?.length) ?? published[0];
-  const rest = published.filter((publication) => publication !== featured).slice(0, 3);
+  const featured =
+    published.find((publication) => publication.media?.length) ?? published[0];
+  const rest = published
+    .filter((publication) => publication !== featured)
+    .slice(0, 3);
   if (!featured) return null;
 
   const media = featured.media?.[0];
@@ -29,7 +36,10 @@ export default function PublicationsShowcase() {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
       <article className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center lg:col-span-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         {photo && media && (
-          <Link href={publicationHref(featured.slug)} className="pop block rounded-[24px]">
+          <Link
+            href={publicationHref(featured.slug)}
+            className="pop block rounded-[24px]"
+          >
             <TiltFrame>
               <div className="relative overflow-hidden rounded-[24px] bg-white p-3 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-3)] sm:p-4">
                 <img
@@ -61,7 +71,9 @@ export default function PublicationsShowcase() {
             </Link>
           </h3>
           <p className="text-muted-foreground">{featured.authors}</p>
-          <p className="text-foreground/85 font-medium">{publicationVenue(featured)}</p>
+          <p className="text-foreground/85 font-medium">
+            {publicationVenue(featured)}
+          </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Link
               href={publicationHref(featured.slug)}
@@ -74,7 +86,7 @@ export default function PublicationsShowcase() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press bg-card inline-flex h-10 items-center gap-1.5 rounded-[10px] px-4 text-[15px] font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] hover:bg-accent"
+                className="press bg-card hover:bg-accent inline-flex h-10 items-center gap-1.5 rounded-[10px] px-4 text-[15px] font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)]"
               >
                 {link.label}
                 <ArrowUpRight className="size-4" aria-hidden />

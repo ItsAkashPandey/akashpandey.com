@@ -1,23 +1,103 @@
 import Activities from "@/components/Activities";
 import PhotoWall, { type WallPhoto } from "@/components/activities/PhotoWall";
-import PaperCollage, { type CollageScene } from "@/components/collage/PaperCollage";
+import PaperCollage, {
+  type CollageScene,
+} from "@/components/collage/PaperCollage";
 import { getActivities } from "@/lib/content";
 import { activityHref } from "@/lib/content-utils";
 import { getPhoto } from "@/lib/photos";
 
-const WALL: [folder: string, file: string, slug: string, label: string, alt: string][] = [
-  ["Almora_Phenocam_Installation", "29", "almora-phenomet-2026", "Almora, 2026", "Climbing the camera tower at Sitlakhet, Almora"],
-  ["NTPC_Solapur", "2", "ntpc-plantation-health-2025", "Solapur, 2025", "A fixed-wing survey drone on the ground before a flight"],
-  ["Kashmir", "21", "kashmir-phenocam-sites-2025", "Kashmir, 2025", "A weather station in snow among pines in Kashmir"],
-  ["Jaisalmer", "17", "jaisalmer-soil-moisture-2025", "Jaisalmer, 2025", "Fixing a soil moisture station on its pole near Jaisalmer"],
-  ["Almora_Phenocam_Installation", "9", "almora-phenomet-2026", "Almora, 2026", "Forested hills around Almora under a clear sky"],
-  ["PhenoCam_Installation_KVK", "9", "phenocam-installation-kvk-2023", "KVK Dhanauri, 2023", "PhenoCam and sensor boxes on a lattice mast"],
-  ["NTPC_Solapur", "16", "ntpc-plantation-health-2025", "Solapur, 2025", "The survey drone in flight over a playing field"],
-  ["Jaisalmer", "0", "jaisalmer-soil-moisture-2025", "Jaisalmer, 2025", "Talking through a site in a green field near Jaisalmer"],
-  ["Kashmir", "1", "kashmir-phenocam-sites-2025", "Kashmir, 2025", "A field station mast above snow and conifers"],
-  ["Almora_Phenocam_Installation", "23", "almora-phenomet-2026", "Almora, 2026", "An early Rhododendron flower held up against the valley"],
-  ["PhenoCam_Installation_KVK", "1", "phenocam-installation-kvk-2023", "KVK Dhanauri, 2023", "Standing by the camera tower at the edge of a green field"],
-  ["NTPC_Solapur", "18", "ntpc-plantation-health-2025", "Solapur, 2025", "The team behind the drone on a concrete strip before take-off"],
+const WALL: [
+  folder: string,
+  file: string,
+  slug: string,
+  label: string,
+  alt: string,
+][] = [
+  [
+    "Almora_Phenocam_Installation",
+    "29",
+    "almora-phenomet-2026",
+    "Almora, 2026",
+    "Climbing the camera tower at Sitlakhet, Almora",
+  ],
+  [
+    "NTPC_Solapur",
+    "2",
+    "ntpc-plantation-health-2025",
+    "Solapur, 2025",
+    "A fixed-wing survey drone on the ground before a flight",
+  ],
+  [
+    "Kashmir",
+    "21",
+    "kashmir-phenocam-sites-2025",
+    "Kashmir, 2025",
+    "A weather station in snow among pines in Kashmir",
+  ],
+  [
+    "Jaisalmer",
+    "17",
+    "jaisalmer-soil-moisture-2025",
+    "Jaisalmer, 2025",
+    "Fixing a soil moisture station on its pole near Jaisalmer",
+  ],
+  [
+    "Almora_Phenocam_Installation",
+    "9",
+    "almora-phenomet-2026",
+    "Almora, 2026",
+    "Forested hills around Almora under a clear sky",
+  ],
+  [
+    "PhenoCam_Installation_KVK",
+    "9",
+    "phenocam-installation-kvk-2023",
+    "KVK Dhanauri, 2023",
+    "PhenoCam and sensor boxes on a lattice mast",
+  ],
+  [
+    "NTPC_Solapur",
+    "16",
+    "ntpc-plantation-health-2025",
+    "Solapur, 2025",
+    "The survey drone in flight over a playing field",
+  ],
+  [
+    "Jaisalmer",
+    "0",
+    "jaisalmer-soil-moisture-2025",
+    "Jaisalmer, 2025",
+    "Talking through a site in a green field near Jaisalmer",
+  ],
+  [
+    "Kashmir",
+    "1",
+    "kashmir-phenocam-sites-2025",
+    "Kashmir, 2025",
+    "A field station mast above snow and conifers",
+  ],
+  [
+    "Almora_Phenocam_Installation",
+    "23",
+    "almora-phenomet-2026",
+    "Almora, 2026",
+    "An early Rhododendron flower held up against the valley",
+  ],
+  [
+    "PhenoCam_Installation_KVK",
+    "1",
+    "phenocam-installation-kvk-2023",
+    "KVK Dhanauri, 2023",
+    "Standing by the camera tower at the edge of a green field",
+  ],
+  [
+    "NTPC_Solapur",
+    "18",
+    "ntpc-plantation-health-2025",
+    "Solapur, 2025",
+    "The team behind the drone on a concrete strip before take-off",
+  ],
 ];
 
 const A = "/Almora_Phenocam_Installation";
@@ -29,7 +109,15 @@ const stationScenes: CollageScene[] = [
     body: "On 30 and 31 January 2026 we visited Sitlakhet, Almora, to choose a site in pine and oak forest.",
     paper: "#d6ecdf",
     pieces: [
-      { kind: "strip", text: "pick a site", size: "lg", x: 52, y: 8, rotate: -2, m: { x: 6, y: 4, rotate: -2 } },
+      {
+        kind: "strip",
+        text: "pick a site",
+        size: "lg",
+        x: 52,
+        y: 8,
+        rotate: -2,
+        m: { x: 6, y: 4, rotate: -2 },
+      },
       {
         kind: "sticker",
         photo: getPhoto(`${A}/2.webp`),
@@ -52,7 +140,15 @@ const stationScenes: CollageScene[] = [
         rotate: 3,
         m: { x: 30, y: 56, w: 64, rotate: 3 },
       },
-      { kind: "strip", text: "pine and oak, 30–31 Jan", size: "sm", x: 14, y: 82, rotate: 1, m: { x: 6, y: 88, rotate: 1 } },
+      {
+        kind: "strip",
+        text: "pine and oak, 30–31 Jan",
+        size: "sm",
+        x: 14,
+        y: 82,
+        rotate: 1,
+        m: { x: 6, y: 88, rotate: 1 },
+      },
     ],
   },
   {
@@ -85,9 +181,32 @@ const stationScenes: CollageScene[] = [
         rotate: 2.5,
         m: { x: 48, y: 30, w: 44, rotate: 2.5 },
       },
-      { kind: "strip", text: "raise the mast", size: "lg", x: 60, y: 12, rotate: 2, m: { x: 8, y: 2, rotate: -1 } },
-      { kind: "note", text: "PAR, wind, soil moisture,\nhumidity, temperature, rain", x: 66, y: 46, rotate: -2, m: { x: 8, y: 74, rotate: -2 } },
-      { kind: "doodle", shape: "underline", x: 66, y: 62, w: 26, rotate: -2, m: { x: 8, y: 86, w: 60 } },
+      {
+        kind: "strip",
+        text: "raise the mast",
+        size: "lg",
+        x: 60,
+        y: 12,
+        rotate: 2,
+        m: { x: 8, y: 2, rotate: -1 },
+      },
+      {
+        kind: "note",
+        text: "PAR, wind, soil moisture,\nhumidity, temperature, rain",
+        x: 66,
+        y: 46,
+        rotate: -2,
+        m: { x: 8, y: 74, rotate: -2 },
+      },
+      {
+        kind: "doodle",
+        shape: "underline",
+        x: 66,
+        y: 62,
+        w: 26,
+        rotate: -2,
+        m: { x: 8, y: 86, w: 60 },
+      },
     ],
   },
   {
@@ -129,16 +248,36 @@ const stationScenes: CollageScene[] = [
         rotate: 4,
         m: { x: 62, y: 70, w: 32, rotate: 4 },
       },
-      { kind: "strip", text: "first frames", size: "lg", x: 66, y: 66, rotate: -2, m: { x: 6, y: 74, rotate: -2 } },
-      { kind: "doodle", shape: "loop", x: 66, y: 8, w: 30, rotate: 4, m: { x: 58, y: 64, w: 40, rotate: 4 } },
+      {
+        kind: "strip",
+        text: "first frames",
+        size: "lg",
+        x: 66,
+        y: 66,
+        rotate: -2,
+        m: { x: 6, y: 74, rotate: -2 },
+      },
+      {
+        kind: "doodle",
+        shape: "loop",
+        x: 66,
+        y: 8,
+        w: 30,
+        rotate: 4,
+        m: { x: 58, y: 64, w: 40, rotate: 4 },
+      },
     ],
   },
 ];
 
 export default async function ActivitiesPage() {
   const activities = getActivities();
-  const academic = activities.filter((activity) => activity.category === "academic").length;
-  const fieldwork = activities.filter((activity) => activity.kind === "fieldwork").length;
+  const academic = activities.filter(
+    (activity) => activity.category === "academic",
+  ).length;
+  const fieldwork = activities.filter(
+    (activity) => activity.kind === "fieldwork",
+  ).length;
   const wall: WallPhoto[] = WALL.map(([folder, file, slug, label, alt]) => ({
     photo: getPhoto(`/${folder}/${file}.webp`),
     href: activityHref(slug),
@@ -148,7 +287,7 @@ export default async function ActivitiesPage() {
 
   return (
     <article className="page-shell">
-      <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="page-heading">
           <h1 className="title">my activities.</h1>
           <p className="page-lede">
@@ -156,10 +295,12 @@ export default async function ActivitiesPage() {
             the photos from each and the people I did them with.
           </p>
         </div>
-        <dl className="flex gap-8 font-mono text-sm">
+        <dl className="flex flex-wrap gap-x-8 gap-y-4 font-mono text-sm">
           <div>
             <dt className="text-muted-foreground">Activities</dt>
-            <dd className="text-2xl font-medium tabular-nums">{activities.length}</dd>
+            <dd className="text-2xl font-medium tabular-nums">
+              {activities.length}
+            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Academic</dt>
@@ -167,7 +308,9 @@ export default async function ActivitiesPage() {
           </div>
           <div>
             <dt className="text-muted-foreground">Startup</dt>
-            <dd className="text-2xl font-medium tabular-nums">{activities.length - academic}</dd>
+            <dd className="text-2xl font-medium tabular-nums">
+              {activities.length - academic}
+            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Fieldwork</dt>
@@ -187,7 +330,10 @@ export default async function ActivitiesPage() {
         />
       </div>
 
-      <section aria-labelledby="timeline-heading" className="flex flex-col gap-8">
+      <section
+        aria-labelledby="timeline-heading"
+        className="flex flex-col gap-8"
+      >
         <h2 id="timeline-heading" className="section-title">
           every activity
         </h2>

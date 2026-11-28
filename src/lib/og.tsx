@@ -4,40 +4,31 @@ import path from "node:path";
 import sharp from "sharp";
 
 /**
- * Link previews for social apps and chat. Each page gets its own card — the
- * title in the site's serif, beside a photo from that page — instead of every
- * link unfurling to the same screenshot of the home page.
+ * Link previews for social apps and chat. Each page gets its own card: the
+ * title in the site's sans on its cool neutral ground, beside a photo from
+ * that page set in a rounded frame, instead of every link unfurling to the
+ * same screenshot of the home page.
  */
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const PAPER = "#f4f1e8";
-const TEXT = "#2a2019";
-const MUTED = "#6b5d50";
-const INK = "#24585f";
-const PHOTO_WIDTH = 500;
+const GROUND = "#f9fafb";
+const TEXT = "#161a22";
+const MUTED = "#5c6270";
+const ACCENT = "#1b7a4b";
+const PHOTO_WIDTH = 460;
+const PHOTO_HEIGHT = 550;
 
-let fonts: Promise<[Buffer, Buffer]> | null = null;
-/** Calistoga for titles; Geist (next/og's own default) for the small print. */
-function loadFonts() {
-  fonts ??= Promise.all([
-    fs.readFile(
-      path.join(
-        process.cwd(),
-        "src",
-        "assets",
-        "fonts",
-        "Calistoga-Regular.ttf",
-      ),
+let font: Promise<Buffer> | null = null;
+/** Geist, the site's own face (next/og ships the regular weight). */
+function loadFont() {
+  font ??= fs.readFile(
+    path.join(
+      process.cwd(),
+      "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
     ),
-    fs.readFile(
-      path.join(
-        process.cwd(),
-        "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
-      ),
-    ),
-  ]);
-  return fonts;
+  );
+  return font;
 }
 
 /** Satori cannot decode WebP, so the photo is re-encoded as a JPEG. */
@@ -45,7 +36,7 @@ async function photoDataUrl(src: string) {
   const file = path.join(process.cwd(), "public", src.replace(/^\//, ""));
   const jpeg = await sharp(file)
     .rotate()
-    .resize(PHOTO_WIDTH, OG_SIZE.height, {
+    .resize(PHOTO_WIDTH, PHOTO_HEIGHT, {
       fit: "cover",
       position: "attention",
     })
@@ -66,8 +57,8 @@ export async function renderOgImage({
   /** A path under public/. */
   photo?: string;
 }) {
-  const [[serif, sans], image] = await Promise.all([
-    loadFonts(),
+  const [sans, image] = await Promise.all([
+    loadFont(),
     photo ? photoDataUrl(photo).catch(() => null) : null,
   ]);
   const titleSize = title.length > 70 ? 50 : title.length > 42 ? 58 : 70;
@@ -78,7 +69,7 @@ export async function renderOgImage({
         display: "flex",
         width: "100%",
         height: "100%",
-        background: PAPER,
+        background: GROUND,
         color: TEXT,
         fontFamily: "Geist",
       }}
@@ -97,20 +88,26 @@ export async function renderOgImage({
             display: "flex",
             alignItems: "center",
             gap: 16,
-            fontSize: 26,
-            color: INK,
+            fontSize: 24,
+            color: MUTED,
           }}
         >
-          <div style={{ width: 44, height: 4, background: INK }} />
+          <div
+            style={{
+              width: 14,
+              height: 14,
+              borderRadius: 4,
+              background: ACCENT,
+            }}
+          />
           {kicker}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div
             style={{
-              fontFamily: "Calistoga",
               fontSize: titleSize,
-              lineHeight: 1.08,
-              letterSpacing: -1,
+              lineHeight: 1.05,
+              letterSpacing: -2,
             }}
           >
             {title}
@@ -121,7 +118,7 @@ export async function renderOgImage({
             </div>
           )}
         </div>
-        <div style={{ display: "flex", fontSize: 24, color: MUTED }}>
+        <div style={{ display: "flex", fontSize: 24, color: ACCENT }}>
           akashpandey.com
         </div>
       </div>
@@ -131,17 +128,20 @@ export async function renderOgImage({
           src={image}
           alt=""
           width={PHOTO_WIDTH}
-          height={OG_SIZE.height}
-          style={{ objectFit: "cover" }}
+          height={PHOTO_HEIGHT}
+          style={{
+            objectFit: "cover",
+            margin: 40,
+            marginLeft: 0,
+            borderRadius: 28,
+            boxShadow: "0 24px 60px rgba(15,20,30,0.18)",
+          }}
         />
       )}
     </div>,
     {
       ...OG_SIZE,
-      fonts: [
-        { name: "Geist", data: sans, style: "normal", weight: 400 },
-        { name: "Calistoga", data: serif, style: "normal", weight: 400 },
-      ],
+      fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }],
     },
   );
 }

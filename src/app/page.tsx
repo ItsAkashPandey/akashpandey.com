@@ -1,5 +1,7 @@
 import { getActivityListItems } from "@/components/Activities";
-import PaperCollage, { type CollageScene } from "@/components/collage/PaperCollage";
+import PaperCollage, {
+  type CollageScene,
+} from "@/components/collage/PaperCollage";
 import Experience from "@/components/Experience";
 import PlacesGlobe from "@/components/globe/PlacesGlobe";
 import ActivityReel from "@/components/home/ActivityReel";
@@ -66,7 +68,15 @@ const seasonScenes: CollageScene[] = [
     body: "A PhenoCam photographs the same patch of crop or forest through the day, every day of the season. At KVK Dhanauri it sits about 6.5 m up, facing north to keep direct sun out of the frame.",
     paper: "#d6ecdf",
     pieces: [
-      { kind: "strip", text: "a camera on a mast", size: "lg", x: 40, y: 7, rotate: -2, m: { x: 5, y: 4, rotate: -2 } },
+      {
+        kind: "strip",
+        text: "a camera on a mast",
+        size: "lg",
+        x: 40,
+        y: 7,
+        rotate: -2,
+        m: { x: 5, y: 4, rotate: -2 },
+      },
       {
         kind: "sticker",
         photo: getPhoto(`${KVK}/9.webp`),
@@ -90,8 +100,24 @@ const seasonScenes: CollageScene[] = [
         rotate: 2.5,
         m: { x: 30, y: 50, w: 64, rotate: 2.5 },
       },
-      { kind: "strip", text: "6.5 m up, facing north", size: "sm", x: 52, y: 80, rotate: 1.5, m: { x: 26, y: 88, rotate: 1.5 } },
-      { kind: "doodle", shape: "arrow", x: 32, y: 56, w: 13, rotate: 8, m: { x: 54, y: 30, w: 26, rotate: 40 } },
+      {
+        kind: "strip",
+        text: "6.5 m up, facing north",
+        size: "sm",
+        x: 52,
+        y: 80,
+        rotate: 1.5,
+        m: { x: 26, y: 88, rotate: 1.5 },
+      },
+      {
+        kind: "doodle",
+        shape: "arrow",
+        x: 32,
+        y: 56,
+        w: 13,
+        rotate: 8,
+        m: { x: 54, y: 30, w: 26, rotate: 40 },
+      },
     ],
   },
   {
@@ -111,9 +137,34 @@ const seasonScenes: CollageScene[] = [
         rotate: -2,
         m: { x: 5, y: 8, w: 72, rotate: -2 },
       },
-      { kind: "doodle", shape: "arrow", x: 46, y: 30, w: 12, rotate: 4, m: { x: 58, y: 44, w: 24, rotate: 70 } },
-      { kind: "dots", count: 30, text: "one value per photo", x: 59, y: 16, w: 32, rotate: 2, m: { x: 30, y: 52, w: 62, rotate: 2 } },
-      { kind: "strip", text: "every frame, one number", size: "lg", x: 22, y: 74, rotate: -1.5, m: { x: 4, y: 88, rotate: -1.5 } },
+      {
+        kind: "doodle",
+        shape: "arrow",
+        x: 46,
+        y: 30,
+        w: 12,
+        rotate: 4,
+        m: { x: 58, y: 44, w: 24, rotate: 70 },
+      },
+      {
+        kind: "dots",
+        count: 30,
+        text: "one value per photo",
+        x: 59,
+        y: 16,
+        w: 32,
+        rotate: 2,
+        m: { x: 36, y: 41, w: 54, rotate: 2 },
+      },
+      {
+        kind: "strip",
+        text: "every frame, one number",
+        size: "lg",
+        x: 22,
+        y: 74,
+        rotate: -1.5,
+        m: { x: 4, y: 88, rotate: -1.5 },
+      },
     ],
   },
   {
@@ -122,10 +173,19 @@ const seasonScenes: CollageScene[] = [
     body: "Plotted across the season, the values trace green-up, peak and senescence. My wheat paper compares those dates with the ones Sentinel-2 and PlanetScope give for the same fields.",
     paper: "#f2e2d6",
     pieces: [
-      { kind: "curve", x: 6, y: 16, w: 56, rotate: -1, m: { x: 4, y: 14, w: 92, rotate: -1 } },
+      {
+        kind: "curve",
+        x: 6,
+        y: 16,
+        w: 56,
+        rotate: -1,
+        m: { x: 4, y: 14, w: 92, rotate: -1 },
+      },
       {
         kind: "sticker",
-        photo: getPhoto("/publications/wheat-phenology/graphical-abstract.webp"),
+        photo: getPhoto(
+          "/publications/wheat-phenology/graphical-abstract.webp",
+        ),
         alt: "Graphical abstract of the wheat phenology paper",
         aspect: 1,
         tape: "corner",
@@ -135,9 +195,33 @@ const seasonScenes: CollageScene[] = [
         rotate: 4,
         m: { x: 52, y: 52, w: 42, rotate: 4 },
       },
-      { kind: "strip", text: "a season, one curve", size: "lg", x: 8, y: 75, rotate: 1, m: { x: 4, y: 88, rotate: 1 } },
-      { kind: "strip", text: "vs Sentinel-2 and PlanetScope", size: "sm", x: 52, y: 64, rotate: -2, m: { x: 4, y: 60, rotate: -2 } },
-      { kind: "doodle", shape: "loop", x: 25, y: 4, w: 16, rotate: -6, m: { x: 30, y: 6, w: 30, rotate: -6 } },
+      {
+        kind: "strip",
+        text: "a season, one curve",
+        size: "lg",
+        x: 8,
+        y: 75,
+        rotate: 1,
+        m: { x: 4, y: 88, rotate: 1 },
+      },
+      {
+        kind: "strip",
+        text: "vs Sentinel-2 and PlanetScope",
+        size: "sm",
+        x: 52,
+        y: 64,
+        rotate: -2,
+        m: { x: 4, y: 60, rotate: -2 },
+      },
+      {
+        kind: "doodle",
+        shape: "loop",
+        x: 25,
+        y: 4,
+        w: 16,
+        rotate: -6,
+        m: { x: 30, y: 6, w: 30, rotate: -6 },
+      },
     ],
   },
 ];
@@ -151,7 +235,10 @@ export default function Home() {
       slug: activity.slug,
       name: activity.name,
       date: activity.date,
-      dateLabel: formatActivityDate(activity.date, { month: "short", year: "numeric" }),
+      dateLabel: formatActivityDate(activity.date, {
+        month: "short",
+        year: "numeric",
+      }),
       location: activity.location,
       photo: getPhoto(activity.photos[0].src),
       fieldwork: activity.kind === "fieldwork",
@@ -204,7 +291,9 @@ export default function Home() {
             {introduction.lede}
           </p>
           <p className="text-muted-foreground max-w-[56ch] text-base leading-relaxed">
-            <span className="text-foreground font-medium">{introduction.name}</span>
+            <span className="text-foreground font-medium">
+              {introduction.name}
+            </span>
             , <CurrentRoles />. {latestDegree()}.
           </p>
           <HeroActions />
@@ -230,7 +319,8 @@ export default function Home() {
             the path so far
           </h2>
           <p className="text-muted-foreground max-w-[40ch]">
-            Where I have worked and studied, newest first. Each place has a pin on the map.
+            Where I have worked and studied, newest first. Each place has a pin
+            on the map.
           </p>
         </div>
         <div className="min-w-0">
@@ -249,7 +339,10 @@ export default function Home() {
       </div>
 
       {/* ---------------------------------------------------- publications */}
-      <section aria-labelledby="papers-heading" className="flex flex-col gap-10 py-16 sm:py-24">
+      <section
+        aria-labelledby="papers-heading"
+        className="flex flex-col gap-10 py-16 sm:py-24"
+      >
         <div className="section-heading">
           <h2 id="papers-heading" className="section-title">
             recent publications
@@ -260,7 +353,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- activities */}
-      <section aria-labelledby="reel-heading" className="flex flex-col gap-8 py-16 sm:py-24">
+      <section
+        aria-labelledby="reel-heading"
+        className="flex flex-col gap-8 py-16 sm:py-24"
+      >
         <div className="section-heading">
           <div className="flex flex-col gap-3">
             <h2 id="reel-heading" className="section-title">
@@ -278,7 +374,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ tools */}
-      <section aria-labelledby="tools-heading" className="flex flex-col gap-10 py-16 sm:py-24">
+      <section
+        aria-labelledby="tools-heading"
+        className="flex flex-col gap-10 py-16 sm:py-24"
+      >
         <div className="section-heading">
           <h2 id="tools-heading" className="section-title">
             skills &amp; tools
@@ -306,7 +405,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ globe */}
-      <section aria-labelledby="places-heading" className="flex flex-col gap-8 py-16 sm:py-24">
+      <section
+        aria-labelledby="places-heading"
+        className="flex flex-col gap-8 py-16 sm:py-24"
+      >
         <div className="section-heading">
           <h2 id="places-heading" className="section-title">
             places along the way

@@ -1,9 +1,27 @@
+import photoOrder from "@/data/photo-order.json";
 import type { Activity } from "@/lib/schemas";
 import fs from "node:fs";
 import path from "node:path";
 
 const IMAGE_FILE = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
 const cache = new Map<string, string[]>();
+
+const ORDER: Record<string, string[]> = photoOrder;
+
+/**
+ * Puts a folder's files in the order scripts/order-photos.mjs chose (cover
+ * first, then a gradual colour flow). Files it has not seen yet, such as a
+ * photo added since it last ran, follow in name order.
+ */
+export function orderImages(folder: string, files: string[]) {
+  const ordered = ORDER[folder];
+  if (!ordered) return [...files].sort(compareImageNames);
+  const present = new Set(files);
+  const known = ordered.filter((file) => present.has(file));
+  const seen = new Set(known);
+  const added = files.filter((file) => !seen.has(file)).sort(compareImageNames);
+  return [...known, ...added];
+}
 
 /**
  * Lists an activity's photos straight from its folder under public/, so adding
@@ -21,11 +39,10 @@ export function getActivityImages(activity: Pick<Activity, "imageFolder">) {
   const directory = path.join(process.cwd(), "public", folder);
   let images: string[] = [];
   try {
-    images = fs
-      .readdirSync(directory)
-      .filter((file) => IMAGE_FILE.test(file))
-      .sort(compareImageNames)
-      .map((file) => `/${folder}/${file}`);
+    images = orderImages(
+      folder,
+      fs.readdirSync(directory).filter((file) => IMAGE_FILE.test(file)),
+    ).map((file) => `/${folder}/${file}`);
   } catch {
     console.warn(`[activities] Image folder not found: public/${folder}`);
   }

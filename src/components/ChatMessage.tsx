@@ -75,7 +75,11 @@ export default function ChatMessage({
       <div className="flex items-center justify-start">
         <KasiMark active size="sm" className="mt-0.5 mr-2 size-7 shrink-0" />
         <div className="bg-card flex items-center gap-2.5 rounded-full py-1.5 pr-3.5 pl-2 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]">
-          <ThinkingOrb variant="sphere" size={20} className="text-foreground/80" />
+          <ThinkingOrb
+            variant="sphere"
+            size={20}
+            className="text-foreground/80"
+          />
           <p className="text-muted-foreground text-xs">Thinking</p>
         </div>
       </div>

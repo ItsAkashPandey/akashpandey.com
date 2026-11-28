@@ -57,10 +57,7 @@ export default function Socials({ className }: { className?: string }) {
                 : { target: "_blank", rel: "noopener noreferrer" })}
               aria-label={label}
               title={label}
-              className={cn(
-                socialClass,
-                brandStyles[item.name],
-              )}
+              className={cn(socialClass, brandStyles[item.name])}
             >
               {Icon && <Icon className="size-[17px]" aria-hidden />}
             </a>

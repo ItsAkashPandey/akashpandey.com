@@ -189,7 +189,10 @@ export default function ContactForm() {
       <div className="mt-6 flex flex-col gap-4 pt-5 shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.12)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground text-xs">
           By sending this, you agree to the{" "}
-          <Link href="/privacy" className="link font-medium underline underline-offset-4">
+          <Link
+            href="/privacy"
+            className="link font-medium underline underline-offset-4"
+          >
             privacy&nbsp;policy
           </Link>
           .
@@ -205,7 +208,11 @@ export default function ContactForm() {
         >
           <span className="flex items-center gap-2.5">
             {isSubmitting ? (
-              <ThinkingOrb variant="flow" size={20} className="text-primary-foreground" />
+              <ThinkingOrb
+                variant="flow"
+                size={20}
+                className="text-primary-foreground"
+              />
             ) : (
               <Send className="size-4" aria-hidden />
             )}

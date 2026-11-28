@@ -37,7 +37,6 @@ export function ActivityCard({
 
   return (
     <article className="record-surface group relative max-w-full overflow-hidden rounded-[24px] p-4 transition-shadow duration-300 hover:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-2)] sm:p-6">
-
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-[300px_1fr] sm:items-center">
         <div className="flex flex-col items-center gap-3 sm:items-start">
           <ActivityMeta date={date} location={location} query={searchQuery} />
@@ -91,7 +90,9 @@ export function ActivityMeta({
   return (
     <div className="flex w-full flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <span className="chip font-mono tabular-nums">{activityYear(date)}</span>
+        <span className="chip font-mono tabular-nums">
+          {activityYear(date)}
+        </span>
         <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs">
           <Calendar className="size-3.5" aria-hidden />
           <time dateTime={date}>
@@ -127,7 +128,9 @@ export function ActivityBody({
     <div
       className={cn(
         "prose dark:prose-invert max-w-full text-left font-sans leading-relaxed",
-        large ? "text-foreground/85 text-[17px]" : "text-muted-foreground text-sm",
+        large
+          ? "text-foreground/85 text-[17px]"
+          : "text-muted-foreground text-sm",
       )}
     >
       <Markdown

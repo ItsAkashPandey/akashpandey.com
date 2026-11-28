@@ -400,7 +400,7 @@ export default function ProgressiveActivitiesList({
                   >
                     <span
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center",
+                        "hidden size-8 shrink-0 items-center justify-center lg:flex",
                         option.ink,
                       )}
                     >
@@ -414,7 +414,7 @@ export default function ProgressiveActivitiesList({
                         {focusCounts[focus]} items
                       </span>
                     </span>
-                    <span className="truncate text-xs font-medium lg:hidden">
+                    <span className="w-full text-center text-[13px] font-medium lg:hidden">
                       {option.short}
                     </span>
                   </button>
@@ -480,8 +480,13 @@ export default function ProgressiveActivitiesList({
       <div className="flex min-w-0 flex-col gap-5">
         <section className="relative z-10 flex min-w-0 flex-col gap-6">
           {filteredActivities.length === 0 ? (
-            <div className="text-muted-foreground flex flex-col items-center gap-4 rounded-[24px] bg-foreground/[0.03] px-6 py-16 text-center text-sm">
-              <ThinkingOrb variant="scan" size={64} paused className="text-foreground/50" />
+            <div className="text-muted-foreground bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-[24px] px-6 py-16 text-center text-sm">
+              <ThinkingOrb
+                variant="scan"
+                size={64}
+                paused
+                className="text-foreground/50"
+              />
               No activities match these filters.
               <Button
                 type="button"

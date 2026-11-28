@@ -154,7 +154,8 @@ export default async function PublicationPage({ params }: Params) {
             <span className="chip">{publication.type}</span>
             <span
               className={
-                publication.status === "Published" || publication.status === "Accepted"
+                publication.status === "Published" ||
+                publication.status === "Accepted"
                   ? "chip chip-accent"
                   : "chip"
               }
@@ -176,7 +177,9 @@ export default async function PublicationPage({ params }: Params) {
                 </span>
               )}
               {publication.impactFactor && (
-                <span className="mono-label">IF {publication.impactFactor}</span>
+                <span className="mono-label">
+                  IF {publication.impactFactor}
+                </span>
               )}
             </p>
           )}
@@ -197,7 +200,9 @@ export default async function PublicationPage({ params }: Params) {
                 href={publication.preprint}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                )}
               >
                 Preprint
                 <ArrowUpRight aria-hidden />

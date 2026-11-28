@@ -77,14 +77,29 @@ async function icons(page) {
       renderer.render(scene, camera);
       return renderer.domElement.toDataURL("image/png");
     }, name);
-    const buffer = await sharp(fromDataUrl(png)).trim({ threshold: 2 }).toBuffer();
+    const buffer = await sharp(fromDataUrl(png))
+      .trim({ threshold: 2 })
+      .toBuffer();
     const square = await sharp(buffer)
-      .resize(300, 300, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .extend({ top: 10, bottom: 10, left: 10, right: 10, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .resize(300, 300, {
+        fit: "contain",
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .extend({
+        top: 10,
+        bottom: 10,
+        left: 10,
+        right: 10,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
       .png()
       .toBuffer();
-    await sharp(square).webp({ quality: 86, alphaQuality: 90 }).toFile(path.join(out, `${name}.webp`));
-    await sharp(square).avif({ quality: 62 }).toFile(path.join(out, `${name}.avif`));
+    await sharp(square)
+      .webp({ quality: 86, alphaQuality: 90 })
+      .toFile(path.join(out, `${name}.webp`));
+    await sharp(square)
+      .avif({ quality: 62 })
+      .toFile(path.join(out, `${name}.avif`));
     console.log(`[3d] ${name}`);
   }
 }
@@ -107,7 +122,11 @@ async function sequence(page, frames = 60) {
         const t = i / (frames - 1);
         const angle = -0.85 + t * 1.7;
         const d = 3.7;
-        camera.position.set(Math.sin(angle) * d, 1.55 + t * 0.25, Math.cos(angle) * d);
+        camera.position.set(
+          Math.sin(angle) * d,
+          1.55 + t * 0.25,
+          Math.cos(angle) * d,
+        );
         camera.lookAt(0, -0.05, 0);
         const drone = model.getObjectByName("drone");
         if (drone) drone.position.y = 1.5 + Math.sin(t * Math.PI) * 0.25;
@@ -196,7 +215,9 @@ const browser = await chromium.launch({
   args: ["--use-angle=default", "--enable-gpu", "--ignore-gpu-blocklist"],
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+  });
   await serve(page);
   if (mode === "video") await video(page);
   else if (mode === "sequence") await sequence(page);

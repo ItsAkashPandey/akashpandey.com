@@ -61,14 +61,18 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
       timer = window.setTimeout(read, 120);
     };
     const supportsEnd = "onscrollend" in window;
-    track.addEventListener(supportsEnd ? "scrollend" : "scroll", supportsEnd ? read : onScroll);
+    track.addEventListener(
+      supportsEnd ? "scrollend" : "scroll",
+      supportsEnd ? read : onScroll,
+    );
 
     // Wheel: vertical wheel moves the reel sideways while it can still move.
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const atStart = track.scrollLeft <= 0 && event.deltaY < 0;
       const atEnd =
-        track.scrollLeft + track.clientWidth >= track.scrollWidth - 1 && event.deltaY > 0;
+        track.scrollLeft + track.clientWidth >= track.scrollWidth - 1 &&
+        event.deltaY > 0;
       if (atStart || atEnd) return;
       event.preventDefault();
       track.scrollBy({ left: event.deltaY, behavior: "instant" });
@@ -143,7 +147,10 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
-      track.removeEventListener(supportsEnd ? "scrollend" : "scroll", supportsEnd ? read : onScroll);
+      track.removeEventListener(
+        supportsEnd ? "scrollend" : "scroll",
+        supportsEnd ? read : onScroll,
+      );
       track.removeEventListener("wheel", onWheel);
       track.removeEventListener("pointerdown", onDown);
       track.removeEventListener("pointermove", onMove);
@@ -159,7 +166,10 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
     if (!track || !card) return;
     const step = card.offsetWidth + 16;
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.scrollBy({ left: direction * step, behavior: smooth ? "smooth" : "instant" });
+    track.scrollBy({
+      left: direction * step,
+      behavior: smooth ? "smooth" : "instant",
+    });
   };
 
   return (
@@ -211,7 +221,7 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
               className="group block rounded-[24px] focus-visible:outline-offset-4"
               draggable={false}
             >
-              <div className="reel-frame relative aspect-[4/5] overflow-hidden rounded-[24px] bg-muted shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-2)]">
+              <div className="reel-frame bg-muted relative aspect-[4/5] overflow-hidden rounded-[24px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-2)]">
                 <img
                   src={item.photo.src}
                   srcSet={photoSrcSet(item.photo) || undefined}
@@ -225,7 +235,10 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
                   className="reel-img absolute inset-y-0 -left-[9%] h-full w-[118%] max-w-none object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   style={
                     item.photo.blur
-                      ? { backgroundImage: `url(${item.photo.blur})`, backgroundSize: "cover" }
+                      ? {
+                          backgroundImage: `url(${item.photo.blur})`,
+                          backgroundSize: "cover",
+                        }
                       : undefined
                   }
                 />
@@ -247,7 +260,9 @@ export default function ActivityReel({ items }: { items: ReelItem[] }) {
                 >
                   {item.name}
                 </h3>
-                <p className="text-muted-foreground line-clamp-1 text-sm">{item.location}</p>
+                <p className="text-muted-foreground line-clamp-1 text-sm">
+                  {item.location}
+                </p>
               </div>
             </Link>
           </li>

@@ -261,7 +261,11 @@ export default function SearchPalette({
               {!entries && !failed && (
                 <Command.Loading>
                   <p className="text-muted-foreground flex flex-col items-center gap-3 px-3 py-8 text-center text-sm">
-                    <ThinkingOrb variant="scan" size={64} className="text-foreground/70" />
+                    <ThinkingOrb
+                      variant="scan"
+                      size={64}
+                      className="text-foreground/70"
+                    />
                     Gathering pages, papers and tools
                   </p>
                 </Command.Loading>

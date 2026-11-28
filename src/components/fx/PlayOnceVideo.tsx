@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 
 import { cn } from "@/lib/utils";
 import { Pause, Play, RotateCcw } from "lucide-react";
@@ -23,17 +24,21 @@ export default function PlayOnceVideo({
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<"idle" | "playing" | "paused" | "ended">("idle");
+  const [state, setState] = useState<"idle" | "playing" | "paused" | "ended">(
+    "idle",
+  );
   const calmRef = useRef(false);
   const startedRef = useRef(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
-      .connection;
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
     calmRef.current =
-      matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(connection?.saveData);
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      Boolean(connection?.saveData);
     if (calmRef.current) {
       setState("ended");
       return;
@@ -75,12 +80,17 @@ export default function PlayOnceVideo({
       setState("paused");
     } else {
       if (state === "ended") video.currentTime = 0;
-      video.play().then(() => setState("playing")).catch(() => setState("ended"));
+      video
+        .play()
+        .then(() => setState("playing"))
+        .catch(() => setState("ended"));
     }
   };
 
-  const Icon = state === "playing" ? Pause : state === "ended" ? RotateCcw : Play;
-  const action = state === "playing" ? "Pause" : state === "ended" ? "Replay" : "Play";
+  const Icon =
+    state === "playing" ? Pause : state === "ended" ? RotateCcw : Play;
+  const action =
+    state === "playing" ? "Pause" : state === "ended" ? "Replay" : "Play";
 
   return (
     <div className={cn("relative overflow-hidden", className)}>

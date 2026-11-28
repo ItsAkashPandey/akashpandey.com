@@ -77,14 +77,16 @@ Fork it, then swap out:
 | What Kasi knows about you  | `src/data/profile.md`                             |
 | Privacy page               | `src/data/privacy.md`                             |
 | CV                         | `public/resume.pdf`                               |
-| Colours, paper texture     | `src/app/globals.css`                             |
+| Colours, type, glass       | `src/app/globals.css`                             |
 
 Add a new skill logo to `public/skills/`, give it a `gradient` in
 `skills.json`, and run `npm run colorize-skills`.
 
-The site colours are HSL variables at the top of `globals.css`. Changing
-`--background`, `--foreground` and the four `--surface-*` values re-themes the
-whole thing. Dark mode has its own set under `.dark`.
+The site colours are HSL variables at the top of `globals.css`: a cool
+neutral ground, ink for text and one green accent (`--accent-ink` and
+`--primary`). Dark mode has its own set under `.dark`. The clay 3D icons,
+the field-station frames and the drone clip are rendered by
+`node scripts/render-3d-assets.mjs icons|sequence|video` into `public/img/3d`.
 
 ### Adding an activity
 
@@ -111,6 +113,13 @@ instead of quietly dropping a pin off the map.
 a tiny blurred preview of each. It already runs before `dev` and `build`
 (`prebuild`). The output is git-ignored and cached, so after the first run it
 only redoes new or changed photos.
+
+Each activity's photos are shown in a colour-flow order kept in
+`src/data/photo-order.json`: the cover (`1.webp`) first, then each photo next
+to the one most like it, so shots of the same moment sit together and the
+colours shift gradually through the set. `npm run order-photos` rebuilds it
+after adding photos (new ones show at the end until then), and the file can
+be edited by hand.
 
 Phone photos are huge, so before committing new ones I run
 `node scripts/optimize-images.mjs --dry-run` to see what's oversized, then again

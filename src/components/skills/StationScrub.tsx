@@ -90,7 +90,8 @@ export default function StationScrub() {
       load(FRAMES - 1);
       for (let i = 6; i < FRAMES; i += 6) load(i);
       const idle =
-        window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 300));
+        window.requestIdleCallback ??
+        ((fn: () => void) => window.setTimeout(fn, 300));
       idle(() => {
         for (let i = 0; i < FRAMES; i += 1) load(i);
       });
@@ -128,7 +129,8 @@ export default function StationScrub() {
       <div
         className={cn(
           "grid items-center gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]",
-          !calm && "sticky top-[calc(var(--header-h)+16px)] min-h-[calc(100svh-var(--header-h)-32px)]",
+          !calm &&
+            "sticky top-[calc(var(--header-h)+16px)] min-h-[calc(100svh-var(--header-h)-32px)]",
         )}
       >
         <div className="flex flex-col gap-6">
@@ -147,7 +149,9 @@ export default function StationScrub() {
                   )}
                 >
                   <p className="font-medium">{item.title}</p>
-                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{item.body}</p>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                    {item.body}
+                  </p>
                 </li>
               );
             })}
@@ -170,7 +174,10 @@ export default function StationScrub() {
           <canvas
             ref={canvasRef}
             aria-hidden
-            className={cn("absolute inset-0 size-full scale-[1.32] object-contain", calm && "hidden")}
+            className={cn(
+              "absolute inset-0 size-full scale-[1.32] object-contain",
+              calm && "hidden",
+            )}
           />
         </div>
       </div>

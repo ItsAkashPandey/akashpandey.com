@@ -7,6 +7,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:lan": "node scripts/dev.mjs --lan",
     "images": "node scripts/build-images.mjs",
+    "order-photos": "node scripts/order-photos.mjs",
     "prebuild": "node scripts/build-images.mjs && node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start",

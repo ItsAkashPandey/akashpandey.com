@@ -11,9 +11,15 @@ const QUESTION = "Where has Akash put up PhenoCams?";
 const ANSWER =
   "Two stations so far: a PhenoMet station at KVK Dhanauri near Haridwar in November 2023, on a rice and wheat farm, and one in the pine and oak forest at Sitlakhet, Almora, in February 2026. In 2025 he also visited Kashmir to pick sites for more.";
 const LINKS = [
-  { label: "KVK Dhanauri, 2023", href: "/activities/phenocam-installation-kvk-2023" },
+  {
+    label: "KVK Dhanauri, 2023",
+    href: "/activities/phenocam-installation-kvk-2023",
+  },
   { label: "Almora, 2026", href: "/activities/almora-phenomet-2026" },
-  { label: "Kashmir site visit", href: "/activities/kashmir-phenocam-sites-2025" },
+  {
+    label: "Kashmir site visit",
+    href: "/activities/kashmir-phenocam-sites-2025",
+  },
 ];
 
 type Beat = "rest" | "typing" | "sent" | "thinking" | "answering" | "done";
@@ -57,7 +63,12 @@ export default function KasiDemo() {
         setBeat("thinking");
       } else if (t < 11200) {
         setBeat("answering");
-        setShown(Math.min(ANSWER.length, Math.floor(((t - 5200) / 6000) * ANSWER.length)));
+        setShown(
+          Math.min(
+            ANSWER.length,
+            Math.floor(((t - 5200) / 6000) * ANSWER.length),
+          ),
+        );
       } else {
         setBeat("done");
         setShown(ANSWER.length);
@@ -103,7 +114,11 @@ export default function KasiDemo() {
   };
 
   const ControlIcon = running ? Pause : beat === "done" ? RotateCcw : Play;
-  const controlLabel = running ? "Pause the demo" : beat === "done" ? "Replay the demo" : "Resume the demo";
+  const controlLabel = running
+    ? "Pause the demo"
+    : beat === "done"
+      ? "Replay the demo"
+      : "Resume the demo";
   const answerVisible = beat === "answering" || beat === "done";
   const questionSent = beat !== "rest" && beat !== "typing";
 
@@ -116,10 +131,15 @@ export default function KasiDemo() {
             <KasiMark size="sm" />
             <div className="flex flex-col leading-tight">
               <span className="text-sm font-semibold">Kasi</span>
-              <span className="text-muted-foreground text-xs">Akash&apos;s site guide</span>
+              <span className="text-muted-foreground text-xs">
+                Akash&apos;s site guide
+              </span>
             </div>
           </div>
-          <div className="flex min-h-[340px] flex-col gap-4 px-5 py-5 sm:min-h-[300px] sm:pr-24 lg:pr-40" aria-hidden>
+          <div
+            className="flex min-h-[340px] flex-col gap-4 px-5 py-5 sm:min-h-[300px] sm:pr-24 lg:pr-40"
+            aria-hidden
+          >
             {questionSent && (
               <p className="bg-foreground text-background ml-auto max-w-[80%] rounded-[16px] rounded-br-[6px] px-4 py-2.5 text-sm">
                 {QUESTION}
@@ -127,7 +147,11 @@ export default function KasiDemo() {
             )}
             {beat === "thinking" && (
               <p className="text-muted-foreground flex items-center gap-2.5 text-sm">
-                <ThinkingOrb variant="sphere" size={20} className="text-foreground" />
+                <ThinkingOrb
+                  variant="sphere"
+                  size={20}
+                  className="text-foreground"
+                />
                 Looking through the activities
               </p>
             )}
@@ -163,13 +187,17 @@ export default function KasiDemo() {
                   <span className="bg-foreground/70 ml-px inline-block h-4 w-px translate-y-0.5" />
                 </span>
               ) : (
-                <span className="text-muted-foreground">Ask about papers, fieldwork, tools</span>
+                <span className="text-muted-foreground">
+                  Ask about papers, fieldwork, tools
+                </span>
               )}
             </div>
             <span
               className={cn(
                 "grid size-11 place-items-center rounded-[12px] transition-[background-color,transform] duration-150",
-                beat === "sent" ? "bg-primary text-primary-foreground scale-95" : "bg-foreground/[0.07] text-foreground/60",
+                beat === "sent"
+                  ? "bg-primary text-primary-foreground scale-95"
+                  : "bg-foreground/[0.07] text-foreground/60",
               )}
             >
               <ArrowUp className="size-4" />

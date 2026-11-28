@@ -93,7 +93,11 @@ export default function ChatInput({
           type="submit"
         >
           {isLoading ? (
-            <ThinkingOrb variant="orbit" size={20} className="text-primary-foreground" />
+            <ThinkingOrb
+              variant="orbit"
+              size={20}
+              className="text-primary-foreground"
+            />
           ) : (
             <SendHorizontal className="size-4" />
           )}

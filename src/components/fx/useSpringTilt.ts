@@ -55,14 +55,20 @@ export function useSpringTilt(
     };
 
     const step = (now: number) => {
-      const dt = Math.min(0.032, last === undefined ? 0.016 : (now - last) / 1000);
+      const dt = Math.min(
+        0.032,
+        last === undefined ? 0.016 : (now - last) / 1000,
+      );
       last = now;
       vx += (k * (tx - x) - c * vx) * dt;
       x += vx * dt;
       vy += (k * (ty - y) - c * vy) * dt;
       y += vy * dt;
       apply();
-      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(vx) + Math.abs(vy) > 0.01) {
+      if (
+        Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(vx) + Math.abs(vy) >
+        0.01
+      ) {
         raf = requestAnimationFrame(step);
       } else {
         raf = 0;

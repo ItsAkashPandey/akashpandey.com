@@ -45,7 +45,7 @@ test.describe("home page", () => {
     await frame.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1_000);
     await expect(frame).toBeInViewport();
-    await expect(frame.locator("canvas").locator("..")).toHaveClass(
+    await expect(frame.locator("[data-globe-host]")).toHaveClass(
       /opacity-100/,
       { timeout: 20_000 },
     );
@@ -58,7 +58,7 @@ test.describe("home page", () => {
 
     const frame = page.locator(".globe-frame");
     await frame.scrollIntoViewIfNeeded();
-    await expect(frame.locator("canvas").locator("..")).toHaveClass(
+    await expect(frame.locator("[data-globe-host]")).toHaveClass(
       /opacity-100/,
       { timeout: 20_000 },
     );

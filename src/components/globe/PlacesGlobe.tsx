@@ -256,7 +256,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
           {extra > 0 ? (
             <Link
               href={mapHref}
-              className="link-ink mt-3 inline-flex items-center gap-1 text-sm font-medium"
+              className="link-ink mt-1 inline-flex h-10 items-center gap-1 text-sm font-medium"
             >
               {extra} more on the map
               <ArrowUpRight className="size-3.5" aria-hidden />
@@ -264,7 +264,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
           ) : (
             <Link
               href={mapHref}
-              className="text-muted-foreground mt-3 inline-flex items-center gap-1 text-sm font-medium transition-colors hover:text-[hsl(var(--accent-ink))]"
+              className="text-muted-foreground mt-1 inline-flex h-10 items-center gap-1 text-sm font-medium transition-colors hover:text-[hsl(var(--accent-ink))]"
             >
               See on the map
               <MapPin className="size-3.5" aria-hidden />
@@ -317,7 +317,11 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
         {!ready && !failed && (
           <div className="text-muted-foreground absolute inset-0 grid place-items-center">
             <span className="flex flex-col items-center gap-3 text-sm">
-              <ThinkingOrb variant="grid" size={64} className="text-foreground/70" />
+              <ThinkingOrb
+                variant="grid"
+                size={64}
+                className="text-foreground/70"
+              />
               Drawing the globe
             </span>
           </div>
@@ -326,6 +330,7 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
             as a globe rather than a square. */}
         <div
           ref={canvasHostRef}
+          data-globe-host
           className={cn(
             "relative size-full transition-opacity duration-700 [clip-path:circle(50%)]",
             ready ? "opacity-100" : "opacity-0",

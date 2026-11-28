@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 
 import type { Photo } from "@/lib/photo";
 import { photoSrcSet } from "@/lib/photo";
@@ -65,8 +66,7 @@ function pieceStyle(piece: CollagePiece, index: number): CSSProperties {
     "--r": `${piece.rotate ?? 0}deg`,
     "--mx": `${m.x}%`,
     "--my": `${m.y}%`,
-    "--mw":
-      (m.w ?? piece.w) !== undefined ? `${m.w ?? piece.w}%` : "auto",
+    "--mw": (m.w ?? piece.w) !== undefined ? `${m.w ?? piece.w}%` : "auto",
     "--mr": `${m.rotate ?? piece.rotate ?? 0}deg`,
     "--i": index,
     zIndex: piece.z ?? index + 1,
@@ -113,10 +113,19 @@ function Strip({
 }
 
 const DOODLES = {
-  arrow: { viewBox: "0 0 120 60", d: "M6 46 C 34 10, 72 6, 106 22 M92 10 L108 23 L90 32" },
-  loop: { viewBox: "0 0 140 90", d: "M70 8 C 18 6, 6 46, 34 70 C 62 92, 128 80, 132 46 C 136 14, 96 4, 62 12" },
+  arrow: {
+    viewBox: "0 0 120 60",
+    d: "M6 46 C 34 10, 72 6, 106 22 M92 10 L108 23 L90 32",
+  },
+  loop: {
+    viewBox: "0 0 140 90",
+    d: "M70 8 C 18 6, 6 46, 34 70 C 62 92, 128 80, 132 46 C 136 14, 96 4, 62 12",
+  },
   underline: { viewBox: "0 0 160 24", d: "M4 16 C 40 6, 90 22, 156 8" },
-  star: { viewBox: "0 0 60 60", d: "M30 6 L36 24 L54 24 L40 35 L45 53 L30 42 L15 53 L20 35 L6 24 L24 24 Z" },
+  star: {
+    viewBox: "0 0 60 60",
+    d: "M30 6 L36 24 L54 24 L40 35 L45 53 L30 42 L15 53 L20 35 L6 24 L24 24 Z",
+  },
 } as const;
 
 function SeasonCurve({ labels = true }: { labels?: boolean }) {
@@ -126,7 +135,11 @@ function SeasonCurve({ labels = true }: { labels?: boolean }) {
   return (
     <span className="collage-card block">
       <svg viewBox="0 0 360 180" className="block w-full" aria-hidden>
-        <path d="M10 160 H350" className="stroke-[rgb(30_36_48/0.25)]" strokeWidth="1" />
+        <path
+          d="M10 160 H350"
+          className="stroke-[rgb(30_36_48/0.25)]"
+          strokeWidth="1"
+        />
         {[...Array(18)].map((_, i) => {
           const x = 14 + i * 19;
           const t = (x - 10) / 340;
@@ -154,10 +167,20 @@ function SeasonCurve({ labels = true }: { labels?: boolean }) {
           strokeLinecap="round"
         />
         {labels && (
-          <g className="collage-tags" fontSize="13" fontFamily="var(--font-mono)">
-            <text x="86" y="176" className="fill-[rgb(30_36_48/0.8)]">green-up</text>
-            <text x="180" y="22" className="fill-[rgb(30_36_48/0.8)]">peak</text>
-            <text x="262" y="176" className="fill-[rgb(30_36_48/0.8)]">senescence</text>
+          <g
+            className="collage-tags"
+            fontSize="13"
+            fontFamily="var(--font-mono)"
+          >
+            <text x="86" y="176" className="fill-[rgb(30_36_48/0.8)]">
+              green-up
+            </text>
+            <text x="180" y="22" className="fill-[rgb(30_36_48/0.8)]">
+              peak
+            </text>
+            <text x="262" y="176" className="fill-[rgb(30_36_48/0.8)]">
+              senescence
+            </text>
           </g>
         )}
       </svg>
@@ -188,7 +211,10 @@ function Piece({ piece, active }: { piece: CollagePiece; active: boolean }) {
           {piece.tape && (
             <span
               aria-hidden
-              className={cn("collage-tape", piece.tape === "corner" && "collage-tape--corner")}
+              className={cn(
+                "collage-tape",
+                piece.tape === "corner" && "collage-tape--corner",
+              )}
             />
           )}
         </span>
@@ -196,7 +222,11 @@ function Piece({ piece, active }: { piece: CollagePiece; active: boolean }) {
     case "doodle": {
       const doodle = DOODLES[piece.shape];
       return (
-        <svg viewBox={doodle.viewBox} className="collage-doodle block w-full" aria-hidden>
+        <svg
+          viewBox={doodle.viewBox}
+          className="collage-doodle block w-full"
+          aria-hidden
+        >
           <path
             d={doodle.d}
             pathLength={1}
@@ -230,7 +260,12 @@ function Piece({ piece, active }: { piece: CollagePiece; active: boolean }) {
               <span
                 key={i}
                 className="collage-chip"
-                style={{ "--d": i, "--g": 0.25 + ((i * 7) % 10) / 13 } as CSSProperties}
+                style={
+                  {
+                    "--d": i,
+                    "--g": 0.25 + ((i * 7) % 10) / 13,
+                  } as CSSProperties
+                }
               />
             ))}
           </span>
@@ -262,7 +297,9 @@ export default function PaperCollage({
           if (!entry.isIntersecting) continue;
           const index = Number((entry.target as HTMLElement).dataset.step);
           setActive(index);
-          setSeen((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+          setSeen((prev) =>
+            prev.has(index) ? prev : new Set(prev).add(index),
+          );
         }
       },
       { rootMargin: "-45% 0px -45% 0px" },
@@ -275,9 +312,13 @@ export default function PaperCollage({
     const node = stepsRef.current[index];
     if (!node) return;
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const top = node.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.42;
+    const top =
+      node.getBoundingClientRect().top +
+      window.scrollY -
+      window.innerHeight * 0.42;
     window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
     setActive(index);
+    setSeen((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
   };
 
   return (
@@ -292,7 +333,9 @@ export default function PaperCollage({
             <h2 id={`${id}-heading`} className="section-title">
               {heading}
             </h2>
-            {intro && <p className="text-muted-foreground max-w-[44ch]">{intro}</p>}
+            {intro && (
+              <p className="text-muted-foreground max-w-[44ch]">{intro}</p>
+            )}
           </div>
           <ol className="flex flex-col gap-1">
             {scenes.map((scene, index) => (
@@ -303,13 +346,17 @@ export default function PaperCollage({
                   onClick={() => goTo(index)}
                   className={cn(
                     "press group flex w-full gap-4 rounded-[14px] px-3 py-3 text-left transition-colors duration-200",
-                    active === index ? "bg-foreground/[0.05]" : "hover:bg-foreground/[0.03]",
+                    active === index
+                      ? "bg-foreground/[0.05]"
+                      : "hover:bg-foreground/[0.03]",
                   )}
                 >
                   <span
                     className={cn(
                       "mt-0.5 font-mono text-xs tabular-nums transition-colors",
-                      active === index ? "text-[hsl(var(--accent-ink))]" : "text-muted-foreground",
+                      active === index
+                        ? "text-[hsl(var(--accent-ink))]"
+                        : "text-muted-foreground",
                     )}
                   >
                     {index + 1}/{scenes.length}
@@ -318,7 +365,9 @@ export default function PaperCollage({
                     <span
                       className={cn(
                         "font-medium transition-colors",
-                        active === index ? "text-foreground" : "text-foreground/70",
+                        active === index
+                          ? "text-foreground"
+                          : "text-foreground/70",
                       )}
                     >
                       {scene.title}
@@ -348,14 +397,19 @@ export default function PaperCollage({
                 <div
                   key={scene.id}
                   className="collage-scene"
-                  data-state={index === active ? "on" : index < active ? "past" : "next"}
+                  data-state={
+                    index === active ? "on" : index < active ? "past" : "next"
+                  }
                   style={{ "--paper": scene.paper } as CSSProperties}
                 >
                   {seen.has(index) &&
                     scene.pieces.map((piece, pieceIndex) => (
                       <div
                         key={pieceIndex}
-                        className={cn("collage-piece", `collage-piece--${piece.kind}`)}
+                        className={cn(
+                          "collage-piece",
+                          `collage-piece--${piece.kind}`,
+                        )}
                         style={pieceStyle(piece, pieceIndex)}
                       >
                         <Piece piece={piece} active={index === active} />
@@ -366,7 +420,9 @@ export default function PaperCollage({
             </div>
             <p className="mt-4 text-sm leading-relaxed lg:hidden">
               <span className="font-medium">{scenes[active].title}.</span>{" "}
-              <span className="text-muted-foreground">{scenes[active].body}</span>
+              <span className="text-muted-foreground">
+                {scenes[active].body}
+              </span>
             </p>
           </div>
           {/* Scroll markers: each holds the scene in place for a stretch. */}

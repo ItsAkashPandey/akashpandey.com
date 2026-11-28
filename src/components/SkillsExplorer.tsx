@@ -53,7 +53,9 @@ function ToolCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className="text-[15px] leading-5 font-semibold tracking-[-0.01em]">{tool.name}</h4>
+            <h4 className="text-[15px] leading-5 font-semibold tracking-[-0.01em]">
+              {tool.name}
+            </h4>
             {tool.model && tool.model !== tool.name && (
               <p className="text-muted-foreground mt-0.5 font-mono text-xs">
                 {tool.model}
@@ -81,7 +83,7 @@ function ToolCard({
           type="button"
           onClick={() => onOpenPhotos(tool)}
           aria-label={`${tool.name}: view ${tool.photos.length} photos`}
-          className="press -mx-3 w-[calc(100%+1.5rem)] rounded-[16px] px-3 py-3 text-left transition-colors hover:bg-foreground/[0.035] focus-visible:outline-2 focus-visible:outline-ring"
+          className="press hover:bg-foreground/[0.035] focus-visible:outline-ring -mx-3 w-[calc(100%+1.5rem)] rounded-[16px] px-3 py-3 text-left transition-colors focus-visible:outline-2"
         >
           {body}
         </button>
@@ -120,14 +122,12 @@ export default function SkillsExplorer({
       setActiveId(String(category.id));
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
-          document
-            .getElementById(slug)
-            ?.scrollIntoView({
-              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "instant"
-                : "smooth",
-              block: slug.startsWith("group-") ? "start" : "center",
-            }),
+          document.getElementById(slug)?.scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
+            block: slug.startsWith("group-") ? "start" : "center",
+          }),
         ),
       );
     };
@@ -199,7 +199,9 @@ export default function SkillsExplorer({
                     className="min-w-0 scroll-mt-28 pt-6 shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.14)]"
                   >
                     <div className="mb-3 flex items-center gap-3">
-                      {icon && <Icon3D name={icon} size={56} className="-my-2 -ml-1" />}
+                      {icon && (
+                        <Icon3D name={icon} size={56} className="-my-2 -ml-1" />
+                      )}
                       <div>
                         <h3 className="text-lg font-semibold tracking-[-0.02em]">
                           {subcategory.name}

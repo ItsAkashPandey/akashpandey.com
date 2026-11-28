@@ -361,10 +361,7 @@ export default function PublicationsWithSearch({
                 value={filters.year}
                 onValueChange={(year) => updateFilters({ year })}
               >
-                <SelectTrigger
-                  className="h-10 w-full"
-                  id="year-filter"
-                >
+                <SelectTrigger className="h-10 w-full" id="year-filter">
                   <CalendarDays className="text-muted-foreground mr-2 size-3.5 shrink-0" />
                   <SelectValue />
                 </SelectTrigger>
@@ -387,10 +384,7 @@ export default function PublicationsWithSearch({
                 value={filters.sort}
                 onValueChange={(sort) => updateFilters({ sort })}
               >
-                <SelectTrigger
-                  className="h-10 w-full"
-                  id="sort-filter"
-                >
+                <SelectTrigger className="h-10 w-full" id="sort-filter">
                   <ArrowUpDown className="text-muted-foreground mr-2 size-3.5 shrink-0" />
                   <SelectValue />
                 </SelectTrigger>
@@ -407,8 +401,13 @@ export default function PublicationsWithSearch({
 
       <div className="min-w-0 space-y-4">
         {filtered.length === 0 ? (
-          <div className="text-muted-foreground flex flex-col items-center gap-4 rounded-[24px] bg-foreground/[0.03] px-6 py-16 text-center text-sm">
-            <ThinkingOrb variant="scan" size={64} paused className="text-foreground/50" />
+          <div className="text-muted-foreground bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-[24px] px-6 py-16 text-center text-sm">
+            <ThinkingOrb
+              variant="scan"
+              size={64}
+              paused
+              className="text-foreground/50"
+            />
             No publications match these filters.
             <Button
               type="button"
@@ -522,9 +521,7 @@ function PublicationCard({
 
         <div className="flex min-w-0 flex-col gap-4">
           <div>
-            <p className="text-muted-foreground text-xs font-medium">
-              Authors
-            </p>
+            <p className="text-muted-foreground text-xs font-medium">Authors</p>
             <p className="mt-1.5 text-sm leading-relaxed">
               <HighlightText text={publication.authors} query={query} />
             </p>
@@ -536,7 +533,7 @@ function PublicationCard({
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-foreground/[0.05] px-3 text-[13px] font-medium text-[hsl(var(--accent-ink))] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.1)] hover:bg-foreground/[0.08]"
+                className="press bg-foreground/[0.05] hover:bg-foreground/[0.08] inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium text-[hsl(var(--accent-ink))] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.1)]"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="size-3.5" aria-hidden />

@@ -55,7 +55,8 @@ export default function Header() {
           aria-label="Main"
           className={cn(
             "glass flex h-14 items-center gap-2 rounded-[18px] pr-1.5 pl-3 transition-shadow duration-300 sm:pl-4",
-            !scrolled && "shadow-[var(--glass-hi),var(--glass-ring),var(--e-1)]",
+            !scrolled &&
+              "shadow-[var(--glass-hi),var(--glass-ring),var(--e-1)]",
           )}
         >
           <Link
@@ -132,7 +133,7 @@ export default function Header() {
                     <Menu className="size-5" aria-hidden />
                   </button>
                 </DialogTrigger>
-                <DialogContent className="glass-strong top-3 right-3 left-3 w-auto max-w-none translate-x-0 translate-y-0 gap-0 rounded-[22px] p-2 pt-14 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:top-3 sm:left-auto sm:w-80 sm:rounded-[22px]">
+                <DialogContent className="glass-strong data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 top-3 right-3 left-3 w-auto max-w-none translate-x-0 translate-y-0 gap-0 rounded-[22px] p-2 pt-14 sm:top-3 sm:left-auto sm:w-80 sm:rounded-[22px]">
                   <DialogTitle className="sr-only">Navigation</DialogTitle>
                   <DialogDescription className="sr-only">
                     Pages on Akash&apos;s site.
@@ -142,15 +143,10 @@ export default function Header() {
                       {navLinks.map((nav, index) => {
                         const active = current === nav.href;
                         return (
-                          <motion.li
+                          <li
                             key={nav.href}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                              delay: 0.04 + index * 0.04,
-                              duration: 0.28,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
+                            className="menu-item"
+                            style={{ "--i": index } as React.CSSProperties}
                           >
                             <Link
                               href={nav.href}
@@ -165,10 +161,10 @@ export default function Header() {
                             >
                               {nav.name}
                               {active && (
-                                <span className="mono-label">you are here</span>
+                                <span className="mono-label normal-case">you are here</span>
                               )}
                             </Link>
-                          </motion.li>
+                          </li>
                         );
                       })}
                     </ul>

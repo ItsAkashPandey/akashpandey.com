@@ -4,7 +4,12 @@ import { photoSrcSet } from "@/lib/photo";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-export type WallPhoto = { photo: Photo; href: string; label: string; alt: string };
+export type WallPhoto = {
+  photo: Photo;
+  href: string;
+  label: string;
+  alt: string;
+};
 
 /**
  * A wall of field photos in four columns that drift at different rates as
@@ -23,15 +28,20 @@ export default function PhotoWall({ photos }: { photos: WallPhoto[] }) {
           <div
             key={columnIndex}
             className="wall-column flex flex-col gap-3"
-            style={{ "--rate": [0.6, -0.35, 0.9, -0.15][columnIndex] } as CSSProperties}
+            style={
+              {
+                "--rate": [0.6, -0.35, 0.9, -0.15][columnIndex],
+              } as CSSProperties
+            }
           >
             {column.map((item, index) => (
               <Link
                 key={item.photo.src}
                 href={item.href}
-                className="group relative block overflow-hidden rounded-[18px] bg-muted focus-visible:outline-offset-[-3px]"
+                className="group bg-muted relative block overflow-hidden rounded-[18px] focus-visible:outline-offset-[-3px]"
                 style={{
-                  aspectRatio: index % 2 === columnIndex % 2 ? "4 / 5" : "4 / 3",
+                  aspectRatio:
+                    index % 2 === columnIndex % 2 ? "4 / 5" : "4 / 3",
                 }}
               >
                 <img
@@ -46,7 +56,10 @@ export default function PhotoWall({ photos }: { photos: WallPhoto[] }) {
                   className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   style={
                     item.photo.blur
-                      ? { backgroundImage: `url(${item.photo.blur})`, backgroundSize: "cover" }
+                      ? {
+                          backgroundImage: `url(${item.photo.blur})`,
+                          backgroundSize: "cover",
+                        }
                       : undefined
                   }
                 />

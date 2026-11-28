@@ -15,7 +15,9 @@ export default function NotFoundActions() {
       <button
         type="button"
         onClick={() =>
-          window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))
+          window.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "k", ctrlKey: true }),
+          )
         }
         className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
       >

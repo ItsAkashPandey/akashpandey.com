@@ -18,7 +18,10 @@ export default function LocalTime() {
       }).format(now)
     : "--:--";
   return (
-    <time className="font-mono text-2xl font-medium tabular-nums" suppressHydrationWarning>
+    <time
+      className="font-mono text-2xl font-medium tabular-nums"
+      suppressHydrationWarning
+    >
       {time}
       <span className="text-muted-foreground ml-2 text-sm">IST</span>
     </time>

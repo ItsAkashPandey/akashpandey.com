@@ -20,12 +20,22 @@ const iso = (x: number, y: number, z = 0): [number, number] => [
   (x - y) * COS * U,
   (x + y) * SIN * U - z * U,
 ];
-const pt = (x: number, y: number, z = 0) => iso(x, y, z).map((v) => v.toFixed(1)).join(",");
+const pt = (x: number, y: number, z = 0) =>
+  iso(x, y, z)
+    .map((v) => v.toFixed(1))
+    .join(",");
 const poly = (points: [number, number, number][]) =>
   points.map(([x, y, z]) => pt(x, y, z)).join(" ");
 
 /** Faces of a box from (x, y, z) with size (w, d, h). */
-function boxFaces(x: number, y: number, z: number, w: number, d: number, h: number) {
+function boxFaces(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+) {
   return {
     top: poly([
       [x, y, z + h],
@@ -48,7 +58,14 @@ function boxFaces(x: number, y: number, z: number, w: number, d: number, h: numb
   };
 }
 
-function Box(props: { x: number; y: number; z: number; w: number; d: number; h: number }) {
+function Box(props: {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  d: number;
+  h: number;
+}) {
   const f = boxFaces(props.x, props.y, props.z, props.w, props.d, props.h);
   return (
     <>
@@ -72,12 +89,15 @@ function sunPosition(date: Date, lat: number, lon: number) {
   const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
   const ha = (gmst * 15 + lon) * rad - ra;
   const phi = lat * rad;
-  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha));
+  const alt = Math.asin(
+    Math.sin(phi) * Math.sin(dec) +
+      Math.cos(phi) * Math.cos(dec) * Math.cos(ha),
+  );
   const az = Math.atan2(
     -Math.sin(ha),
     Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(ha),
   );
-  return { altitude: alt / rad, azimuth: ((az / rad) + 360) % 360 };
+  return { altitude: alt / rad, azimuth: (az / rad + 360) % 360 };
 }
 
 const ROORKEE = { lat: 29.866, lon: 77.896 };
@@ -88,18 +108,42 @@ const PARTS: Record<PartId, { label: string; target: string }> = {
   phenocam: { label: "PhenoCam", target: "group-ground-sensors" },
   weather: { label: "Weather station", target: "group-ground-sensors" },
   drone: { label: "Survey drone", target: "group-uavs" },
-  satellite: { label: "Satellite imagery", target: "group-geospatial-analysis" },
-  laptop: { label: "Processing: Python, Earth Engine, QGIS", target: "group-geospatial-analysis" },
-  map: { label: "Map layers and time series", target: "group-geospatial-analysis" },
+  satellite: {
+    label: "Satellite imagery",
+    target: "group-geospatial-analysis",
+  },
+  laptop: {
+    label: "Processing: Python, Earth Engine, QGIS",
+    target: "group-geospatial-analysis",
+  },
+  map: {
+    label: "Map layers and time series",
+    target: "group-geospatial-analysis",
+  },
 };
 
 // Flow paths, in grid units: where each instrument's records travel.
 const FLOWS: { id: PartId; d: string }[] = [
-  { id: "phenocam", d: `M${pt(1.4, 1.4, 0.2)} L${pt(1.4, 7.6, 0.02)} L${pt(9.6, 7.6, 0.02)}` },
-  { id: "weather", d: `M${pt(5.4, 1.4, 0.2)} L${pt(9.6, 1.4, 0.02)} L${pt(9.6, 6.8, 0.02)}` },
-  { id: "drone", d: `M${pt(3.2, 4, 4.6)} C${pt(6, 4, 5)} ${pt(9.6, 5, 3)} ${pt(10, 7, 1.1)}` },
-  { id: "satellite", d: `M${pt(8.6, -3, 8.6)} C${pt(10, -1, 6)} ${pt(10.6, 4, 3)} ${pt(10.4, 6.4, 1.1)}` },
-  { id: "map", d: `M${pt(11.2, 8.2, 0.4)} L${pt(13.2, 8.2, 0.02)} L${pt(13.2, 10, 0.02)}` },
+  {
+    id: "phenocam",
+    d: `M${pt(1.4, 1.4, 0.2)} L${pt(1.4, 7.6, 0.02)} L${pt(9.6, 7.6, 0.02)}`,
+  },
+  {
+    id: "weather",
+    d: `M${pt(5.4, 1.4, 0.2)} L${pt(9.6, 1.4, 0.02)} L${pt(9.6, 6.8, 0.02)}`,
+  },
+  {
+    id: "drone",
+    d: `M${pt(2.2, 5.4, 4)} C${pt(5, 6.4, 4)} ${pt(9, 6.6, 3)} ${pt(10, 7, 1.1)}`,
+  },
+  {
+    id: "satellite",
+    d: `M${pt(8.6, -3, 8.6)} C${pt(10, -1, 6)} ${pt(10.6, 4, 3)} ${pt(10.4, 6.4, 1.1)}`,
+  },
+  {
+    id: "map",
+    d: `M${pt(11.2, 8.2, 0.4)} L${pt(13.2, 8.2, 0.02)} L${pt(13.2, 10, 0.02)}`,
+  },
 ];
 
 export default function IsoStation() {
@@ -125,13 +169,18 @@ export default function IsoStation() {
   }, []);
 
   const sun = useMemo(
-    () => (now ? sunPosition(now, ROORKEE.lat, ROORKEE.lon) : { altitude: 40, azimuth: 160 }),
+    () =>
+      now
+        ? sunPosition(now, ROORKEE.lat, ROORKEE.lon)
+        : { altitude: 40, azimuth: 160 },
     [now],
   );
   const day = sun.altitude > 0;
   const liveRates = useMemo<Record<PartId, number>>(
     () => ({
-      phenocam: day ? 0.35 + 0.55 * Math.sin((sun.altitude * Math.PI) / 180) : 0,
+      phenocam: day
+        ? 0.35 + 0.55 * Math.sin((sun.altitude * Math.PI) / 180)
+        : 0,
       weather: 0.5,
       drone: flying ? 1 : 0,
       satellite: 0.3,
@@ -157,7 +206,8 @@ export default function IsoStation() {
       for (const flow of FLOWS) {
         const path = flowRefs.current[flow.id];
         if (!path) continue;
-        offsets[flow.id] = (offsets[flow.id] ?? 0) - rates.current[flow.id] * dt * 0.18;
+        offsets[flow.id] =
+          (offsets[flow.id] ?? 0) - rates.current[flow.id] * dt * 0.18;
         path.style.strokeDashoffset = offsets[flow.id].toFixed(4);
       }
       raf = visible ? requestAnimationFrame(tick) : 0;
@@ -204,7 +254,10 @@ export default function IsoStation() {
       const y = legs[i][1] + (legs[i + 1][1] - legs[i][1]) * k;
       const [sx, sy] = iso(x, y, 4.6);
       const [hx, hy] = iso(3.2, 4, 4.6);
-      drone.setAttribute("transform", `translate(${(sx - hx).toFixed(1)} ${(sy - hy).toFixed(1)})`);
+      drone.setAttribute(
+        "transform",
+        `translate(${(sx - hx).toFixed(1)} ${(sy - hy).toFixed(1)})`,
+      );
       if (p < 1) raf = requestAnimationFrame(tick);
       else {
         drone.setAttribute("transform", "");
@@ -219,11 +272,22 @@ export default function IsoStation() {
   // has x running east and y running south.
   const shadow = (x: number, y: number, height: number) => {
     if (!day) return null;
-    const length = Math.min(3.2, height / Math.tan((Math.max(sun.altitude, 6) * Math.PI) / 180));
+    const length = Math.min(
+      3.2,
+      height / Math.tan((Math.max(sun.altitude, 6) * Math.PI) / 180),
+    );
     const az = (sun.azimuth * Math.PI) / 180;
     const sx = x - Math.sin(az) * length;
     const sy = y + Math.cos(az) * length;
-    return <line x1={iso(x, y)[0]} y1={iso(x, y)[1]} x2={iso(sx, sy)[0]} y2={iso(sx, sy)[1]} className="iso-shadow" />;
+    return (
+      <line
+        x1={iso(x, y)[0]}
+        y1={iso(x, y)[1]}
+        x2={iso(sx, sy)[0]}
+        y2={iso(sx, sy)[1]}
+        className="iso-shadow"
+      />
+    );
   };
 
   const time = now
@@ -263,10 +327,10 @@ export default function IsoStation() {
 
   return (
     <figure className="flex flex-col gap-5">
-      <div className="iso-wrap surface relative overflow-hidden rounded-[28px]">
+      <div className="iso-wrap surface relative flex flex-col overflow-hidden rounded-[28px]">
         <svg
-          viewBox="-300 -260 720 560"
-          className="iso block h-auto w-full"
+          viewBox="-205 -200 525 570"
+          className="iso mx-auto block h-auto w-full max-w-[600px] py-6"
           role="group"
           aria-label="Isometric drawing of the workflow from field instruments to map layers"
         >
@@ -303,7 +367,12 @@ export default function IsoStation() {
           {part(
             "phenocam",
             <>
-              <line x1={iso(1.4, 1.4)[0]} y1={iso(1.4, 1.4)[1]} x2={iso(1.4, 1.4, 4.2)[0]} y2={iso(1.4, 1.4, 4.2)[1]} />
+              <line
+                x1={iso(1.4, 1.4)[0]}
+                y1={iso(1.4, 1.4)[1]}
+                x2={iso(1.4, 1.4, 4.2)[0]}
+                y2={iso(1.4, 1.4, 4.2)[1]}
+              />
               <Box x={1.1} y={1.1} z={4.2} w={0.9} d={0.6} h={0.55} />
               <path
                 d={`M${pt(2, 1.4, 4.4)} L${pt(4.6, 3.8, 0)} M${pt(2, 1.6, 4.3)} L${pt(3.2, 5.6, 0)}`}
@@ -315,10 +384,26 @@ export default function IsoStation() {
           {part(
             "weather",
             <>
-              <line x1={iso(5.4, 1.4)[0]} y1={iso(5.4, 1.4)[1]} x2={iso(5.4, 1.4, 3)[0]} y2={iso(5.4, 1.4, 3)[1]} />
-              <line x1={iso(4.8, 1.4, 3)[0]} y1={iso(4.8, 1.4, 3)[1]} x2={iso(6, 1.4, 3)[0]} y2={iso(6, 1.4, 3)[1]} />
+              <line
+                x1={iso(5.4, 1.4)[0]}
+                y1={iso(5.4, 1.4)[1]}
+                x2={iso(5.4, 1.4, 3)[0]}
+                y2={iso(5.4, 1.4, 3)[1]}
+              />
+              <line
+                x1={iso(4.8, 1.4, 3)[0]}
+                y1={iso(4.8, 1.4, 3)[1]}
+                x2={iso(6, 1.4, 3)[0]}
+                y2={iso(6, 1.4, 3)[1]}
+              />
               {[0, 1, 2].map((i) => (
-                <circle key={i} cx={iso(6, 1.4 + (i - 1) * 0.3, 3.15)[0]} cy={iso(6, 1.4 + (i - 1) * 0.3, 3.15)[1]} r="3.2" className="face-top" />
+                <circle
+                  key={i}
+                  cx={iso(6, 1.4 + (i - 1) * 0.3, 3.15)[0]}
+                  cy={iso(6, 1.4 + (i - 1) * 0.3, 3.15)[1]}
+                  r="3.2"
+                  className="face-top"
+                />
               ))}
               <Box x={5.15} y={1.6} z={1.2} w={0.5} d={0.4} h={0.7} />
             </>,
@@ -326,18 +411,39 @@ export default function IsoStation() {
 
           {part(
             "drone",
-            <g ref={droneRef}>
-              <line x1={iso(2.6, 3.4, 4.6)[0]} y1={iso(2.6, 3.4, 4.6)[1]} x2={iso(3.8, 4.6, 4.6)[0]} y2={iso(3.8, 4.6, 4.6)[1]} />
-              <line x1={iso(3.8, 3.4, 4.6)[0]} y1={iso(3.8, 3.4, 4.6)[1]} x2={iso(2.6, 4.6, 4.6)[0]} y2={iso(2.6, 4.6, 4.6)[1]} />
-              {[
-                [2.6, 3.4],
-                [3.8, 3.4],
-                [3.8, 4.6],
-                [2.6, 4.6],
-              ].map(([x, y]) => (
-                <ellipse key={`${x}-${y}`} cx={iso(x, y, 4.6)[0]} cy={iso(x, y, 4.6)[1]} rx="9" ry="5" className="iso-rotor" />
-              ))}
-              <Box x={3} y={3.8} z={4.45} w={0.4} d={0.4} h={0.25} />
+            <g
+              transform={`translate(${(iso(2.2, 5.4, 4)[0] - iso(3.2, 4, 4.6)[0]).toFixed(1)} ${(iso(2.2, 5.4, 4)[1] - iso(3.2, 4, 4.6)[1]).toFixed(1)})`}
+            >
+              <g ref={droneRef}>
+                <line
+                  x1={iso(2.6, 3.4, 4.6)[0]}
+                  y1={iso(2.6, 3.4, 4.6)[1]}
+                  x2={iso(3.8, 4.6, 4.6)[0]}
+                  y2={iso(3.8, 4.6, 4.6)[1]}
+                />
+                <line
+                  x1={iso(3.8, 3.4, 4.6)[0]}
+                  y1={iso(3.8, 3.4, 4.6)[1]}
+                  x2={iso(2.6, 4.6, 4.6)[0]}
+                  y2={iso(2.6, 4.6, 4.6)[1]}
+                />
+                {[
+                  [2.6, 3.4],
+                  [3.8, 3.4],
+                  [3.8, 4.6],
+                  [2.6, 4.6],
+                ].map(([x, y]) => (
+                  <ellipse
+                    key={`${x}-${y}`}
+                    cx={iso(x, y, 4.6)[0]}
+                    cy={iso(x, y, 4.6)[1]}
+                    rx="9"
+                    ry="5"
+                    className="iso-rotor"
+                  />
+                ))}
+                <Box x={3} y={3.8} z={4.45} w={0.4} d={0.4} h={0.25} />
+              </g>
             </g>,
           )}
 
@@ -395,15 +501,22 @@ export default function IsoStation() {
           )}
 
           {/* the sun's bearing, a small mark at the plate's edge */}
-          {day && (() => {
-            const az = (sun.azimuth * Math.PI) / 180;
-            const [cx, cy] = iso(3.5 + Math.sin(az) * 6.4, 3.5 - Math.cos(az) * 6.4, 2.4 + sun.altitude / 14);
-            return <circle cx={cx} cy={cy} r="9" className="iso-sun" />;
-          })()}
+          {day &&
+            (() => {
+              const az = (sun.azimuth * Math.PI) / 180;
+              const [cx, cy] = iso(
+                3.5 + Math.sin(az) * 6.4,
+                3.5 - Math.cos(az) * 6.4,
+                2.4 + sun.altitude / 14,
+              );
+              return <circle cx={cx} cy={cy} r="9" className="iso-sun" />;
+            })()}
         </svg>
 
-        <div className="glass absolute top-3 left-3 flex flex-col gap-0.5 rounded-[14px] px-3.5 py-2.5 sm:top-4 sm:left-4">
-          <span className="font-mono text-xs tabular-nums">Roorkee {time} IST</span>
+        <div className="glass relative order-first m-3 mb-0 flex w-fit flex-col gap-0.5 rounded-[14px] px-3.5 py-2.5 sm:absolute sm:top-4 sm:left-4 sm:m-0">
+          <span className="font-mono text-xs tabular-nums">
+            Roorkee {time} IST
+          </span>
           <span className="text-muted-foreground text-xs">
             {now
               ? day
@@ -425,14 +538,14 @@ export default function IsoStation() {
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground max-w-[56ch] text-sm">
-          Shadows and the camera follow the sun over Roorkee right now. Point
-          at a part to name it, or choose it to see the tools behind it.
+          Shadows and the camera follow the sun over Roorkee right now. Point at
+          a part to name it, or choose it to see the tools behind it.
         </p>
         <button
           type="button"
           onClick={() => setFlying(true)}
           disabled={flying}
-          className="press bg-card inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+          className="press bg-card hover:bg-accent inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {flying ? "Surveying the field" : "Fly a survey"}
         </button>

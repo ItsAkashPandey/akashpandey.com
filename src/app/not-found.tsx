@@ -4,15 +4,22 @@ import NotFoundActions from "@/components/NotFoundActions";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-const piece = (x: number, y: number, rotate: number, i: number, w?: number) =>
+const piece = (
+  x: number,
+  y: number,
+  rotate: number,
+  i: number,
+  w?: number,
+  m: { x: number; y: number; w?: number } = { x, y, w },
+) =>
   ({
     "--x": `${x}%`,
     "--y": `${y}%`,
     "--w": w ? `${w}%` : "auto",
     "--r": `${rotate}deg`,
-    "--mx": `${x}%`,
-    "--my": `${y}%`,
-    "--mw": w ? `${w}%` : "auto",
+    "--mx": `${m.x}%`,
+    "--my": `${m.y}%`,
+    "--mw": m.w ? `${m.w}%` : "auto",
     "--mr": `${rotate}deg`,
     "--i": i,
   }) as CSSProperties;
@@ -31,21 +38,34 @@ export default function NotFound() {
           </p>
           <NotFoundActions />
           <p className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link href="/activities" className="hover:text-foreground underline underline-offset-4">
+            <Link
+              href="/activities"
+              className="hover:text-foreground underline underline-offset-4"
+            >
               Activities
             </Link>
-            <Link href="/publications" className="hover:text-foreground underline underline-offset-4">
+            <Link
+              href="/publications"
+              className="hover:text-foreground underline underline-offset-4"
+            >
               Publications
             </Link>
-            <Link href="/contact" className="hover:text-foreground underline underline-offset-4">
+            <Link
+              href="/contact"
+              className="hover:text-foreground underline underline-offset-4"
+            >
               Contact
             </Link>
           </p>
         </div>
 
         <div className="collage-frame" aria-hidden>
-          <div className="collage-scene" data-state="on" style={{ "--paper": "#d9e5f3" } as CSSProperties}>
-            <div className="collage-piece" style={piece(10, 12, -3, 0, 44)}>
+          <div
+            className="collage-scene"
+            data-state="on"
+            style={{ "--paper": "#d9e5f3" } as CSSProperties}
+          >
+            <div className="collage-piece" style={piece(10, 12, -3, 0, 44, { x: 6, y: 8, w: 62 })}>
               <span className="collage-sticker block">
                 <img
                   src="/Almora_Phenocam_Installation/12.webp"
@@ -55,14 +75,18 @@ export default function NotFound() {
                 <span className="collage-tape" />
               </span>
             </div>
-            <div className="collage-piece" style={piece(58, 12, 0, 1)}>
+            <div className="collage-piece" style={piece(58, 12, 0, 1, undefined, { x: 52, y: 40 })}>
               <Icon3D name="globe" size={150} tilt={false} />
             </div>
-            <div className="collage-piece" style={piece(12, 70, -2, 2)}>
-              <span className="collage-strip collage-strip--lg">not on this map</span>
+            <div className="collage-piece" style={piece(12, 70, -2, 2, undefined, { x: 6, y: 76 })}>
+              <span className="collage-strip collage-strip--lg">
+                not on this map
+              </span>
             </div>
-            <div className="collage-piece" style={piece(58, 60, 2, 3)}>
-              <span className="collage-strip collage-strip--sm">0 results for this address</span>
+            <div className="collage-piece" style={piece(46, 62, 2, 3, undefined, { x: 8, y: 90 })}>
+              <span className="collage-strip collage-strip--sm">
+                0 results for this address
+              </span>
             </div>
           </div>
         </div>

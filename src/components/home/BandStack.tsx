@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 
 import { useSpringTilt } from "@/components/fx/useSpringTilt";
 import type { Photo } from "@/lib/photo";

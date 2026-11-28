@@ -17,7 +17,10 @@ export default function Footer() {
     <footer className="site-footer relative z-10 mt-16 w-full">
       <div className="site-shell grid gap-10 pt-12 pb-10 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex max-w-sm flex-col gap-5">
-          <Link href="/" className="flex w-fit items-center gap-2.5 rounded-[10px]">
+          <Link
+            href="/"
+            className="flex w-fit items-center gap-2.5 rounded-[10px]"
+          >
             <SiteMark />
             <span className="text-[15px] font-semibold tracking-[-0.02em]">
               akash pandey
@@ -47,7 +50,12 @@ export default function Footer() {
           <h2 className="text-sm font-medium">More</h2>
           <ul className="flex flex-col gap-2">
             <li>
-              <a href="/resume.pdf" target="_blank" rel="noopener" className={linkClass}>
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener"
+                className={linkClass}
+              >
                 Résumé (PDF)
               </a>
             </li>
@@ -78,8 +86,8 @@ export default function Footer() {
       <div className="site-shell">
         <div className="hairline text-muted-foreground flex flex-col gap-1 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; <CurrentYear /> akashpandey.com. Built with Next.js,
-            Tailwind and a lot of tea.
+            &copy; <CurrentYear /> akashpandey.com. Built with Next.js, Tailwind
+            and a lot of tea.
           </p>
           {LAST_UPDATED && (
             <p className="font-mono">

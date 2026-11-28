@@ -127,8 +127,12 @@ export default async function ActivityPage({ params }: Params) {
         };
 
   const cover = photos[0];
-  const newerCover = newer ? getPhotos(getActivityImages(newer).slice(0, 1))[0] : undefined;
-  const olderCover = older ? getPhotos(getActivityImages(older).slice(0, 1))[0] : undefined;
+  const newerCover = newer
+    ? getPhotos(getActivityImages(newer).slice(0, 1))[0]
+    : undefined;
+  const olderCover = older
+    ? getPhotos(getActivityImages(older).slice(0, 1))[0]
+    : undefined;
 
   return (
     <article className="page-shell gap-14">
@@ -158,7 +162,9 @@ export default async function ActivityPage({ params }: Params) {
           <div className="flex flex-col gap-5">
             <p className="flex flex-wrap items-center gap-2">
               <span className="chip">{CATEGORY_LABEL[activity.category]}</span>
-              {activity.kind === "fieldwork" && <span className="chip chip-accent">Fieldwork</span>}
+              {activity.kind === "fieldwork" && (
+                <span className="chip chip-accent">Fieldwork</span>
+              )}
               <time dateTime={activity.date} className="mono-label ml-1">
                 {formatActivityDate(activity.date, {
                   day: "numeric",
@@ -168,7 +174,11 @@ export default async function ActivityPage({ params }: Params) {
               </time>
             </p>
             {/* The activity card's heading morphs into this one. */}
-            <ViewTransition name={`activity-${slug}`} share="morph" default="none">
+            <ViewTransition
+              name={`activity-${slug}`}
+              share="morph"
+              default="none"
+            >
               <h1 className="text-[clamp(2.1rem,1.2rem+3vw,3.6rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
                 {activity.name}
               </h1>
@@ -192,7 +202,10 @@ export default async function ActivityPage({ params }: Params) {
                 className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-3)] lg:rounded-r-none"
                 style={
                   cover.blur
-                    ? { backgroundImage: `url(${cover.blur})`, backgroundSize: "cover" }
+                    ? {
+                        backgroundImage: `url(${cover.blur})`,
+                        backgroundSize: "cover",
+                      }
                     : undefined
                 }
               />
@@ -222,7 +235,10 @@ export default async function ActivityPage({ params }: Params) {
       </section>
 
       {photos.length > 0 && (
-        <section aria-labelledby="photos-heading" className="flex scroll-mt-24 flex-col gap-6">
+        <section
+          aria-labelledby="photos-heading"
+          className="flex scroll-mt-24 flex-col gap-6"
+        >
           <div className="section-heading">
             <h2 id="photos-heading" className="section-title">
               photos
@@ -237,8 +253,20 @@ export default async function ActivityPage({ params }: Params) {
 
       <nav aria-label="More activities" className="grid gap-3 sm:grid-cols-2">
         {[
-          { item: newer, photo: newerCover, label: "Newer", Icon: ArrowLeft, end: false },
-          { item: older, photo: olderCover, label: "Older", Icon: ArrowRight, end: true },
+          {
+            item: newer,
+            photo: newerCover,
+            label: "Newer",
+            Icon: ArrowLeft,
+            end: false,
+          },
+          {
+            item: older,
+            photo: olderCover,
+            label: "Older",
+            Icon: ArrowRight,
+            end: true,
+          },
         ].map(({ item, photo, label, Icon, end }) =>
           item ? (
             <Link
@@ -257,7 +285,9 @@ export default async function ActivityPage({ params }: Params) {
                 />
               )}
               <span className="flex min-w-0 flex-col gap-1">
-                <span className={`text-muted-foreground inline-flex items-center gap-1.5 text-xs font-medium ${end ? "sm:justify-end" : ""}`}>
+                <span
+                  className={`text-muted-foreground inline-flex items-center gap-1.5 text-xs font-medium ${end ? "sm:justify-end" : ""}`}
+                >
                   {!end && <Icon className="size-3.5" aria-hidden />}
                   {label}
                   {end && <Icon className="size-3.5" aria-hidden />}
@@ -273,7 +303,7 @@ export default async function ActivityPage({ params }: Params) {
         )}
         <Link
           href={`/activities#${slug}`}
-          className="link-ink inline-flex items-center gap-1.5 text-sm font-medium sm:col-span-2 sm:justify-self-center"
+          className="link-ink inline-flex h-10 items-center gap-1.5 text-sm font-medium sm:col-span-2 sm:justify-self-center"
         >
           <ListFilter className="size-4" aria-hidden />
           See it in the timeline

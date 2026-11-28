@@ -19,7 +19,13 @@ import { useEffect, useRef } from "react";
  * status line in an aria-live region; the canvas itself is hidden from
  * assistive tech.
  */
-export type OrbVariant = "sphere" | "scan" | "orbit" | "ripple" | "grid" | "flow";
+export type OrbVariant =
+  | "sphere"
+  | "scan"
+  | "orbit"
+  | "ripple"
+  | "grid"
+  | "flow";
 
 type Props = {
   variant?: OrbVariant;
@@ -70,7 +76,13 @@ function makeDraw(variant: OrbVariant, size: number): Draw {
           const depth = (Z + 1.4) / 2.4;
           ctx.globalAlpha = 0.1 + 0.9 * depth * depth;
           ctx.beginPath();
-          ctx.arc(c + X * R, c + Y * R, dpr * dots * (0.35 + depth * 0.75), 0, TAU);
+          ctx.arc(
+            c + X * R,
+            c + Y * R,
+            dpr * dots * (0.35 + depth * 0.75),
+            0,
+            TAU,
+          );
           ctx.fill();
         }
       };
@@ -105,7 +117,10 @@ function makeDraw(variant: OrbVariant, size: number): Draw {
         ctx.strokeStyle = ctx.fillStyle;
         ctx.beginPath();
         ctx.moveTo(c, c);
-        ctx.lineTo(c + Math.cos(sweep) * c * 0.9, c + Math.sin(sweep) * c * 0.9);
+        ctx.lineTo(
+          c + Math.cos(sweep) * c * 0.9,
+          c + Math.sin(sweep) * c * 0.9,
+        );
         ctx.stroke();
       };
     }
@@ -134,12 +149,19 @@ function makeDraw(variant: OrbVariant, size: number): Draw {
             const y = Math.sin(a) * ry;
             ctx.globalAlpha = 0.12;
             ctx.beginPath();
-            ctx.arc(c + x * co - y * so, c + x * so + y * co, dpr * dots * 0.45, 0, TAU);
+            ctx.arc(
+              c + x * co - y * so,
+              c + x * so + y * co,
+              dpr * dots * 0.45,
+              0,
+              TAU,
+            );
             ctx.fill();
           }
           // particle and its trail
           for (let k = 0; k < 7; k += 1) {
-            const a = t * orbit.speed + orbit.phase - k * 0.16 * Math.sign(orbit.speed);
+            const a =
+              t * orbit.speed + orbit.phase - k * 0.16 * Math.sign(orbit.speed);
             const x = Math.cos(a) * rx;
             const y = Math.sin(a) * ry;
             ctx.globalAlpha = (1 - k / 7) * 0.95;
@@ -171,7 +193,13 @@ function makeDraw(variant: OrbVariant, size: number): Draw {
             const a = (i / n) * TAU + k;
             ctx.globalAlpha = (1 - p) * 0.9;
             ctx.beginPath();
-            ctx.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, dpr * dots * 0.8, 0, TAU);
+            ctx.arc(
+              c + Math.cos(a) * r,
+              c + Math.sin(a) * r,
+              dpr * dots * 0.8,
+              0,
+              TAU,
+            );
             ctx.fill();
           }
         }
@@ -189,7 +217,13 @@ function makeDraw(variant: OrbVariant, size: number): Draw {
             ctx.globalAlpha = 0.14 + lit * 0.86;
             const s = dpr * dots * (0.9 + lit * 0.9);
             ctx.beginPath();
-            ctx.roundRect(pad + i * step - s, pad + j * step - s, s * 2, s * 2, s * 0.5);
+            ctx.roundRect(
+              pad + i * step - s,
+              pad + j * step - s,
+              s * 2,
+              s * 2,
+              s * 0.5,
+            );
             ctx.fill();
           }
         }

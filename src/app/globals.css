@@ -341,20 +341,14 @@
     background-color: var(--glass-tint);
     -webkit-backdrop-filter: blur(20px) saturate(1.7);
     backdrop-filter: blur(20px) saturate(1.7);
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-ring),
-      var(--e-2);
+    box-shadow: var(--glass-hi), var(--glass-ring), var(--e-2);
   }
 
   .glass-strong {
     background-color: var(--glass-tint-strong);
     -webkit-backdrop-filter: blur(24px) saturate(1.8);
     backdrop-filter: blur(24px) saturate(1.8);
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-ring),
-      var(--e-3);
+    box-shadow: var(--glass-hi), var(--glass-ring), var(--e-3);
   }
 
   /* Glass sitting on a photo: dark tint so white text holds 4.5:1 against
@@ -370,7 +364,9 @@
       0 8px 24px rgb(0 0 0 / 0.22);
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
     .glass,
     .glass-strong {
       background-color: hsl(var(--card));
@@ -549,7 +545,11 @@
     bottom: 1%;
     height: 6%;
     pointer-events: none;
-    background: radial-gradient(closest-side, rgb(15 20 30 / 0.22), transparent);
+    background: radial-gradient(
+      closest-side,
+      rgb(15 20 30 / 0.22),
+      transparent
+    );
     z-index: -1;
   }
 
@@ -570,10 +570,7 @@
     background-color: var(--glass-tint-strong);
     -webkit-backdrop-filter: blur(16px) saturate(1.6);
     backdrop-filter: blur(16px) saturate(1.6);
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-ring),
-      var(--e-2);
+    box-shadow: var(--glass-hi), var(--glass-ring), var(--e-2);
   }
 
   /* -------------------------------------------------------------------- map */
@@ -870,10 +867,7 @@
     background-color: var(--glass-tint-strong);
     -webkit-backdrop-filter: blur(24px) saturate(1.8);
     backdrop-filter: blur(24px) saturate(1.8);
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-ring),
-      var(--e-3);
+    box-shadow: var(--glass-hi), var(--glass-ring), var(--e-3);
     /* The panel resizes as it opens; owning a compositing layer stops
        Chrome re-sampling the backdrop every frame. */
     transform: translateZ(0);
@@ -1083,6 +1077,13 @@
   grid-template-rows: 1fr;
 }
 
+/* On phones the caption under the frame carries the text. */
+@media (max-width: 1023px) {
+  .collage-step-body {
+    display: none;
+  }
+}
+
 .collage-frame {
   position: relative;
   aspect-ratio: 16 / 11;
@@ -1239,7 +1240,8 @@
 }
 
 .collage-cutout {
-  filter: drop-shadow(0 2px 2px rgb(20 24 32 / 0.16)) drop-shadow(0 14px 18px rgb(20 24 32 / 0.18));
+  filter: drop-shadow(0 2px 2px rgb(20 24 32 / 0.16))
+    drop-shadow(0 14px 18px rgb(20 24 32 / 0.18));
 }
 
 .collage-tape {
@@ -1349,7 +1351,10 @@
 /* ------------------------------------------------- isometric mechanism */
 .iso-wrap {
   background-color: hsl(var(--card));
-  background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(
+    hsl(var(--foreground) / 0.08) 1px,
+    transparent 1px
+  );
   background-size: 22px 22px;
 }
 
@@ -1570,6 +1575,31 @@
 @keyframes tile-rise {
   from {
     transform: translateY(28px) scale(0.96);
+  }
+}
+
+/* Mobile menu rows arrive one after another. */
+.menu-item {
+  animation: menu-in 280ms var(--ease) both;
+  animation-delay: calc(40ms + var(--i) * 40ms);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item {
+    animation-name: menu-rise;
+  }
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 
