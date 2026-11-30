@@ -3,7 +3,6 @@
 import {
   ChapterIcon,
   DraftIcon,
-  LegendIcon,
   PlateIcon,
   PodiumIcon,
   SeriesPageIcon,
@@ -38,15 +37,12 @@ import { useUrlFilters } from "@/lib/use-url-filters";
 import { cn } from "@/lib/utils";
 import ThinkingOrb from "./fx/ThinkingOrb";
 import {
-  ArrowUpDown,
-  CalendarDays,
   CheckCircle2,
   Clock3,
   ExternalLink,
   Hourglass,
   RotateCcw,
   Search,
-  SlidersHorizontal,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -87,36 +83,26 @@ const typeStyles = {
   Journal: {
     label: "Journals",
     Icon: SeriesPageIcon,
-    rail: "bg-tone-green",
-    chip: "border-tone-green/35 text-tone-green",
     ink: "text-tone-green",
   },
   Conference: {
     label: "Conferences",
     Icon: PodiumIcon,
-    rail: "bg-tone-sky",
-    chip: "border-tone-sky/35 text-tone-sky",
     ink: "text-tone-sky",
   },
   Book: {
     label: "Books",
     Icon: VolumeIcon,
-    rail: "bg-tone-teal",
-    chip: "border-tone-teal/35 text-tone-teal",
     ink: "text-tone-teal",
   },
   "Book Chapter": {
     label: "Book chapters",
     Icon: ChapterIcon,
-    rail: "bg-tone-amber",
-    chip: "border-tone-amber/35 text-tone-amber",
     ink: "text-tone-amber",
   },
   Manuscript: {
     label: "Manuscripts",
     Icon: DraftIcon,
-    rail: "bg-tone-violet",
-    chip: "border-tone-violet/35 text-tone-violet",
     ink: "text-tone-violet",
   },
 } satisfies Record<
@@ -124,8 +110,6 @@ const typeStyles = {
   {
     label: string;
     Icon: typeof SeriesPageIcon;
-    rail: string;
-    chip: string;
     ink: string;
   }
 >;
@@ -224,15 +208,6 @@ export default function PublicationsWithSearch({
       .map(({ pub }) => pub);
   }, [publications, normalizedQuery, searchIndex, filters]);
 
-  const typeCounts = useMemo(() => {
-    const counts: Partial<Record<PublicationType | "all", number>> = {
-      all: publications.length,
-    };
-    for (const pub of publications)
-      counts[pub.type] = (counts[pub.type] ?? 0) + 1;
-    return counts;
-  }, [publications]);
-
   const isFiltered =
     normalizedQuery !== "" ||
     filters.year !== "all" ||
@@ -245,187 +220,131 @@ export default function PublicationsWithSearch({
   ];
 
   return (
-    <div className="grid min-w-0 gap-5 lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start xl:grid-cols-[220px_minmax(0,1fr)] xl:gap-8">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[196px_minmax(0,1fr)] lg:items-start xl:gap-12">
       <div
         role="search"
         aria-label="Filter publications"
-        className="filter-rail rounded-[20px] p-4 lg:sticky lg:top-24"
+        className="flex flex-col gap-4 lg:sticky lg:top-24"
       >
-        <div className="border-border/50 mb-4 flex items-center justify-between gap-3 border-b pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="size-4" aria-hidden />
-              <h2 className="text-sm font-semibold">Library</h2>
-            </div>
-            <p
-              className="text-muted-foreground mt-1 text-xs"
-              aria-live="polite"
-            >
-              {filtered.length} publication{filtered.length !== 1 ? "s" : ""}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={resetFilters}
-            disabled={!isFiltered}
-            className="text-muted-foreground hover:text-foreground size-9 rounded-lg"
-            title="Reset filters"
-          >
-            <RotateCcw className="size-3.5" />
-            <span className="sr-only">Reset filters</span>
-          </Button>
+        <p className="sr-only" aria-live="polite">
+          {filtered.length} {filtered.length === 1 ? "publication" : "publications"} shown
+        </p>
+        <div className="relative min-w-0">
+          <Label htmlFor="publication-search" className="sr-only">
+            Search
+          </Label>
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+            <Search className="text-muted-foreground size-3.5" aria-hidden />
+          </span>
+          <Input
+            id="publication-search"
+            type="search"
+            placeholder="Search"
+            value={filters.query}
+            onChange={(event) => updateFilters({ query: event.target.value })}
+            className="h-10 pl-9 text-sm"
+          />
         </div>
 
-        <div className="flex flex-col gap-5">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="publication-search" className="filter-label">
-              Search
+        <fieldset>
+          <legend className="sr-only">Format</legend>
+          <div className="flex flex-wrap gap-1 lg:flex-col">
+            {formatOptions.map((type) => {
+              const label = type === "all" ? "All formats" : typeStyles[type].label;
+              const selected = filters.type === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => updateFilters({ type })}
+                  className={cn(
+                    "press h-9 rounded-[9px] px-3 text-left text-[13px] font-medium transition-[background-color,color,box-shadow]",
+                    selected
+                      ? "bg-card text-foreground shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),0_1px_2px_rgb(10_14_22/0.06)]"
+                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]",
+                  )}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+          <div className="flex min-w-0 flex-col">
+            <Label htmlFor="year-filter" className="sr-only">
+              Year
             </Label>
-            <div className="relative min-w-0">
-              <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center">
-                <Search
-                  className="text-muted-foreground size-3.5"
-                  aria-hidden
-                />
-              </span>
-              <Input
-                id="publication-search"
-                type="search"
-                placeholder="Title, author, venue"
-                value={filters.query}
-                onChange={(event) =>
-                  updateFilters({ query: event.target.value })
-                }
-                className="h-10 pl-10 text-sm"
-              />
-            </div>
+            <Select
+              value={filters.year}
+              onValueChange={(year) => updateFilters({ year })}
+            >
+              <SelectTrigger className="h-9 w-full text-[13px]" id="year-filter">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All years</SelectItem>
+                {years.map((year) => (
+                  <SelectItem key={year} value={year.toString()}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="filter-label mb-2">Format</legend>
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-              {formatOptions.map((type) => {
-                const config =
-                  type === "all"
-                    ? {
-                        label: "All formats",
-                        Icon: LegendIcon,
-                        ink: "text-foreground/80",
-                      }
-                    : typeStyles[type];
-                const Icon = config.Icon;
-                const selected = filters.type === type;
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => updateFilters({ type })}
-                    className={cn(
-                      "press group flex min-w-0 items-center gap-2.5 rounded-[12px] p-2 text-left transition-[background-color,box-shadow]",
-                      selected
-                        ? "bg-foreground/[0.06] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.16)]"
-                        : "hover:bg-foreground/[0.035]",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-8 shrink-0 items-center justify-center",
-                        config.ink,
-                      )}
-                    >
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-medium">
-                        {config.label}
-                      </span>
-                      <span className="text-muted-foreground block font-mono text-[11px]">
-                        {typeCounts[type] ?? 0} items
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="year-filter" className="filter-label">
-                Year
-              </Label>
-              <Select
-                value={filters.year}
-                onValueChange={(year) => updateFilters({ year })}
-              >
-                <SelectTrigger className="h-10 w-full" id="year-filter">
-                  <CalendarDays className="text-muted-foreground mr-2 size-3.5 shrink-0" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All years</SelectItem>
-                  {years.map((year) => (
-                    <SelectItem key={year} value={year.toString()}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="sort-filter" className="filter-label">
-                Order
-              </Label>
-              <Select
-                value={filters.sort}
-                onValueChange={(sort) => updateFilters({ sort })}
-              >
-                <SelectTrigger className="h-10 w-full" id="sort-filter">
-                  <ArrowUpDown className="text-muted-foreground mr-2 size-3.5 shrink-0" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  <SelectItem value="newest">Newest first</SelectItem>
-                  <SelectItem value="oldest">Oldest first</SelectItem>
-                  <SelectItem value="title">Title A-Z</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="flex min-w-0 flex-col">
+            <Label htmlFor="sort-filter" className="sr-only">
+              Order
+            </Label>
+            <Select
+              value={filters.sort}
+              onValueChange={(sort) => updateFilters({ sort })}
+            >
+              <SelectTrigger className="h-9 w-full text-[13px]" id="sort-filter">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="newest">Newest first</SelectItem>
+                <SelectItem value="oldest">Oldest first</SelectItem>
+                <SelectItem value="title">Title A-Z</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
+
+        {isFiltered && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="press text-muted-foreground hover:text-foreground inline-flex h-9 w-fit items-center gap-1.5 rounded-[9px] px-2 text-[13px]"
+          >
+            <RotateCcw className="size-3.5" aria-hidden />
+            Clear filters
+          </button>
+        )}
       </div>
 
-      <div className="min-w-0 space-y-4">
+      <div className="min-w-0">
         {filtered.length === 0 ? (
           <div className="text-muted-foreground bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-[24px] px-6 py-16 text-center text-sm">
-            <ThinkingOrb
-              variant="scan"
-              size={64}
-              paused
-              className="text-foreground/50"
-            />
+            <ThinkingOrb variant="scan" size={64} className="text-foreground/50" />
             No publications match these filters.
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={resetFilters}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
               Clear filters
             </Button>
           </div>
         ) : (
-          filtered.map((pub) => (
-            <PublicationCard
-              key={pub.id}
-              publication={pub}
-              query={filters.query.trim()}
-            />
-          ))
+          <div className="rows">
+            {filtered.map((pub) => (
+              <PublicationCard
+                key={pub.id}
+                publication={pub}
+                query={filters.query.trim()}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>
@@ -440,6 +359,9 @@ function PublicationCard({
   query: string;
 }) {
   const typeConfig = typeStyles[publication.type];
+  const statusConfig = statusStyles[publication.status];
+  const TypeIcon = typeConfig.Icon;
+  const StatusIcon = statusConfig.Icon;
   const venue = publicationVenue(publication);
   const logo =
     publication.journalLogo ||
@@ -451,9 +373,26 @@ function PublicationCard({
   return (
     <article
       id={publication.slug}
-      className="record-surface group relative scroll-mt-24 overflow-hidden rounded-[24px] p-5 transition-shadow duration-300 hover:shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-2)] sm:p-6"
+      className={cn(
+        "grid scroll-mt-28 gap-6 py-9 first:pt-0 last:pb-0",
+        hasMedia && "lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-10",
+      )}
     >
-      <header className="pb-4 shadow-[inset_0_-0.5px_0_hsl(var(--foreground)/0.12)]">
+      <div className="flex min-w-0 flex-col gap-3.5">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span className="text-muted-foreground font-mono">
+            <HighlightText text={publication.year} query={query} />
+          </span>
+          <span className={cn("inline-flex items-center gap-1.5 font-medium", typeConfig.ink)}>
+            <TypeIcon className="size-3.5" aria-hidden />
+            <HighlightText text={publication.type} query={query} />
+          </span>
+          <span className={cn("inline-flex items-center gap-1.5 font-medium", statusConfig.className)}>
+            <StatusIcon className="size-3.5" aria-hidden />
+            <HighlightText text={publication.status} query={query} />
+          </span>
+        </p>
+
         <h2 className="text-lg leading-snug font-semibold tracking-[-0.015em] text-balance sm:text-xl">
           <Link
             href={publicationHref(publication.slug)}
@@ -462,149 +401,82 @@ function PublicationCard({
             <HighlightText text={publication.title} query={query} />
           </Link>
         </h2>
-      </header>
 
-      <div
-        className={cn(
-          // The venue block needs a real column; 150px truncated most journal
-          // names to an ellipsis.
-          "grid gap-5 pt-3 md:grid-cols-[minmax(210px,250px)_minmax(0,1fr)] md:items-start",
-          hasMedia &&
-            "lg:grid-cols-[minmax(210px,250px)_minmax(0,1fr)_264px] lg:items-start",
-        )}
-      >
-        <div className="flex min-w-0 flex-col gap-3 md:pr-2">
-          <PublicationMetadata publication={publication} query={query} />
+        <p className="text-muted-foreground max-w-[70ch] text-sm leading-relaxed">
+          <HighlightText text={publication.authors} query={query} />
+        </p>
 
-          {venue && (
-            <div className="flex items-start gap-2.5">
-              {logo ? (
-                <Image
-                  src={logo}
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="size-9 shrink-0 rounded-[8px] bg-white object-contain p-1 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]"
-                />
-              ) : (
-                <span
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center",
-                    typeConfig.ink,
-                  )}
-                >
-                  <PlateIcon className="size-[1.15rem]" />
-                </span>
-              )}
-              <div className="min-w-0">
-                <p className="text-[13px] leading-snug font-medium text-pretty">
-                  <HighlightText text={venue} query={query} />
-                </p>
-                <div className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px]">
-                  {publication.impactFactor && (
-                    <span>IF {publication.impactFactor}</span>
-                  )}
-                  {publication.journalQuartile && (
-                    <span className="font-medium text-[hsl(var(--accent-ink))]">
-                      {publication.journalQuartile}
-                    </span>
-                  )}
-                  {publication.pages && <span>pp. {publication.pages}</span>}
-                  {publication.article && (
-                    <span>Article {publication.article}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <div>
-            <p className="text-muted-foreground text-xs font-medium">Authors</p>
-            <p className="mt-1.5 text-sm leading-relaxed">
-              <HighlightText text={publication.authors} query={query} />
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {link ? (
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press bg-foreground/[0.05] hover:bg-foreground/[0.08] inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium text-[hsl(var(--accent-ink))] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.1)]"
-              >
-                <span>{link.label}</span>
-                <ExternalLink className="size-3.5" aria-hidden />
-              </a>
+        {venue && (
+          <div className="flex items-center gap-3">
+            {logo ? (
+              <Image
+                src={logo}
+                alt=""
+                width={32}
+                height={32}
+                className="size-8 shrink-0 rounded-[8px] bg-white object-contain p-1 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]"
+              />
             ) : (
-              <span className="text-muted-foreground inline-flex h-8 items-center text-xs">
-                Link pending
+              <span
+                className={cn(
+                  "bg-foreground/[0.04] flex size-8 shrink-0 items-center justify-center rounded-[8px]",
+                  typeConfig.ink,
+                )}
+              >
+                <PlateIcon className="size-4" />
               </span>
             )}
-            {publication.doi && publication.preprint && (
-              <a
-                href={publication.preprint}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex h-8 items-center gap-1.5 text-xs font-medium transition-colors"
-              >
-                Preprint
-                <ExternalLink className="size-3" aria-hidden />
-              </a>
-            )}
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <span className="text-[13px] leading-snug font-medium text-pretty">
+                <HighlightText text={venue} query={query} />
+              </span>
+              <span className="text-muted-foreground flex flex-wrap gap-x-2.5 font-mono text-[11px]">
+                {publication.impactFactor && <span>IF {publication.impactFactor}</span>}
+                {publication.journalQuartile && (
+                  <span className="font-medium text-[hsl(var(--accent-ink))]">
+                    {publication.journalQuartile}
+                  </span>
+                )}
+              </span>
+            </p>
           </div>
+        )}
+
+        <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {link && (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="press bg-foreground/[0.05] hover:bg-foreground/[0.08] inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium text-[hsl(var(--accent-ink))] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.1)]"
+            >
+              <span>{link.label}</span>
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          )}
+          {publication.doi && publication.preprint && (
+            <a
+              href={publication.preprint}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground inline-flex h-8 items-center gap-1.5 text-xs font-medium transition-colors"
+            >
+              Preprint
+              <ExternalLink className="size-3" aria-hidden />
+            </a>
+          )}
         </div>
-
-        {hasMedia && (
-          // In one column this is the last grid cell, which stranded the figure
-          // at the very bottom of the card. Below the three-column breakpoint
-          // it moves up under the title instead, where a figure belongs.
-          <div className="order-first flex min-w-0 justify-center pb-2 lg:order-none lg:block lg:pt-0 lg:pl-2">
-            <PublicationMediaPreview
-              media={publication.media}
-              title={publication.title}
-            />
-          </div>
-        )}
       </div>
+
+      {hasMedia && (
+        <div className="order-first flex min-w-0 justify-start lg:order-none lg:justify-end">
+          <PublicationMediaPreview
+            media={publication.media}
+            title={publication.title}
+          />
+        </div>
+      )}
     </article>
-  );
-}
-
-function PublicationMetadata({
-  publication,
-  query,
-}: {
-  publication: PublicationListItem;
-  query: string;
-}) {
-  const typeConfig = typeStyles[publication.type];
-  const statusConfig = statusStyles[publication.status];
-  const TypeIcon = typeConfig.Icon;
-  const StatusIcon = statusConfig.Icon;
-
-  return (
-    <div className="flex flex-row flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] md:flex-col md:items-start">
-      <span className="chip h-6 text-[11px]">
-        <TypeIcon className={cn("size-3", typeConfig.ink)} />
-        <HighlightText text={publication.type} query={query} />
-      </span>
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 font-medium",
-          statusConfig.className,
-        )}
-      >
-        <StatusIcon className="size-3" />
-        <HighlightText text={publication.status} query={query} />
-      </span>
-      <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono">
-        <CalendarDays className="size-3" />
-        <HighlightText text={publication.year} query={query} />
-      </span>
-    </div>
   );
 }
 
@@ -622,7 +494,6 @@ export function PublicationMediaPreview({
       <div className="flex items-center justify-center overflow-visible">
         <StackedImageDeck
           photos={media.map((item) => item.photo)}
-          labels={media.map((item) => item.label)}
           alt={title}
           alts={media.map((item) => item.alt)}
           imageWidth={264}

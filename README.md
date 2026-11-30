@@ -23,13 +23,15 @@ A few pieces that aren't obvious from the file tree:
   travelled to for work. Its land mask is baked into
   `src/components/globe/land.ts`; rerun `node scripts/build-globe-land.mjs`
   only if the dot grid changes.
-- The map on the contact page is MapLibre with OpenFreeMap vector tiles and Esri
-  satellite imagery underneath (on by default, there's a toggle). It pins every
+- The map on the contact page is MapLibre with OpenFreeMap vector tiles, with
+  Esri satellite imagery behind a toggle. It pins every
   activity, school and job location alongside home, and the line it draws
   between you and me is a great circle, not a route.
-- The skill logos are generated. `scripts/colorize-skill-icons.mjs` builds a
-  brand-coloured duotone of each one so a photo of a total station and a flat
-  vector logo end up looking like they belong on the same page.
+- The skill icons are clay renders, one family: every instrument is modelled
+  in `scripts/render3d/scene.js` (`tools`), and each piece of software is a
+  clay tile carrying its own mark from `public/skills/<name>.webp`. Rebuild
+  them with `node scripts/render-3d-assets.mjs tools` (writes
+  `public/skills/3d/`).
 
 ## Running it
 

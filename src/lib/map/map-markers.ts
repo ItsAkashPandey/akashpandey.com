@@ -62,15 +62,7 @@ export function createPointMarker(point: MapPoint) {
 
   element.append(pulse, dot);
 
-  if (count > 1) {
-    const badge = document.createElement("span");
-    badge.textContent = count > 9 ? "9+" : String(count);
-    badge.className =
-      "border-background bg-foreground text-background pointer-events-none absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full border text-[10px] leading-none font-bold";
-    element.append(badge);
-  }
-
-  element.append(hoverLabel(text));
+  element.append(hoverLabel(point.label));
   return element;
 }
 
@@ -81,6 +73,23 @@ export type ClusterCounts = Record<MarkerCategory, number> & { home: number };
  * proportion to what is inside, and carries an ochre outline when Akash's own
  * pin is part of it.
  */
+/** What a cluster holds, by kind and without numbers: "Work, study and activities". */
+function clusterLabel(counts: ClusterCounts) {
+  const names: Record<MarkerCategory, string> = {
+    experience: "work",
+    education: "study",
+    activity: "activities",
+  };
+  const kinds = (Object.keys(names) as MarkerCategory[])
+    .filter((key) => counts[key] > 0)
+    .map((key) => names[key]);
+  const text =
+    kinds.length > 1
+      ? `${kinds.slice(0, -1).join(", ")} and ${kinds.at(-1)}`
+      : (kinds[0] ?? "places");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function createClusterMarker(counts: ClusterCounts) {
   const categories = Object.keys(CATEGORY_LABELS) as MarkerCategory[];
   const total = categories.reduce((sum, key) => sum + counts[key], 0);
@@ -116,12 +125,14 @@ export function createClusterMarker(counts: ClusterCounts) {
 
   const face = document.createElement("span");
   face.className =
-    "bg-background text-foreground relative flex items-center justify-center rounded-full text-xs font-bold tabular-nums";
+    "bg-background relative flex items-center justify-center rounded-full";
   face.style.width = `${size - 10}px`;
   face.style.height = `${size - 10}px`;
-  face.textContent = String(total || 1);
+  const core = document.createElement("span");
+  core.className = "bg-foreground/70 size-1.5 rounded-full";
+  face.append(core);
 
-  element.append(ring, face, hoverLabel(summary));
+  element.append(ring, face, hoverLabel(clusterLabel(counts)));
   return element;
 }
 

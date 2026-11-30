@@ -219,47 +219,25 @@ export default function TimelineBar({
           }
         }}
       >
-        <span className="bg-border absolute top-0 right-[7px] bottom-0 w-px" />
+        <span className="absolute top-0 right-[7px] bottom-0 w-px bg-foreground/12" />
 
-        {years.map((year, index) => {
+        {years.map((year) => {
           const isActive = year.year === activeYear;
-          const height = Math.max(4, year.end - year.start);
-
           return (
-            <div
+            <span
               key={year.year}
+              aria-hidden
+              data-entry={year.firstId}
               className={cn(
-                "absolute right-0 left-0 border-t transition-[background-color,border-color] duration-300",
+                "absolute right-[18px] -translate-y-1/2 cursor-pointer font-mono text-[11px] tabular-nums transition-colors duration-200",
                 isActive
-                  ? "border-ink/50 bg-ink/[0.07] rounded-[6px]"
-                  : index % 2 === 0
-                    ? "border-border/65"
-                    : "border-border/45",
+                  ? "text-foreground"
+                  : "text-muted-foreground/70 hover:text-foreground",
               )}
-              style={{ top: `${year.start}%`, height: `${height}%` }}
+              style={{ top: `${year.start + 1}%` }}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-0 right-[4px] h-px w-4",
-                  isActive ? "bg-ink/80" : "bg-border",
-                )}
-              />
-              {/* Marks, not buttons: the track itself is the slider, and
-                  controls nested inside a slider confuse screen readers. */}
-              <span
-                aria-hidden
-                data-entry={year.firstId}
-                className={cn(
-                  "absolute top-1/2 right-[17px] -translate-y-1/2 cursor-pointer rounded-[6px] px-1 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-200",
-                  isActive
-                    ? "bg-background/85 text-ink shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {year.year}
-              </span>
-            </div>
+              {year.year}
+            </span>
           );
         })}
 
@@ -274,8 +252,8 @@ export default function TimelineBar({
               className={cn(
                 "absolute right-0 z-10 h-3 w-5 -translate-y-1/2 cursor-pointer before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:rounded-full before:transition-all before:duration-150",
                 isActive
-                  ? "before:bg-ink before:h-0.5 before:w-[18px] before:shadow-[0_0_0_3px_hsl(var(--accent-ink)/0.1)]"
-                  : "before:bg-muted-foreground/35 hover:before:bg-foreground before:h-px before:w-2 hover:before:w-4",
+                  ? "before:bg-ink before:h-0.5 before:w-3.5"
+                  : "before:bg-foreground/20 hover:before:bg-foreground before:h-px before:w-1.5 hover:before:w-3",
               )}
               style={{ top: `${stop.position}%` }}
             />
@@ -284,7 +262,7 @@ export default function TimelineBar({
 
         {activeStop && (
           <motion.div
-            className="pointer-events-none absolute right-[22px] z-20 flex -translate-y-1/2 items-center justify-end"
+            className="pointer-events-none absolute right-[16px] z-20 flex -translate-y-1/2 items-center justify-end"
             animate={{ top: `${activeStop.position}%` }}
             transition={{ type: "spring", stiffness: 420, damping: 38 }}
           >

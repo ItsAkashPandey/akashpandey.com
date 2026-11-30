@@ -13,7 +13,7 @@ export default async function Image() {
   return renderOgImage({
     kicker: "Activities",
     title: "Fieldwork, talks and startup milestones",
-    subtitle: `${getActivities().length} activities since 2022, with photos`,
+    subtitle: "Fieldwork, talks, workshops and startup milestones",
     photo: latest ? getActivityImages(latest)[0] : undefined,
   });
 }

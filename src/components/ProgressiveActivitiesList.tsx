@@ -10,13 +10,7 @@ import {
 } from "@/lib/search";
 import { useUrlFilters } from "@/lib/use-url-filters";
 import { cn } from "@/lib/utils";
-import {
-  ArrowUpDown,
-  CalendarDays,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
+import { RotateCcw, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityCard } from "./ActivityCard";
 import ThinkingOrb from "./fx/ThinkingOrb";
@@ -118,14 +112,6 @@ export default function ProgressiveActivitiesList({
     }),
   );
 
-  const focusCounts = useMemo(
-    () => ({
-      all: activities.length,
-      academic: activities.filter((a) => a.category === "academic").length,
-      startup: activities.filter((a) => a.category === "startup").length,
-    }),
-    [activities],
-  );
 
   const searchIndex = useMemo(
     () =>
@@ -319,175 +305,120 @@ export default function ProgressiveActivitiesList({
   );
 
   return (
-    <div className="relative grid min-w-0 gap-5 lg:grid-cols-[232px_minmax(0,1fr)_76px] lg:items-start xl:grid-cols-[220px_minmax(0,1fr)_84px] xl:gap-8">
+    <div className="relative grid min-w-0 gap-6 lg:grid-cols-[196px_minmax(0,1fr)_44px] lg:items-start xl:gap-8">
       <div
         role="search"
         aria-label="Filter activities"
-        className="filter-rail rounded-[20px] p-4 lg:sticky lg:top-24"
+        className="flex flex-col gap-4 lg:sticky lg:top-24"
       >
-        <div className="border-border/50 mb-4 flex items-center justify-between gap-3 border-b pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="size-4" aria-hidden />
-              <h2 className="text-sm font-semibold">Explore</h2>
-            </div>
-            <p
-              className="text-muted-foreground mt-1 text-xs"
-              aria-live="polite"
-            >
-              {filteredActivities.length}{" "}
-              {filteredActivities.length === 1 ? "activity" : "activities"}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => updateFilters(DEFAULT_FILTERS)}
-            disabled={!isFiltered}
-            className="text-muted-foreground hover:text-foreground size-9 rounded-lg"
-            title="Reset filters"
-          >
-            <RotateCcw className="size-3.5" />
-            <span className="sr-only">Reset filters</span>
-          </Button>
+        <p className="sr-only" aria-live="polite">
+          {filteredActivities.length}{" "}
+          {filteredActivities.length === 1 ? "activity" : "activities"} shown
+        </p>
+        <div className="relative min-w-0">
+          <Label htmlFor="activity-search" className="sr-only">
+            Search
+          </Label>
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+            <Search className="text-muted-foreground size-3.5" aria-hidden />
+          </span>
+          <Input
+            id="activity-search"
+            type="search"
+            placeholder="Search"
+            aria-label="Search"
+            value={filters.query}
+            onChange={(event) => updateFilters({ query: event.target.value })}
+            className="h-10 pl-9 text-sm"
+          />
         </div>
 
-        <div className="flex flex-col gap-5">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="activity-search" className="filter-label">
-              Search
+        <fieldset className="flex flex-col gap-1">
+          <legend className="sr-only">Focus</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-[12px] bg-foreground/[0.04] p-1 lg:grid-cols-1 lg:bg-transparent lg:p-0">
+            {(Object.keys(focusOptions) as Focus[]).map((focus) => {
+              const option = focusOptions[focus];
+              const selected = filters.focus === focus;
+              return (
+                <button
+                  key={focus}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => updateFilters({ focus })}
+                  className={cn(
+                    "press h-9 rounded-[9px] px-3 text-left text-[13px] font-medium transition-[background-color,color,box-shadow]",
+                    selected
+                      ? "bg-card text-foreground shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),0_1px_2px_rgb(10_14_22/0.06)]"
+                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]",
+                  )}
+                >
+                  <span className="hidden lg:inline">{option.label}</span>
+                  <span className="lg:hidden">{option.short}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+          <div className="flex min-w-0 flex-col gap-1">
+            <Label htmlFor="activity-year-filter" className="sr-only">
+              Year
             </Label>
-            <div className="relative min-w-0">
-              <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center">
-                <Search
-                  className="text-muted-foreground size-3.5"
-                  aria-hidden
-                />
-              </span>
-              <Input
-                id="activity-search"
-                type="search"
-                placeholder="Topic or place"
-                value={filters.query}
-                onChange={(event) =>
-                  updateFilters({ query: event.target.value })
-                }
-                className="h-10 pl-10 text-sm"
-              />
-            </div>
+            <Select
+              value={filters.year}
+              onValueChange={(year) => updateFilters({ year })}
+            >
+              <SelectTrigger id="activity-year-filter" className="h-9 w-full text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All years</SelectItem>
+                {years.map((year) => (
+                  <SelectItem key={year} value={year}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="filter-label mb-2">Focus</legend>
-            <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
-              {(Object.keys(focusOptions) as Focus[]).map((focus) => {
-                const option = focusOptions[focus];
-                const Icon = option.Icon;
-                const selected = filters.focus === focus;
-                return (
-                  <button
-                    key={focus}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => updateFilters({ focus })}
-                    className={cn(
-                      "press group flex min-w-0 items-center gap-2.5 rounded-[12px] p-2 text-left transition-[background-color,box-shadow]",
-                      selected
-                        ? "bg-foreground/[0.06] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.16)]"
-                        : "hover:bg-foreground/[0.035]",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "hidden size-8 shrink-0 items-center justify-center lg:flex",
-                        option.ink,
-                      )}
-                    >
-                      <Icon className="size-[1.15rem]" strokeWidth={1.5} />
-                    </span>
-                    <span className="hidden min-w-0 lg:block">
-                      <span className="block truncate text-[13px] font-medium">
-                        {option.label}
-                      </span>
-                      <span className="text-muted-foreground block font-mono text-[11px]">
-                        {focusCounts[focus]} items
-                      </span>
-                    </span>
-                    <span className="w-full text-center text-[13px] font-medium lg:hidden">
-                      {option.short}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="activity-year-filter" className="filter-label">
-                Year
-              </Label>
-              <Select
-                value={filters.year}
-                onValueChange={(year) => updateFilters({ year })}
-              >
-                <SelectTrigger
-                  id="activity-year-filter"
-                  className="h-10 w-full"
-                >
-                  <CalendarDays className="text-muted-foreground mr-2 size-3.5 shrink-0" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All years</SelectItem>
-                  {years.map((year) => (
-                    <SelectItem key={year} value={year}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="activity-sort-filter" className="filter-label">
-                Order
-              </Label>
-              <Select
-                value={filters.sort}
-                onValueChange={(value) =>
-                  updateFilters({ sort: value as Sort })
-                }
-              >
-                <SelectTrigger
-                  id="activity-sort-filter"
-                  className="h-10 w-full"
-                >
-                  <ArrowUpDown className="text-muted-foreground mr-2 size-3.5 shrink-0" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="newest">Newest first</SelectItem>
-                  <SelectItem value="oldest">Oldest first</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <Label htmlFor="activity-sort-filter" className="sr-only">
+              Order
+            </Label>
+            <Select
+              value={filters.sort}
+              onValueChange={(value) => updateFilters({ sort: value as Sort })}
+            >
+              <SelectTrigger id="activity-sort-filter" className="h-9 w-full text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Newest first</SelectItem>
+                <SelectItem value="oldest">Oldest first</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
+
+        {isFiltered && (
+          <button
+            type="button"
+            onClick={() => updateFilters(DEFAULT_FILTERS)}
+            className="press text-muted-foreground hover:text-foreground inline-flex h-9 w-fit items-center gap-1.5 rounded-[9px] px-2 text-[13px]"
+          >
+            <RotateCcw className="size-3.5" aria-hidden />
+            Clear filters
+          </button>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
         <section className="relative z-10 flex min-w-0 flex-col gap-6">
           {filteredActivities.length === 0 ? (
-            <div className="text-muted-foreground bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-[24px] px-6 py-16 text-center text-sm">
-              <ThinkingOrb
-                variant="scan"
-                size={64}
-                paused
-                className="text-foreground/50"
-              />
-              No activities match these filters.
+            <div className="text-muted-foreground flex flex-col items-center gap-4 rounded-[24px] bg-foreground/[0.03] px-6 py-16 text-center text-sm">
+              <ThinkingOrb variant="scan" size={64} className="text-foreground/50" />
+              Nothing matches these filters.
               <Button
                 type="button"
                 variant="outline"
@@ -529,17 +460,9 @@ export default function ProgressiveActivitiesList({
                   )
                 }
               >
+                <ThinkingOrb variant="grid" size={20} className="text-foreground/70" />
                 Load more
               </Button>
-            </div>
-          ) : filteredActivities.length > 0 ? (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <span className="bg-foreground/15 h-12 w-px" aria-hidden />
-              <p className="text-muted-foreground font-mono text-xs">
-                {filters.sort === "newest"
-                  ? "You've reached the beginning."
-                  : "You've reached the latest."}
-              </p>
             </div>
           ) : null}
         </section>

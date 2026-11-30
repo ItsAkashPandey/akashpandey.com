@@ -1,5 +1,7 @@
 "use client";
 
+import ThinkingOrb from "@/components/fx/ThinkingOrb";
+import { useSpringTilt } from "@/components/fx/useSpringTilt";
 import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -152,6 +154,8 @@ export default function IsoStation() {
   const [flying, setFlying] = useState(false);
   const flowRefs = useRef<Partial<Record<PartId, SVGPathElement | null>>>({});
   const droneRef = useRef<SVGGElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  useSpringTilt(stageRef, { max: 6, asVariables: true });
   const rates = useRef<Record<PartId, number>>({
     phenocam: 0,
     weather: 0.5,
@@ -327,10 +331,13 @@ export default function IsoStation() {
 
   return (
     <figure className="flex flex-col gap-5">
-      <div className="iso-wrap surface relative flex flex-col overflow-hidden rounded-[28px]">
+      <div
+        ref={stageRef}
+        className="iso-wrap surface iso-stage relative flex flex-col overflow-hidden rounded-[28px]"
+      >
         <svg
           viewBox="-205 -200 525 570"
-          className="iso mx-auto block h-auto w-full max-w-[600px] py-6"
+          className="iso iso-tilt mx-auto block h-auto w-full max-w-[720px] py-6"
           role="group"
           aria-label="Isometric drawing of the workflow from field instruments to map layers"
         >
@@ -537,9 +544,8 @@ export default function IsoStation() {
         </p>
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground max-w-[56ch] text-sm">
-          Shadows and the camera follow the sun over Roorkee right now. Point at
-          a part to name it, or choose it to see the tools behind it.
+        <p className="text-muted-foreground text-sm">
+          Point at a part to see its tools.
         </p>
         <button
           type="button"
@@ -547,6 +553,9 @@ export default function IsoStation() {
           disabled={flying}
           className="press bg-card hover:bg-accent inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] disabled:cursor-not-allowed disabled:opacity-60"
         >
+          {flying && (
+            <ThinkingOrb variant="orbit" size={18} className="text-[hsl(var(--accent-ink))]" />
+          )}
           {flying ? "Surveying the field" : "Fly a survey"}
         </button>
       </figcaption>

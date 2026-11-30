@@ -36,6 +36,11 @@ const nextConfig = {
         source: "/(.*)",
         headers: [
           {
+            // Browsers ignore it over plain http, so local runs are unaffected.
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+          {
             key: "X-Content-Type-Options",
             value: "nosniff",
           },

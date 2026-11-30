@@ -13,7 +13,7 @@ export default async function Image() {
   return renderOgImage({
     kicker: "Publications",
     title: "Papers on PhenoCam, crop phenology and remote sensing",
-    subtitle: `${publications.length} journal papers, conference papers, chapters and drafts`,
+    subtitle: "Journal papers, conference papers, chapters and drafts",
     photo: withFigure?.media?.[0]?.image,
   });
 }

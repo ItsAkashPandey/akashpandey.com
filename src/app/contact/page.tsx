@@ -55,16 +55,9 @@ export default function ContactPage() {
         aria-labelledby="map-heading"
         className="flex scroll-mt-24 flex-col gap-5 pt-8"
       >
-        <div className="flex flex-col gap-3">
-          <h2 id="map-heading" className="section-title">
-            places on the map
-          </h2>
-          <p className="text-muted-foreground max-w-[64ch]">
-            Every place I have studied, worked or turned up for an activity is
-            pinned. Share your location and the map draws the great circle
-            between us.
-          </p>
-        </div>
+        <h2 id="map-heading" className="section-title">
+          places on the map
+        </h2>
         <div className="map-frame relative">
           <LocationMap data={buildMapData()} />
         </div>

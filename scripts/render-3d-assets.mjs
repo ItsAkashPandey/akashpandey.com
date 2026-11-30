@@ -1,7 +1,7 @@
 // Renders the site's clay 3D assets with three.js in headless Edge:
 //
 //   node scripts/render-3d-assets.mjs icons     public/img/3d/<name>.{webp,avif}
-//   node scripts/render-3d-assets.mjs sequence  public/img/3d/station/<n>.webp
+//   node scripts/render-3d-assets.mjs tools     public/skills/3d/<logo>.webp
 //   node scripts/render-3d-assets.mjs video     public/img/3d/drone-flight.webm
 //
 // All three share one camera language, one top-left key light and one clay
@@ -26,7 +26,31 @@ const ICONS = [
   "weather",
 ];
 
-const MIME = { ".js": "text/javascript", ".html": "text/html" };
+const MIME = {
+  ".js": "text/javascript",
+  ".html": "text/html",
+  ".webp": "image/webp",
+  ".png": "image/png",
+};
+
+// The skills page: instruments are modelled (scene.js `tools`), software is a
+// clay tile carrying the product's own mark from public/skills/<name>.webp.
+const SOFTWARE = [
+  "python",
+  "R",
+  "latex",
+  "gee",
+  "qgis",
+  "arcgis",
+  "erdas",
+  "envi",
+  "pix4d",
+  "scene",
+  "cloudcompare",
+  "autocad",
+  "revit",
+  "stadd",
+];
 
 const PAGE = `<!doctype html><html><head><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
@@ -44,7 +68,9 @@ async function serve(page) {
     }
     const file = url.pathname.startsWith("/three/")
       ? path.join(root, "node_modules", "three", url.pathname.slice(7))
-      : path.join(root, "scripts", "render3d", url.pathname.slice(1));
+      : url.pathname.startsWith("/public/")
+        ? path.join(root, "public", url.pathname.slice(8))
+        : path.join(root, "scripts", "render3d", url.pathname.slice(1));
     try {
       const body = await fs.readFile(file);
       return route.fulfill({
@@ -104,43 +130,57 @@ async function icons(page) {
   }
 }
 
-async function sequence(page, frames = 60) {
-  const dir = path.join(out, "station");
+/** Trims a transparent render and pads it into a square of `size`. */
+async function square(png, size, pad) {
+  const trimmed = await sharp(fromDataUrl(png)).trim({ threshold: 2 }).toBuffer();
+  return sharp(trimmed)
+    .resize(size - pad * 2, size - pad * 2, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .extend({
+      top: pad,
+      bottom: pad,
+      left: pad,
+      right: pad,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png()
+    .toBuffer();
+}
+
+async function tools(page) {
+  const dir = path.join(root, "public", "skills", "3d");
   await fs.mkdir(dir, { recursive: true });
-  await page.evaluate(() => {
-    const { stage, station, fit } = window.S;
-    document.body.innerHTML = "";
-    const ctx = stage([1200, 800]);
-    const model = fit(station(), 1);
-    ctx.scene.add(model);
-    window.seq = { ...ctx, model };
-  });
-  for (let i = 0; i < frames; i += 1) {
-    const png = await page.evaluate(
-      ({ i, frames }) => {
-        const { renderer, scene, camera, model } = window.seq;
-        const t = i / (frames - 1);
-        const angle = -0.85 + t * 1.7;
-        const d = 3.7;
-        camera.position.set(
-          Math.sin(angle) * d,
-          1.55 + t * 0.25,
-          Math.cos(angle) * d,
-        );
-        camera.lookAt(0, -0.05, 0);
-        const drone = model.getObjectByName("drone");
-        if (drone) drone.position.y = 1.5 + Math.sin(t * Math.PI) * 0.25;
-        renderer.render(scene, camera);
-        return renderer.domElement.toDataURL("image/png");
-      },
-      { i, frames },
-    );
-    await sharp(fromDataUrl(png))
-      .resize(960)
-      .webp({ quality: 68, alphaQuality: 80 })
-      .toFile(path.join(dir, `${i}.webp`));
+  const instruments = await page.evaluate(() => Object.keys(window.S.tools));
+  const jobs = [
+    ...instruments.map((name) => ({ name, kind: "model" })),
+    ...SOFTWARE.map((name) => ({ name, kind: "tile" })),
+  ];
+  for (const job of jobs) {
+    const png = await page.evaluate(async ({ name, kind }) => {
+      const { stage, tools, logoTile, fit } = window.S;
+      document.body.innerHTML = "";
+      const { renderer, scene, camera } = stage([640, 640]);
+      const model = fit(
+        kind === "model"
+          ? tools[name]()
+          : await logoTile(`/public/skills/${name}.webp`),
+        1,
+      );
+      model.rotation.y = -0.5;
+      scene.add(model);
+      const d = 4.55;
+      camera.position.set(0.58 * d, 0.46 * d, 0.67 * d);
+      camera.lookAt(0, -0.02, 0);
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL("image/png");
+    }, job);
+    await sharp(await square(png, 240, 8))
+      .webp({ quality: 88, alphaQuality: 92 })
+      .toFile(path.join(dir, `${job.name}.webp`));
+    console.log(`[3d] ${job.kind} ${job.name}`);
   }
-  console.log(`[3d] station sequence, ${frames} frames`);
 }
 
 async function video(page) {
@@ -220,7 +260,7 @@ try {
   });
   await serve(page);
   if (mode === "video") await video(page);
-  else if (mode === "sequence") await sequence(page);
+  else if (mode === "tools") await tools(page);
   else await icons(page);
 } finally {
   await browser.close();

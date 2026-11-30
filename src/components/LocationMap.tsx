@@ -158,7 +158,7 @@ export default function LocationMap({ data }: { data: MapData }) {
 
   const [attempt, setAttempt] = useState(0);
   const [mapState, setMapState] = useState<MapState>("loading");
-  const [imagery, setImagery] = useState(true);
+  const [imagery, setImagery] = useState(false);
   const [visitorLocation, setVisitorLocation] = useState<LngLat | null>(null);
   const [distanceLabelPosition, setDistanceLabelPosition] = useState({
     x: 0,
@@ -593,7 +593,7 @@ export default function LocationMap({ data }: { data: MapData }) {
           be capped at the map's height (globals.css). */}
       <div
         onClick={onClick}
-        className="group bg-muted [container-type:size] relative isolate h-[22rem] overflow-hidden sm:h-[34rem]"
+        className="group bg-muted [container-type:size] relative isolate h-[26rem] overflow-hidden sm:h-[38rem]"
       >
         <div
           ref={containerRef}

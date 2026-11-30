@@ -1,21 +1,16 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs */
 
 import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import { buttonVariants } from "@/components/ui/Button";
 import type { GlobeData, GlobeStop } from "@/lib/globe-data";
-import { countLabel, type MarkerCategory } from "@/lib/map/map-types";
+import type { Photo } from "@/lib/photo";
+import { photoSrcSet } from "@/lib/photo";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GlobeMarker, GlobeScene, GlobeTheme } from "./globe-scene";
-
-const ITEMS_SHOWN = 4;
-const CATEGORY_ORDER: MarkerCategory[] = [
-  "experience",
-  "education",
-  "activity",
-];
 
 /** "28 26% 12%" from a CSS custom property, as numbers. */
 function readHsl(
@@ -36,7 +31,6 @@ function readTheme(): GlobeTheme {
     land: readHsl(style, "--foreground"),
     fill: readHsl(style, "--card"),
     edge: readHsl(style, "--border"),
-    grid: readHsl(style, "--foreground"),
     arc: readHsl(style, "--accent-ink"),
     pulse: readHsl(style, "--accent-warm"),
     home: readHsl(style, "--accent-warm"),
@@ -48,23 +42,30 @@ function readTheme(): GlobeTheme {
 }
 
 function markerFor(stop: GlobeStop, index: number): GlobeMarker {
-  const weight = stop.items.length;
-  const category =
-    index === 0
-      ? "home"
-      : (CATEGORY_ORDER.find((key) => stop.counts[key] > 0) ?? "activity");
-  return { id: stop.id, coordinates: stop.coordinates, category, weight };
+  return {
+    id: stop.id,
+    coordinates: stop.coordinates,
+    category: index === 0 ? "home" : "activity",
+    weight: stop.counts.activity,
+  };
 }
 
-function countsText(stop: GlobeStop) {
-  return CATEGORY_ORDER.filter((key) => stop.counts[key] > 0)
-    .map((key) => countLabel(key, stop.counts[key]))
-    .join(", ");
-}
 
-const distanceFormat = new Intl.NumberFormat("en-IN");
+export type PlaceMoment = {
+  href: string;
+  title: string;
+  when: string;
+  photo: Photo;
+};
 
-export default function PlacesGlobe({ data }: { data: GlobeData }) {
+export default function PlacesGlobe({
+  data,
+  moments,
+}: {
+  data: GlobeData;
+  /** Photos from the activities in each city, keyed by stop id. */
+  moments: Record<string, PlaceMoment[]>;
+}) {
   const { stops } = data;
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -209,78 +210,73 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
   );
 
   const hovered = hover ? stops[indexById.get(hover.id) ?? -1] : undefined;
-  const summary = `${stops.length} cities so far, from ${data.north} to ${data.south}${
-    data.abroad.length ? ` and as far as ${data.abroad.join(", ")}` : ""
-  }.`;
-  const extra = stop.items.length - ITEMS_SHOWN;
+  const shown = moments[stop.id] ?? [];
+  const previous = stops[(index - 1 + stops.length) % stops.length];
+  const next = stops[(index + 1) % stops.length];
   const mapHref = `/contact?city=${stop.id}#map`;
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
       <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
-        <p className="text-muted-foreground max-w-md text-base text-pretty">
-          {summary}
-        </p>
+        <div aria-live="polite" className="flex min-h-[25rem] flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-[2rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.6rem]">
+              {stop.city}
+              {stop.country !== "India" && (
+                <span className="text-muted-foreground">, {stop.country}</span>
+              )}
+            </h3>
+          </div>
 
-        <div aria-live="polite" className="min-h-[19rem]">
-          <h3 className="text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-[2.6rem]">
-            {stop.city}
-            {stop.country !== "India" && (
-              <span className="text-muted-foreground">, {stop.country}</span>
-            )}
-          </h3>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span className="font-mono text-[13px] text-[hsl(var(--accent-ink))] tabular-nums">
-              {stop.distanceKm === 0
-                ? "Home base"
-                : `${distanceFormat.format(stop.distanceKm)} km from Roorkee`}
-            </span>
-            <span className="text-muted-foreground">{countsText(stop)}</span>
-          </p>
-          <ul className="mt-4 flex flex-col gap-2.5">
-            {stop.items.slice(0, ITEMS_SHOWN).map((item) => (
-              <li key={`${item.href}-${item.title}`} className="flex flex-col">
+          <ul className="place-moments grid grid-cols-3 gap-3">
+            {shown.slice(0, 3).map((moment, momentIndex) => (
+              <li key={moment.href} style={{ "--i": momentIndex } as React.CSSProperties}>
                 <Link
-                  href={item.href}
-                  className="w-fit text-[15px] leading-snug font-medium text-balance underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
+                  href={moment.href}
+                  className="group block overflow-hidden rounded-[16px] bg-muted shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)]"
                 >
-                  {item.title}
+                  <img
+                    src={moment.photo.src}
+                    srcSet={photoSrcSet(moment.photo) || undefined}
+                    sizes="(min-width: 1024px) 180px, 30vw"
+                    alt={moment.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
                 </Link>
-                <span className="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
-                  <span className="font-mono">{item.when}</span>
-                  <span>{item.place}</span>
-                </span>
               </li>
             ))}
           </ul>
-          {extra > 0 ? (
-            <Link
-              href={mapHref}
-              className="link-ink mt-1 inline-flex h-10 items-center gap-1 text-sm font-medium"
-            >
-              {extra} more on the map
-              <ArrowUpRight className="size-3.5" aria-hidden />
-            </Link>
-          ) : (
-            <Link
-              href={mapHref}
-              className="text-muted-foreground mt-1 inline-flex h-10 items-center gap-1 text-sm font-medium transition-colors hover:text-[hsl(var(--accent-ink))]"
-            >
-              See on the map
-              <MapPin className="size-3.5" aria-hidden />
-            </Link>
-          )}
+
+          <ul className="flex flex-col gap-2.5">
+            {shown.slice(0, 3).map((moment) => (
+              <li key={moment.href} className="flex flex-col">
+                <Link
+                  href={moment.href}
+                  className="w-fit text-[15px] leading-snug font-medium text-balance underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
+                >
+                  {moment.title}
+                </Link>
+                <span className="text-muted-foreground font-mono text-xs">{moment.when}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={mapHref}
+            className="link-ink inline-flex h-10 w-fit items-center gap-1 text-sm font-medium"
+          >
+            See it on the map
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </Link>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous place"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "icon" }),
-              "rounded-full",
-            )}
+            className={cn(buttonVariants({ variant: "outline", size: "icon" }), "rounded-full")}
           >
             <ChevronLeft aria-hidden />
           </button>
@@ -288,25 +284,21 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
             type="button"
             onClick={() => step(1)}
             aria-label="Next place"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "icon" }),
-              "rounded-full",
-            )}
+            className={cn(buttonVariants({ variant: "outline", size: "icon" }), "rounded-full")}
           >
             <ChevronRight aria-hidden />
           </button>
-          <span className="text-muted-foreground font-mono text-sm tabular-nums">
-            {index + 1} / {stops.length}
+          <span className="text-muted-foreground ml-2 hidden text-sm sm:inline">
+            {previous.city} <span aria-hidden>←</span> <span className="text-foreground">{stop.city}</span>{" "}
+            <span aria-hidden>→</span> {next.city}
           </span>
         </div>
       </div>
 
       <div
         ref={frameRef}
-        className="globe-frame relative isolate order-1 mx-auto aspect-square w-full max-w-[34rem] lg:order-2"
+        className="globe-frame relative isolate order-1 mx-auto aspect-square w-full max-w-[36rem] lg:order-2"
       >
-        {/* The paper disc stands in until the globe is drawn, and stays if
-            the device can't do WebGL. */}
         <div
           aria-hidden
           className={cn(
@@ -317,17 +309,11 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
         {!ready && !failed && (
           <div className="text-muted-foreground absolute inset-0 grid place-items-center">
             <span className="flex flex-col items-center gap-3 text-sm">
-              <ThinkingOrb
-                variant="grid"
-                size={64}
-                className="text-foreground/70"
-              />
+              <ThinkingOrb variant="grid" size={64} className="text-foreground/70" />
               Drawing the globe
             </span>
           </div>
         )}
-        {/* Round, so a zoomed-in globe, bigger than the frame, still reads
-            as a globe rather than a square. */}
         <div
           ref={canvasHostRef}
           data-globe-host
@@ -338,13 +324,10 @@ export default function PlacesGlobe({ data }: { data: GlobeData }) {
         />
         {hovered && hover && (
           <div
-            className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[10px] px-2.5 py-1.5 text-xs whitespace-nowrap"
+            className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[10px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
             style={{ left: hover.x, top: hover.y }}
           >
-            <span className="font-semibold">{hovered.city}</span>
-            <span className="text-muted-foreground ml-2">
-              {countsText(hovered)}
-            </span>
+            {hovered.city}
           </div>
         )}
       </div>

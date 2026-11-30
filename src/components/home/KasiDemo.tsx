@@ -49,24 +49,24 @@ export default function KasiDemo() {
       c.t += c.last ? now - c.last : 0;
       c.last = now;
       const t = c.t;
-      if (t < 600) {
+      if (t < 300) {
         setBeat("rest");
         setTyped(0);
         setShown(0);
-      } else if (t < 2600) {
+      } else if (t < 1500) {
         setBeat("typing");
-        setTyped(Math.min(QUESTION.length, Math.floor((t - 600) / 52)));
-      } else if (t < 3000) {
+        setTyped(Math.min(QUESTION.length, Math.floor((t - 300) / 32)));
+      } else if (t < 1750) {
         setBeat("sent");
         setTyped(QUESTION.length);
-      } else if (t < 5200) {
+      } else if (t < 2900) {
         setBeat("thinking");
-      } else if (t < 11200) {
+      } else if (t < 6400) {
         setBeat("answering");
         setShown(
           Math.min(
             ANSWER.length,
-            Math.floor(((t - 5200) / 6000) * ANSWER.length),
+            Math.floor(((t - 2900) / 3500) * ANSWER.length),
           ),
         );
       } else {
@@ -85,11 +85,11 @@ export default function KasiDemo() {
   // Plays once the first time it is mostly on screen.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         const c = clock.current;
-        if (entry.intersectionRatio > 0.6 && !c.started) {
+        if (entry.intersectionRatio > 0.35 && !c.started) {
           c.started = true;
           c.t = 0;
           setRunning(true);
@@ -97,7 +97,7 @@ export default function KasiDemo() {
           setRunning(false);
         }
       },
-      { threshold: [0, 0.6] },
+      { threshold: [0, 0.35] },
     );
     io.observe(root);
     return () => io.disconnect();

@@ -153,15 +153,7 @@ function DeckPhoto({
 function CardFace({ photo, showImage, label, counter, ...rest }: CardChrome) {
   return (
     <>
-      {photo.blur ? (
-        <span
-          aria-hidden
-          className="absolute inset-0 scale-110 bg-cover bg-center blur-lg"
-          style={{ backgroundImage: `url("${photo.blur}")` }}
-        />
-      ) : (
-        <span aria-hidden className="bg-muted/70 absolute inset-0" />
-      )}
+      <span aria-hidden className="bg-muted absolute inset-0" />
 
       {showImage && <DeckPhoto photo={photo} {...rest} />}
 
@@ -183,7 +175,7 @@ function CardFace({ photo, showImage, label, counter, ...rest }: CardChrome) {
 }
 
 const CARD_BASE =
-  "absolute inset-0 origin-bottom overflow-hidden rounded-[18px] bg-muted shadow-[0_0_0_0.5px_rgb(255_255_255/0.5),0_10px_24px_-10px_rgb(10_14_22/0.4)] [grid-area:1/1]";
+  "absolute inset-0 origin-bottom overflow-hidden rounded-[18px] bg-muted [grid-area:1/1]";
 
 /**
  * The card behind the front one. Static, never grabbable, and unaware of any
@@ -200,7 +192,7 @@ function BackCard({
       className={cn(CARD_BASE, "pointer-events-none", cardClassName)}
       style={{
         zIndex: 100 - depth,
-        boxShadow: "0 8px 18px -10px hsl(var(--foreground) / 0.3)",
+        boxShadow: "0 0 0 0.5px hsl(var(--foreground) / 0.12)",
       }}
       // A card that has just been thrown rejoins the stack here while its
       // thrown copy is still flying off. Fading in turns what would read as a
@@ -253,7 +245,7 @@ function FrontCard({
         rotate,
         zIndex: 100,
         boxShadow:
-          "0 14px 26px -8px hsl(var(--foreground) / 0.42), 0 4px 8px -4px hsl(var(--foreground) / 0.3)",
+          "0 0 0 0.5px hsl(var(--foreground) / 0.12), 0 8px 20px -10px rgb(10 14 22 / 0.28)",
       }}
       initial={{ scale: 0.94 }}
       animate={{ scale: 1 }}
@@ -512,11 +504,7 @@ export default function StackedImageDeck({
           {...chrome(frontIndex)}
           showImage={nearViewport}
           alt={altFor(frontIndex)}
-          counter={
-            showCounter || photos.length > 1
-              ? `${frontIndex + 1}/${photos.length}`
-              : undefined
-          }
+          counter={showCounter ? `${frontIndex + 1}/${photos.length}` : undefined}
           priority={priority && generation === 0}
         />
       </AnimatePresence>

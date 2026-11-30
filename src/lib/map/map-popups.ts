@@ -1,6 +1,5 @@
 import {
   CATEGORY_LABELS,
-  countLabel,
   type MapItem,
   type MapPoint,
   type MarkerCategory,
@@ -54,7 +53,7 @@ export function pointPopupHtml(point: MapPoint) {
     <header class="map-popup-head">
       <span class="map-popup-place">${escapeHtml(point.label)}</span>
       ${websiteLink(point)}
-      <span class="map-popup-count">${escapeHtml(countLabel(point.category, point.items.length))}</span>
+      <span class="map-popup-count">${escapeHtml(CATEGORY_LABELS[point.category].section)}</span>
     </header>
     <ul class="map-popup-list">${rows(point.items)}</ul>
   </div>`;
@@ -80,7 +79,7 @@ export function groupPopupHtml(points: MapPoint[], includesHome: boolean) {
       })),
     );
     return `<li class="map-popup-section" data-category="${category}">
-      <p class="map-popup-section-title">${CATEGORY_LABELS[category].section}<span>${items.length}</span></p>
+      <p class="map-popup-section-title">${CATEGORY_LABELS[category].section}</p>
       <ul>${rows(items)}</ul>
     </li>`;
   }).join("");

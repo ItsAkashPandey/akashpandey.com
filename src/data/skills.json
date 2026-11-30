@@ -27,7 +27,7 @@
           "tools": [
             {
               "name": "IdeaForge Q6",
-              "logo": "/skills/ideaforge.webp",
+              "logo": "/skills/3d/ideaforge.webp",
               "model": "Mapping UAV",
               "experience": "I have used the Q6 extensively for agricultural mapping and plantation-health monitoring across farms and other field sites. I also hold the relevant pilot certificate. My survey payloads were the MicaSense RedEdge-MX multispectral camera and Sony ILCE-5100 RGB camera.",
               "tasks": [
@@ -49,7 +49,7 @@
             },
             {
               "name": "Trinity F90+",
-              "logo": "/skills/trinity.webp",
+              "logo": "/skills/3d/trinity.webp",
               "model": "Quantum-Systems",
               "experience": "I use this fixed-wing VTOL platform when a site needs efficient coverage over a larger area.",
               "tasks": [
@@ -62,7 +62,7 @@
             },
             {
               "name": "DJI Matrice 100",
-              "logo": "/skills/dji.webp",
+              "logo": "/skills/3d/dji.webp",
               "model": "Multirotor platform",
               "experience": "A familiar multirotor platform for hands-on flight work, sensor integration, and close-range mapping.",
               "tasks": [
@@ -83,7 +83,7 @@
             },
             {
               "name": "Agri-Spray Drone",
-              "logo": "/skills/agridrone.webp",
+              "logo": "/skills/3d/agridrone.webp",
               "experience": "I have worked with agricultural spraying systems in field demonstrations and precision-agriculture workflows.",
               "tasks": [
                 "spray planning",
@@ -108,7 +108,7 @@
           "tools": [
             {
               "name": "PhenoCam",
-              "logo": "/skills/phenocam.webp",
+              "logo": "/skills/3d/phenocam.webp",
               "experience": "PhenoCam is central to my PhD work: installing cameras, defining fields of view, and building season-long vegetation time series.",
               "tasks": [
                 "crop phenology monitoring",
@@ -120,7 +120,7 @@
             },
             {
               "name": "Weather Station",
-              "logo": "/skills/aws.webp",
+              "logo": "/skills/3d/aws.webp",
               "model": "Automatic Weather Station (AWS)",
               "aliases": [
                 "AWS",
@@ -138,7 +138,7 @@
             },
             {
               "name": "Spectroradiometer",
-              "logo": "/skills/spectroradiometer.webp",
+              "logo": "/skills/3d/spectroradiometer.webp",
               "model": "SVC XHR-1024i",
               "aliases": [
                 "spectroradiometer",
@@ -157,7 +157,7 @@
             },
             {
               "name": "FARO TLS",
-              "logo": "/skills/tls.webp",
+              "logo": "/skills/3d/tls.webp",
               "model": "Terrestrial laser scanner",
               "experience": "I use terrestrial laser scanning for dense three-dimensional capture and field demonstrations.",
               "tasks": [
@@ -175,7 +175,7 @@
           "tools": [
             {
               "name": "Trimble DA2",
-              "logo": "/skills/trimble.webp",
+              "logo": "/skills/3d/trimble.webp",
               "model": "Catalyst receiver",
               "experience": "A compact GNSS receiver I use for accurate field positioning and geo-tagging observations.",
               "tasks": [
@@ -188,7 +188,7 @@
             },
             {
               "name": "Emlid Reach",
-              "logo": "/skills/emlid.webp",
+              "logo": "/skills/3d/emlid.webp",
               "model": "RS2 / RS3",
               "experience": "I work with Reach receivers for RTK/PPK survey workflows and precise control points.",
               "tasks": [
@@ -201,7 +201,7 @@
             },
             {
               "name": "Sokkia GRX2",
-              "logo": "/skills/sokkia.webp",
+              "logo": "/skills/3d/sokkia.webp",
               "model": "GNSS receiver",
               "experience": "A survey-grade GNSS system I have handled during field surveys and instrument training.",
               "tasks": [
@@ -219,7 +219,7 @@
           "tools": [
             {
               "name": "Total Station",
-              "logo": "/skills/ts.webp",
+              "logo": "/skills/3d/ts.webp",
               "experience": "I have used total stations for conventional field surveying and helped train students during survey camps.",
               "tasks": [
                 "angle and distance measurement",
@@ -231,7 +231,7 @@
             },
             {
               "name": "Analytical Theodolite",
-              "logo": "/skills/theodolite.webp",
+              "logo": "/skills/3d/theodolite.webp",
               "experience": "I learned and taught the fundamentals of precise angular measurement with analytical theodolites.",
               "tasks": [
                 "horizontal and vertical angles",
@@ -243,7 +243,7 @@
             },
             {
               "name": "Digital Level",
-              "logo": "/skills/digitallevel.webp",
+              "logo": "/skills/3d/digitallevel.webp",
               "experience": "I use digital levels for elevation transfer and practical surveying exercises.",
               "tasks": [
                 "precise levelling",
@@ -267,7 +267,7 @@
           "tools": [
             {
               "name": "Python",
-              "logo": "/skills/python.webp",
+              "logo": "/skills/3d/python.webp",
               "experience": "Python is my everyday research language. I use it for image and time-series processing, analysis, automation, and reproducible workflows.",
               "tasks": [
                 "remote-sensing analysis",
@@ -280,7 +280,7 @@
             },
             {
               "name": "R",
-              "logo": "/skills/R.webp",
+              "logo": "/skills/3d/R.webp",
               "experience": "I use R when statistical exploration and clear, reproducible plots are the shortest route to an answer.",
               "tasks": [
                 "statistical analysis",
@@ -292,7 +292,7 @@
             },
             {
               "name": "LaTeX",
-              "logo": "/skills/latex.webp",
+              "logo": "/skills/3d/latex.webp",
               "experience": "Leaving MS Word was difficult because I had used it for years and knew its essential tools almost by heart. The switch was worth it: LaTeX made manuscript typesetting, thesis writing, references, and stubborn formatting much easier to control.",
               "tasks": [
                 "manuscript typesetting",
@@ -310,7 +310,7 @@
           "tools": [
             {
               "name": "Google Earth Engine",
-              "logo": "/skills/gee.webp",
+              "logo": "/skills/3d/gee.webp",
               "experience": "Earth Engine is where I prototype large-area satellite analyses without spending days moving data around.",
               "tasks": [
                 "satellite time series",
@@ -322,7 +322,7 @@
             },
             {
               "name": "QGIS",
-              "logo": "/skills/qgis.webp",
+              "logo": "/skills/3d/qgis.webp",
               "experience": "QGIS is my dependable open-source workbench for checking layers, building maps, and sharing repeatable spatial workflows.",
               "tasks": [
                 "spatial analysis",
@@ -334,7 +334,7 @@
             },
             {
               "name": "ArcGIS Pro",
-              "logo": "/skills/arcgis.webp",
+              "logo": "/skills/3d/arcgis.webp",
               "experience": "I use ArcGIS Pro for structured GIS projects, geoprocessing, and polished spatial outputs.",
               "tasks": [
                 "geoprocessing",
@@ -346,7 +346,7 @@
             },
             {
               "name": "ERDAS IMAGINE",
-              "logo": "/skills/erdas.webp",
+              "logo": "/skills/3d/erdas.webp",
               "experience": "ERDAS is useful in my remote-sensing workflow for inspecting, correcting, and classifying imagery.",
               "tasks": [
                 "image preprocessing",
@@ -358,7 +358,7 @@
             },
             {
               "name": "ENVI",
-              "logo": "/skills/envi.webp",
+              "logo": "/skills/3d/envi.webp",
               "experience": "I use ENVI when a task needs focused spectral and remote-sensing image analysis.",
               "tasks": [
                 "spectral analysis",
@@ -375,7 +375,7 @@
           "tools": [
             {
               "name": "Pix4D Mapper",
-              "logo": "/skills/pix4d.webp",
+              "logo": "/skills/3d/pix4d.webp",
               "experience": "Pix4D helps me turn overlapping UAV images into orthomosaics, surface models, and survey-ready outputs.",
               "tasks": ["UAV photogrammetry", "orthomosaics", "surface models"],
               "invertDark": true,
@@ -383,7 +383,7 @@
             },
             {
               "name": "FARO Scene",
-              "logo": "/skills/scene.webp",
+              "logo": "/skills/3d/scene.webp",
               "experience": "I use FARO Scene to register, inspect, and prepare terrestrial laser-scanner data.",
               "tasks": [
                 "scan registration",
@@ -395,7 +395,7 @@
             },
             {
               "name": "CloudCompare",
-              "logo": "/skills/cloudcompare.webp",
+              "logo": "/skills/3d/cloudcompare.webp",
               "experience": "CloudCompare is my practical choice for cleaning, comparing, and measuring large point clouds.",
               "tasks": [
                 "point-cloud cleaning",
@@ -412,7 +412,7 @@
           "tools": [
             {
               "name": "AutoCAD 3D",
-              "logo": "/skills/autocad.webp",
+              "logo": "/skills/3d/autocad.webp",
               "experience": "My civil-engineering training began with AutoCAD for technical drawings and three-dimensional design work.",
               "tasks": ["technical drafting", "3D modelling", "civil drawings"],
               "invertDark": true,
@@ -420,7 +420,7 @@
             },
             {
               "name": "Revit",
-              "logo": "/skills/revit.webp",
+              "logo": "/skills/3d/revit.webp",
               "experience": "I have used Revit to understand BIM-based building models and coordinated design documentation.",
               "tasks": [
                 "BIM modelling",
@@ -432,7 +432,7 @@
             },
             {
               "name": "STAAD.Pro",
-              "logo": "/skills/stadd.webp",
+              "logo": "/skills/3d/stadd.webp",
               "experience": "STAAD.Pro formed part of my civil-engineering toolkit for learning structural analysis and design checks.",
               "tasks": [
                 "structural analysis",

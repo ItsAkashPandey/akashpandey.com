@@ -637,3 +637,298 @@ export function fit(group, radius = 1) {
   wrapper.add(group);
   return wrapper;
 }
+
+// ------------------------------------------------------------ skill tools
+// One clay model per instrument on the skills page, and a clay tile with the
+// product's own mark for each piece of software. Same camera, light and
+// materials as the icons above.
+
+/** Three legs from a head plate at `top` down to the ground. */
+function tripodLegs(g, top = 1.3, spread = 0.5) {
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i * Math.PI * 2) / 3 + 0.4;
+    const foot = new THREE.Vector3(Math.cos(a) * spread, 0, Math.sin(a) * spread);
+    const head = new THREE.Vector3(Math.cos(a) * 0.08, top, Math.sin(a) * 0.08);
+    const length = foot.distanceTo(head);
+    const leg = mesh(cyl(0.032, 0.022, length), mat(C.slate, { rough: 0.45 }));
+    leg.position.copy(head).add(foot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      head.clone().sub(foot).normalize(),
+    );
+    g.add(leg);
+  }
+  g.add(mesh(cyl(0.16, 0.18, 0.06), mat(C.clay2), 0, top + 0.03, 0));
+}
+
+/** A survey pole with its point on the ground. */
+function pole(g, height = 1.6) {
+  g.add(mesh(cyl(0.028, 0.028, height), mat(C.clay2, { rough: 0.4 }), 0, height / 2, 0));
+  g.add(mesh(new THREE.ConeGeometry(0.028, 0.08, 16), mat(C.ink), 0, -0.04, 0).rotateX(Math.PI));
+  return height;
+}
+
+/** A multirotor: `arms` arms, a body, rotors, and optional landing legs. */
+function multirotor({ arms = 4, reach = 0.78, body, top, legs = true, extra }) {
+  const g = new THREE.Group();
+  g.add(body);
+  if (top) g.add(top);
+  for (let i = 0; i < arms; i += 1) {
+    const a = Math.PI / arms + (i * Math.PI * 2) / arms;
+    const arm = mesh(
+      box(reach, 0.05, 0.07, 0.022),
+      mat(C.slate, { rough: 0.45 }),
+      (Math.cos(a) * reach) / 2,
+      0,
+      (Math.sin(a) * reach) / 2,
+    );
+    arm.rotation.y = -a;
+    g.add(arm);
+    const mx = Math.cos(a) * reach;
+    const mz = Math.sin(a) * reach;
+    g.add(mesh(cyl(0.06, 0.07, 0.11), mat(C.ink, { rough: 0.4 }), mx, 0.06, mz));
+    g.add(
+      mesh(cyl(0.27, 0.27, 0.012, 48), mat(C.clay2, { rough: 0.3, opacity: 0.72 }), mx, 0.125, mz),
+    );
+  }
+  if (legs) {
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1]) {
+        const leg = mesh(box(0.03, 0.3, 0.03, 0.01), mat(C.slate), 0.2 * side, -0.2, 0.13 * end);
+        leg.rotation.z = side * 0.18;
+        g.add(leg);
+      }
+      g.add(mesh(box(0.045, 0.035, 0.46, 0.015), mat(C.slate), 0.25 * side, -0.35, 0));
+    }
+  }
+  if (extra) extra(g);
+  return g;
+}
+
+export const tools = {
+  ideaforge() {
+    // Mapping quadcopter with a smooth shell and belly skids.
+    const shell = mesh(new THREE.SphereGeometry(0.3, 48, 24), mat(C.clay), 0, 0.02, 0);
+    shell.scale.set(1.25, 0.5, 1);
+    const stripe = mesh(cyl(0.2, 0.24, 0.05), mat(C.green, { rough: 0.45 }), 0, 0.15, 0);
+    return multirotor({
+      body: shell,
+      top: stripe,
+      legs: false,
+      extra(g) {
+        const cam = mesh(new THREE.SphereGeometry(0.09, 32, 16), mat(C.ink, { rough: 0.35 }), 0, -0.14, 0.12);
+        g.add(cam);
+      },
+    });
+  },
+
+  dji() {
+    // Matrice 100: dark frame, two antennas, tall landing gear.
+    const body = mesh(box(0.42, 0.16, 0.42, 0.05), mat(C.ink, { rough: 0.45 }), 0, 0, 0);
+    const top = mesh(box(0.3, 0.06, 0.3, 0.03), mat(C.slate), 0, 0.11, 0);
+    return multirotor({
+      reach: 0.82,
+      body,
+      top,
+      extra(g) {
+        for (const side of [-1, 1]) {
+          const ant = mesh(cyl(0.012, 0.012, 0.28), mat(C.clay2), 0.1 * side, 0.26, -0.12);
+          ant.rotation.x = -0.25;
+          g.add(ant);
+        }
+        g.add(mesh(box(0.16, 0.12, 0.12, 0.03), mat(C.clay), 0, -0.14, 0.14));
+        lens(g, 0, -0.14, 0.22, Math.PI / 2, Math.PI / 2);
+      },
+    });
+  },
+
+  agridrone() {
+    // Spraying hexacopter: a tank under the body and a spray bar.
+    const body = mesh(box(0.46, 0.16, 0.46, 0.06), mat(C.clay), 0, 0, 0);
+    const top = mesh(cyl(0.18, 0.22, 0.06, 6), mat(C.green, { rough: 0.45 }), 0, 0.11, 0);
+    return multirotor({
+      arms: 6,
+      reach: 0.86,
+      body,
+      top,
+      extra(g) {
+        g.add(mesh(box(0.34, 0.26, 0.3, 0.08), mat(C.greenLight, { rough: 0.35, opacity: 0.9 }), 0, -0.22, 0));
+        g.add(mesh(box(1.1, 0.03, 0.03, 0.01), mat(C.slate), 0, -0.4, 0.18));
+        for (const x of [-0.5, -0.17, 0.17, 0.5]) {
+          g.add(mesh(new THREE.ConeGeometry(0.03, 0.06, 16), mat(C.ink), x, -0.44, 0.18).rotateX(Math.PI));
+        }
+      },
+    });
+  },
+
+  trinity() {
+    // Trinity F90+: a fixed wing with VTOL rotors on two booms.
+    const g = new THREE.Group();
+    const wing = mesh(box(2.3, 0.05, 0.34, 0.025), mat(C.clay), 0, 0.12, 0);
+    g.add(wing);
+    const fuselage = mesh(new THREE.SphereGeometry(0.2, 48, 24), mat(C.clay), 0, 0.08, 0.1);
+    fuselage.scale.set(0.9, 0.7, 2.3);
+    g.add(fuselage);
+    g.add(mesh(box(0.5, 0.02, 0.36, 0.01), mat(C.green, { rough: 0.45 }), 0, 0.15, 0));
+    for (const side of [-1, 1]) {
+      const boom = mesh(cyl(0.025, 0.025, 1.0), mat(C.slate), 0.5 * side, 0.08, 0);
+      boom.rotation.x = Math.PI / 2;
+      g.add(boom);
+      for (const z of [-0.45, 0.45]) {
+        g.add(mesh(cyl(0.05, 0.06, 0.08), mat(C.ink), 0.5 * side, 0.14, z));
+        g.add(mesh(cyl(0.2, 0.2, 0.01, 40), mat(C.clay2, { rough: 0.3, opacity: 0.72 }), 0.5 * side, 0.19, z));
+      }
+      const fin = mesh(box(0.02, 0.2, 0.16, 0.01), mat(C.green, { rough: 0.45 }), 0.5 * side, 0.18, -0.52);
+      fin.rotation.z = side * 0.5;
+      g.add(fin);
+    }
+    return g;
+  },
+
+  phenocam() {
+    return models.phenocam();
+  },
+
+  aws() {
+    return models.weather();
+  },
+
+  spectroradiometer() {
+    // A field spectroradiometer: the unit, its fibre and the pistol grip.
+    const g = new THREE.Group();
+    g.add(mesh(box(0.9, 0.5, 0.36, 0.07), mat(C.clay), 0, 0.25, 0));
+    g.add(mesh(box(0.7, 0.3, 0.02, 0.02), mat(C.green, { rough: 0.45 }), 0, 0.26, 0.18));
+    const handle = mesh(new THREE.TorusGeometry(0.16, 0.03, 16, 32, Math.PI), mat(C.slate), 0, 0.5, 0);
+    g.add(handle);
+    const fibre = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.45, 0.3, 0),
+      new THREE.Vector3(0.75, 0.25, 0.1),
+      new THREE.Vector3(0.85, 0.5, 0.3),
+      new THREE.Vector3(0.8, 0.75, 0.35),
+    ]);
+    g.add(mesh(new THREE.TubeGeometry(fibre, 32, 0.02, 10), mat(C.ink, { rough: 0.4 })));
+    const grip = mesh(box(0.08, 0.26, 0.1, 0.03), mat(C.ink, { rough: 0.45 }), 0.8, 0.82, 0.35);
+    grip.rotation.z = 0.25;
+    g.add(grip);
+    const optic = mesh(cyl(0.035, 0.035, 0.22), mat(C.slate), 0.88, 0.97, 0.35);
+    optic.rotation.z = Math.PI / 2;
+    g.add(optic);
+    return g;
+  },
+
+  tls() {
+    // FARO terrestrial laser scanner: base, two towers and a spinning mirror.
+    const g = new THREE.Group();
+    tripodLegs(g, 1.0, 0.48);
+    g.add(mesh(box(0.46, 0.18, 0.34, 0.05), mat(C.clay), 0, 1.15, 0));
+    for (const side of [-1, 1]) {
+      g.add(mesh(box(0.13, 0.42, 0.32, 0.05), mat(C.clay), 0.17 * side, 1.45, 0));
+    }
+    const mirror = mesh(cyl(0.11, 0.11, 0.2, 40), mat(C.glass, { rough: 0.1, metal: 0.5 }), 0, 1.45, 0);
+    mirror.rotation.z = Math.PI / 2;
+    g.add(mirror);
+    g.add(mesh(box(0.36, 0.04, 0.34, 0.015), mat(C.green, { rough: 0.45 }), 0, 1.24, 0));
+    return g;
+  },
+
+  trimble() {
+    // Trimble DA2: a small receiver on the pole and the phone that runs it.
+    const g = new THREE.Group();
+    const h = pole(g, 1.6);
+    g.add(mesh(cyl(0.2, 0.22, 0.08, 48), mat(C.ink, { rough: 0.45 }), 0, h + 0.04, 0));
+    const dome = mesh(new THREE.SphereGeometry(0.19, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.clay), 0, h + 0.08, 0);
+    dome.scale.y = 0.45;
+    g.add(dome);
+    g.add(mesh(box(0.08, 0.06, 0.08, 0.02), mat(C.slate), 0, 1.0, 0.06));
+    const phone = mesh(box(0.3, 0.52, 0.04, 0.04), mat(C.ink, { rough: 0.35 }), 0, 1.0, 0.13);
+    g.add(phone);
+    g.add(mesh(box(0.26, 0.46, 0.005, 0.02), mat(C.green, { rough: 0.3 }), 0, 1.0, 0.152));
+    return g;
+  },
+
+  emlid() {
+    // Emlid Reach: a compact receiver with its own antenna on the pole.
+    const g = new THREE.Group();
+    const h = pole(g, 1.5);
+    g.add(mesh(cyl(0.22, 0.24, 0.32, 48), mat(C.ink, { rough: 0.45 }), 0, h + 0.16, 0));
+    const cap = mesh(new THREE.SphereGeometry(0.22, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.clay2), 0, h + 0.32, 0);
+    cap.scale.y = 0.4;
+    g.add(cap);
+    g.add(mesh(box(0.12, 0.05, 0.02, 0.01), mat(C.greenLight, { rough: 0.3 }), 0, h + 0.18, 0.235));
+    return g;
+  },
+
+  sokkia() {
+    // Sokkia GRX2: a domed GNSS antenna with a coloured band.
+    const g = new THREE.Group();
+    const h = pole(g, 1.5);
+    g.add(mesh(cyl(0.26, 0.24, 0.16, 48), mat(C.green, { rough: 0.45 }), 0, h + 0.08, 0));
+    const dome = mesh(new THREE.SphereGeometry(0.26, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.clay), 0, h + 0.16, 0);
+    dome.scale.y = 0.7;
+    g.add(dome);
+    return g;
+  },
+
+  ts() {
+    return models.tripod();
+  },
+
+  theodolite() {
+    // Analytical theodolite: tribrach, horizontal circle, standards, telescope.
+    const g = new THREE.Group();
+    tripodLegs(g, 1.1, 0.46);
+    g.add(mesh(cyl(0.2, 0.22, 0.08), mat(C.slate), 0, 1.18, 0));
+    g.add(mesh(cyl(0.24, 0.24, 0.06, 48), mat(C.clay), 0, 1.25, 0));
+    for (const side of [-1, 1]) {
+      g.add(mesh(box(0.07, 0.38, 0.16, 0.03), mat(C.clay2), 0.18 * side, 1.47, 0));
+    }
+    const scope = mesh(cyl(0.065, 0.08, 0.52, 32), mat(C.slate, { rough: 0.4 }), 0, 1.56, 0.02);
+    scope.rotation.x = Math.PI / 2 - 0.12;
+    g.add(scope);
+    lens(g, 0, 1.59, 0.28, Math.PI / 2, Math.PI / 2);
+    const circle = mesh(cyl(0.15, 0.15, 0.03, 48), mat(C.green, { rough: 0.45 }), 0.24, 1.56, 0);
+    circle.rotation.z = Math.PI / 2;
+    g.add(circle);
+    return g;
+  },
+
+  digitallevel() {
+    // Digital level: a long horizontal body sighting a staff.
+    const g = new THREE.Group();
+    tripodLegs(g, 1.1, 0.46);
+    g.add(mesh(cyl(0.16, 0.18, 0.06), mat(C.slate), 0, 1.17, 0));
+    g.add(mesh(box(0.3, 0.26, 0.66, 0.07), mat(C.clay), 0, 1.34, 0));
+    g.add(mesh(box(0.24, 0.05, 0.5, 0.02), mat(C.green, { rough: 0.45 }), 0, 1.49, 0));
+    lens(g, 0, 1.34, 0.36, Math.PI / 2, Math.PI / 2);
+    g.add(mesh(box(0.2, 0.14, 0.02, 0.02), mat(C.ink, { rough: 0.3 }), 0, 1.36, -0.34));
+    return g;
+  },
+};
+
+/**
+ * A clay tile with a product's own mark printed on its face, for software.
+ * `url` is the mark's image; resolves once the texture has loaded.
+ */
+export async function logoTile(url) {
+  const texture = await new THREE.TextureLoader().loadAsync(url);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  const g = new THREE.Group();
+  g.add(mesh(box(1.2, 1.2, 0.22, 0.2), mat(C.clay, { rough: 0.5 }), 0, 0.6, 0));
+  const aspect = texture.image.width / texture.image.height;
+  const w = aspect >= 1 ? 0.82 : 0.82 * aspect;
+  const h = aspect >= 1 ? 0.82 / aspect : 0.82;
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({
+      map: texture,
+      transparent: true,
+      roughness: 0.55,
+    }),
+  );
+  face.position.set(0, 0.6, 0.111);
+  g.add(face);
+  g.rotation.y = 0.95;
+  g.rotation.x = -0.08;
+  return g;
+}

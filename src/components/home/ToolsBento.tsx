@@ -41,8 +41,8 @@ function ToolLinks({ tools }: { tools: { name: string }[] }) {
 
 /**
  * The tools as a bento: one large tile with the drone clip (it plays once
- * and holds), smaller tiles each anchored by one clay icon from the same
- * family. Every tool links to its entry on the skills page.
+ * and holds) above its text, smaller tiles each led by one clay icon from the
+ * same family. Every tool links to its entry on the skills page.
  */
 export default function ToolsBento() {
   const subcategories = getSkills().flatMap(
@@ -53,22 +53,20 @@ export default function ToolsBento() {
   const photogrammetry = find("Photogrammetry");
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:grid-rows-[repeat(2,minmax(220px,auto))]">
-      <article className="bg-card relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-[24px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)] sm:col-span-2 lg:col-span-4 lg:row-span-2">
-        <PlayOnceVideo
-          src="/img/3d/drone-flight.webm"
-          still="/img/3d/drone-flight-last.webp"
-          label="A clay drone lifting off over rows of crop beside a camera mast and a weather station"
-          className="absolute inset-0 dark:brightness-[0.78] dark:contrast-[1.05]"
-        />
-        <div className="glass relative m-3 flex flex-col gap-3 self-start rounded-[18px] p-4 sm:m-4 sm:max-w-[420px] sm:p-5">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <article className="bg-card flex flex-col overflow-hidden rounded-[24px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)] sm:col-span-2 lg:row-span-2">
+        <div className="relative aspect-[16/10] w-full lg:aspect-auto lg:min-h-[300px] lg:flex-1">
+          <PlayOnceVideo
+            src="/img/3d/drone-flight.webm"
+            still="/img/3d/drone-flight-last.webp"
+            label="A clay drone lifting off over rows of crop beside a camera mast and a weather station"
+            className="absolute inset-0 dark:brightness-[0.78] dark:contrast-[1.05]"
+          />
+        </div>
+        <div className="flex flex-col gap-3 p-5 sm:p-6">
           <h3 className="text-xl font-semibold tracking-[-0.02em]">
             Drones over the field
           </h3>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            Mapping flights for crop and plantation surveys, processed into
-            orthomosaics and point clouds.
-          </p>
           {uav && (
             <ToolLinks
               tools={[...uav.tools, ...(photogrammetry?.tools ?? [])]}
@@ -83,13 +81,13 @@ export default function ToolsBento() {
         return (
           <article
             key={tile.subcategory}
-            className="bg-card relative flex flex-col gap-4 overflow-hidden rounded-[24px] p-5 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)] lg:col-span-2"
+            className="bg-card flex flex-col gap-4 rounded-[24px] p-5 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)]"
           >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="pt-1 text-lg font-semibold tracking-[-0.02em]">
+            <div className="flex items-center gap-3">
+              <Icon3D name={tile.icon} size={52} className="shrink-0" />
+              <h3 className="text-lg font-semibold tracking-[-0.02em]">
                 {tile.title}
               </h3>
-              <Icon3D name={tile.icon} size={76} className="-mt-2 -mr-1" />
             </div>
             <ToolLinks tools={sub.tools} />
           </article>

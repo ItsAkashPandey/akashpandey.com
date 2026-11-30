@@ -65,7 +65,7 @@ function ToolCard({
           {hasPhotos && (
             <span className="chip text-muted-foreground group-hover/tool:text-foreground h-6 shrink-0 text-[11px] transition-colors">
               <GalleryHorizontalEnd className="size-3" aria-hidden />
-              {tool.photos.length} photos
+              Photos
             </span>
           )}
         </div>
@@ -82,7 +82,7 @@ function ToolCard({
         <button
           type="button"
           onClick={() => onOpenPhotos(tool)}
-          aria-label={`${tool.name}: view ${tool.photos.length} photos`}
+          aria-label={`${tool.name}: view photos`}
           className="press hover:bg-foreground/[0.035] focus-visible:outline-ring -mx-3 w-[calc(100%+1.5rem)] rounded-[16px] px-3 py-3 text-left transition-colors focus-visible:outline-2"
         >
           {body}
@@ -149,11 +149,6 @@ export default function SkillsExplorer({
               <SectionSwitcherVisual
                 Icon={category.id === 1 ? RadioTower : Blocks}
                 title={categoryLabel(category.mainCategory)}
-                description={`${category.subcategories.length} groups`}
-                count={category.subcategories.reduce(
-                  (total, subcategory) => total + subcategory.tools.length,
-                  0,
-                )}
                 tone="teal"
               />
             </TabsTrigger>
@@ -202,14 +197,9 @@ export default function SkillsExplorer({
                       {icon && (
                         <Icon3D name={icon} size={56} className="-my-2 -ml-1" />
                       )}
-                      <div>
-                        <h3 className="text-lg font-semibold tracking-[-0.02em]">
-                          {subcategory.name}
-                        </h3>
-                        <p className="text-muted-foreground font-mono text-xs">
-                          {subcategory.tools.length} tools
-                        </p>
-                      </div>
+                      <h3 className="text-lg font-semibold tracking-[-0.02em]">
+                        {subcategory.name}
+                      </h3>
                     </div>
 
                     <div className="grid gap-1">

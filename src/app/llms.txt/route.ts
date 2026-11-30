@@ -52,7 +52,7 @@ export function GET() {
 
   const text = `# Dr. Akash Kumar
 
-> Geospatial researcher at IIT Roorkee, India (PhD in Geospatial Engineering, 2026). Works on crop and vegetation phenology with PhenoCams, UAVs and satellite remote sensing, and on precision agriculture. Also goes by Akash Pandey.
+> Geospatial researcher at IIT Roorkee, India (PhD in Geospatial Engineering, 2026), and co-founder of Bhoomicam. Works on crop and vegetation phenology with PhenoCams, UAVs and satellite remote sensing, and on precision agriculture. Also goes by Akash Pandey.
 
 ## Now
 

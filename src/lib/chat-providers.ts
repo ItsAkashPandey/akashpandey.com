@@ -54,9 +54,9 @@ const PROVIDERS: Record<ProviderId, Provider> = {
     baseUrl: "https://api.cerebras.ai/v1",
     keys: ["CEREBRAS_API_KEY"],
     defaultModels: ["qwen-3.8-27b", "gpt-oss-120b"],
-    firstTokenMs: 8_000,
+    firstTokenMs: 5_000,
     params: (model) => ({
-      max_completion_tokens: 1100,
+      max_completion_tokens: 700,
       ...(model.startsWith("gpt-oss")
         ? { reasoning_effort: "low", reasoning_format: "hidden" }
         : { reasoning_effort: "none" }),
@@ -68,9 +68,9 @@ const PROVIDERS: Record<ProviderId, Provider> = {
     baseUrl: "https://api.groq.com/openai/v1",
     keys: ["GROQ_API_KEY"],
     defaultModels: ["openai/gpt-oss-120b"],
-    firstTokenMs: 8_000,
+    firstTokenMs: 5_000,
     params: (model) => ({
-      max_completion_tokens: 1100,
+      max_completion_tokens: 700,
       ...(model.includes("gpt-oss")
         ? { reasoning_effort: "low", include_reasoning: false }
         : model.includes("qwen")
@@ -83,9 +83,9 @@ const PROVIDERS: Record<ProviderId, Provider> = {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     keys: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
     defaultModels: ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
-    firstTokenMs: 12_000,
+    firstTokenMs: 8_000,
     params: (model) => ({
-      max_tokens: 1100,
+      max_tokens: 700,
       // Gemini 3 can't switch thinking off; "minimal" is the closest.
       reasoning_effort: model.startsWith("gemini-2.5") ? "none" : "minimal",
     }),
@@ -95,10 +95,10 @@ const PROVIDERS: Record<ProviderId, Provider> = {
     baseUrl: "https://openrouter.ai/api/v1",
     keys: ["OPENROUTER_API_KEY"],
     defaultModels: OPENROUTER_FREE_MODELS,
-    firstTokenMs: 25_000,
+    firstTokenMs: 15_000,
     modelsInOneRequest: true,
     params: () => ({
-      max_tokens: 1100,
+      max_tokens: 700,
       // Reasoning models otherwise spend the whole budget thinking.
       reasoning: { effort: "low", exclude: true },
     }),
@@ -270,7 +270,7 @@ function streamAttempt(
           ...(provider.modelsInOneRequest ? { models } : { model: models[0] }),
           messages,
           stream: true,
-          temperature: 0.4,
+          temperature: 0.6,
           ...provider.params(models[0]),
         }),
         signal: controller.signal,

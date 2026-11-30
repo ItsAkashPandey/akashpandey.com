@@ -13,7 +13,7 @@ test.describe("home page", () => {
     await expect(page.locator("body")).not.toContainText("Akash Kumar Pandey");
   });
 
-  test("places along the way: tour counter and city advance on Next place", async ({
+  test("places along the way: Next place moves to another city with its photos", async ({
     page,
   }) => {
     const section = page.locator("section", {
@@ -26,16 +26,14 @@ test.describe("home page", () => {
     await expect(heading).toBeVisible();
     await heading.scrollIntoViewIfNeeded();
 
-    const counter = section.getByText(/^\d+ \/ \d+$/);
-    await expect(counter).toHaveText("1 / 22");
-
     const cityHeading = section.getByRole("heading", { level: 3 });
     const firstCity = (await cityHeading.textContent())?.trim() ?? "";
+    await expect(section.locator(".place-moments img").first()).toBeVisible();
 
     await section.getByRole("button", { name: "Next place" }).click();
 
-    await expect(counter).toHaveText("2 / 22");
     await expect(cityHeading).not.toHaveText(firstCity);
+    await expect(section.locator(".place-moments img").first()).toBeVisible();
   });
 
   test("a jump down to the globe stays put and starts it", async ({ page }) => {
@@ -51,10 +49,10 @@ test.describe("home page", () => {
     );
   });
 
-  test("the wheel zooms the globe, and scrolls the page once it is all the way in", async ({
+  test("the wheel over the globe scrolls the page", async ({
     page,
   }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "phones pinch instead");
+    test.skip(testInfo.project.name !== "desktop", "phones swipe instead");
 
     const frame = page.locator(".globe-frame");
     await frame.scrollIntoViewIfNeeded();
@@ -66,11 +64,7 @@ test.describe("home page", () => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     const top = await page.evaluate(() => window.scrollY);
 
-    for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, -100);
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => window.scrollY)).toBe(top);
-
-    for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, -100);
+    await page.mouse.wheel(0, -300);
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
       .toBeLessThan(top);

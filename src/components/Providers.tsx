@@ -14,7 +14,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider
       enableSystem
       attribute="class"
-      defaultTheme="system"
+      defaultTheme="light"
       disableTransitionOnChange
     >
       {/* Swipes, springs and fades step aside for prefers-reduced-motion. */}

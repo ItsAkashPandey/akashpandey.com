@@ -36,17 +36,17 @@ test.describe("reduced motion", () => {
     });
   }
 
-  test("home keeps its band stack and collage under reduced motion", async ({
+  test("home keeps its portraits, papers and activity photos under reduced motion", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator(".band-plate img")).toHaveCount(3);
-    await expect(page.locator(".band-plate img").last()).toBeVisible();
-    const collage = page.locator("#season-heading");
-    await collage.scrollIntoViewIfNeeded();
-    await expect(
-      page.locator(".collage-scene[data-state='on'] .collage-piece").first(),
-    ).toBeVisible();
+    await expect(page.locator(".hero-stage img").first()).toBeVisible();
+    const papers = page.locator("section", { hasText: "recent publications" });
+    await papers.scrollIntoViewIfNeeded();
+    await expect(papers.locator(".sheet-top img")).toHaveCount(4);
+    const activities = page.locator(".justified img");
+    await activities.first().scrollIntoViewIfNeeded();
+    await expect(activities.first()).toBeVisible();
   });
 });
 

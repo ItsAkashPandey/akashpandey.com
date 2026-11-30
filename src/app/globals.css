@@ -454,21 +454,6 @@
       var(--e-1);
   }
 
-  .skill-logo-tile {
-    background-color: hsl(var(--card));
-    box-shadow:
-      0 0 0 0.5px hsl(var(--foreground) / 0.1),
-      var(--e-1);
-  }
-
-  .dark .skill-logo-tile {
-    background-color: hsl(0 0% 100% / 0.92);
-  }
-
-  .skill-logo-color {
-    opacity: 1;
-  }
-
   /* Degrees and posts: a hairline rule down the list, every entry hangs its
      mark on it. */
   .timeline {
@@ -916,10 +901,6 @@
   }
 
   /* ---------------------------------------------------------------- footer */
-  .site-footer {
-    border-top: 0.5px solid hsl(var(--foreground) / 0.12);
-  }
-
   .contact-surface {
     @apply w-full rounded-[24px] p-5 sm:p-8;
   }
@@ -1349,6 +1330,16 @@
 }
 
 /* ------------------------------------------------- isometric mechanism */
+/* The drawing leans toward the pointer, like a model on a desk. */
+.iso-stage {
+  perspective: 1600px;
+}
+
+.iso-tilt {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 120ms linear;
+}
+
 .iso-wrap {
   background-color: hsl(var(--card));
   background-image: radial-gradient(
@@ -1440,135 +1431,129 @@
   stroke-width: 1.8;
 }
 
-/* ------------------------------------------------------------ band stack */
-@property --spread {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 52px;
+/* ------------------------------------------------------------ home hero */
+/* The portrait deck stands in space: it leans toward the pointer (the
+   variables come from useSpringTilt) and the two glass labels float in front
+   of it at their own depth. */
+.hero-stage {
+  perspective: 1400px;
 }
 
-.band-stage {
-  perspective: 1700px;
-  perspective-origin: 50% 20%;
+.hero-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--tilt-y, 0deg) - 4deg));
+  transition: transform 120ms linear;
 }
 
-.band-stack {
-  transform: rotateX(calc(52deg + var(--tilt-x, 0deg)))
-    rotateZ(calc(-30deg + var(--tilt-y, 0deg) * 1.6));
-  transform-origin: 50% 54%;
+.hero-chip--name {
+  transform: translateZ(70px);
 }
 
-.band-plate {
-  left: 16%;
-  top: 24%;
-  width: 68%;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  transform: translateZ(calc(var(--level) * var(--spread)));
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.55),
-    0 28px 56px -18px rgb(10 14 22 / 0.42);
-  transition:
-    transform 520ms var(--ease),
-    opacity 320ms var(--ease),
-    filter 320ms var(--ease);
-}
-
-.band-plate.is-lifted {
-  transform: translateZ(calc(var(--level) * var(--spread) + 46px));
-}
-
-.band-plate.is-dimmed {
-  opacity: 0.42;
-  filter: saturate(0.5);
-}
-
-.band-label {
-  top: calc(54% - var(--level) * var(--spread) * 0.79);
-  translate: 0 -50%;
+.hero-chip--now {
+  transform: translateZ(100px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .band-plate {
-    animation: plate-in 1000ms var(--ease) both;
-    animation-delay: calc(120ms + var(--level) * 90ms);
+  .hero-chip {
+    animation: chip-in 700ms var(--ease) both;
+  }
+  .hero-chip--now {
+    animation-delay: 160ms;
   }
 }
 
-@keyframes plate-in {
+@keyframes chip-in {
   from {
-    translate: 0 0 calc(var(--level) * -1 * var(--spread));
+    opacity: 0;
+    translate: 0 10px;
   }
 }
 
+/* --------------------------------------------------------- paper sheets */
+/* A figure printed on a sheet, with two more sheets under it; hover lifts
+   the top one off the stack. */
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 0.5px hsl(var(--foreground) / 0.1);
+  transition: transform 320ms var(--ease);
+}
+
+.sheet::before {
+  transform: translate(5px, 5px) rotate(1.2deg);
+}
+
+.sheet::after {
+  transform: translate(9px, 10px) rotate(2.4deg);
+  opacity: 0.6;
+}
+
+.sheet-top {
+  transition:
+    transform 320ms var(--ease),
+    box-shadow 320ms var(--ease);
+}
+
+@media (hover: hover) {
+  .group:hover .sheet-top {
+    transform: translateY(-6px) rotate(-0.6deg);
+    box-shadow:
+      0 0 0 0.5px hsl(var(--foreground) / 0.12),
+      var(--e-3);
+  }
+  .group:hover .sheet::before {
+    transform: translate(7px, 6px) rotate(2deg);
+  }
+  .group:hover .sheet::after {
+    transform: translate(13px, 12px) rotate(3.6deg);
+  }
+}
+
+/* ------------------------------------------------------ justified photos */
+/* Rows of photos at their own aspect ratio, nothing cropped: each item grows
+   in proportion to its width-to-height ratio (--ar), so a row fills the line
+   at one height. The filler keeps the last row from stretching. */
+.justified {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 14px;
+}
+
+.justified > * {
+  flex-grow: calc(var(--ar) * 100);
+  flex-basis: calc(var(--ar) * var(--row, 230px));
+  min-width: 0;
+}
+
+.justified::after {
+  content: "";
+  flex-grow: 1000000;
+}
+
+@media (max-width: 639px) {
+  .justified > * {
+    flex-basis: 100%;
+  }
+}
+
+/* Activity photos rise a little as they scroll in. */
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
-    .band-figure {
-      animation: band-spread linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 75%;
-    }
-  }
-}
-
-@keyframes band-spread {
-  from {
-    --spread: 52px;
-  }
-  to {
-    --spread: 120px;
-  }
-}
-
-/* Photos pan a little inside their frame as a card crosses the reel. */
-@supports ((animation-timeline: view()) and (animation-range: entry)) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reel-img {
-      animation: reel-pan linear both;
-      animation-timeline: view(inline);
-    }
-  }
-}
-
-@keyframes reel-pan {
-  from {
-    translate: 7% 0;
-  }
-  to {
-    translate: -7% 0;
-  }
-}
-
-/* The activities wall: columns drift at their own rate with the scroll. */
-.photo-wall {
-  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
-  mask-image: linear-gradient(to bottom, black 78%, transparent);
-}
-
-@supports ((animation-timeline: view()) and (animation-range: entry)) {
-  @media (prefers-reduced-motion: no-preference) {
-    .photo-wall {
-      view-timeline: --wall;
-    }
-    .wall-column {
-      animation: wall-drift linear both;
-      animation-timeline: --wall;
-      animation-range: cover 0% cover 100%;
-    }
     .photo-grid .photo-tile {
       animation: tile-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
-  }
-}
-
-@keyframes wall-drift {
-  from {
-    translate: 0 calc(var(--rate) * 90px);
-  }
-  to {
-    translate: 0 calc(var(--rate) * -150px);
   }
 }
 

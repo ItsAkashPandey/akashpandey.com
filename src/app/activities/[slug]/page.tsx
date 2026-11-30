@@ -54,7 +54,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const CATEGORY_LABEL = { academic: "Academic", startup: "Startup" } as const;
 
 export default async function ActivityPage({ params }: Params) {
   const { slug } = await params;
@@ -160,19 +159,13 @@ export default async function ActivityPage({ params }: Params) {
 
         <header className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center">
           <div className="flex flex-col gap-5">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="chip">{CATEGORY_LABEL[activity.category]}</span>
-              {activity.kind === "fieldwork" && (
-                <span className="chip chip-accent">Fieldwork</span>
-              )}
-              <time dateTime={activity.date} className="mono-label ml-1">
-                {formatActivityDate(activity.date, {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </time>
-            </p>
+            <time dateTime={activity.date} className="mono-label">
+              {formatActivityDate(activity.date, {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </time>
             {/* The activity card's heading morphs into this one. */}
             <ViewTransition
               name={`activity-${slug}`}
@@ -209,14 +202,7 @@ export default async function ActivityPage({ params }: Params) {
                     : undefined
                 }
               />
-              {photos.length > 1 && (
-                <a
-                  href="#photos-heading"
-                  className="glass press absolute bottom-4 left-4 inline-flex h-9 items-center rounded-full px-3.5 font-mono text-xs"
-                >
-                  {photos.length} photos
-                </a>
-              )}
+
             </figure>
           )}
         </header>
@@ -243,9 +229,7 @@ export default async function ActivityPage({ params }: Params) {
             <h2 id="photos-heading" className="section-title">
               photos
             </h2>
-            <span className="mono-label">
-              {photos.length} {photos.length === 1 ? "photo" : "photos"}
-            </span>
+
           </div>
           <PhotoGrid photos={photos} alt={activity.name} />
         </section>

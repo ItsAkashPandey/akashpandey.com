@@ -1,5 +1,4 @@
 import ImageWithSkeleton from "@/components/ImageWithSkeleton";
-import { getColorSkillLogo } from "@/lib/skill-assets";
 import { cn } from "@/lib/utils";
 
 export default function SkillLogoTile({
@@ -16,13 +15,13 @@ export default function SkillLogoTile({
   return (
     <span
       className={cn(
-        "skill-logo-tile relative isolate grid shrink-0 place-items-center overflow-hidden rounded-md",
+        "relative isolate grid shrink-0 place-items-center rounded-md",
         className,
       )}
     >
       <ImageWithSkeleton
-        src={getColorSkillLogo(logo)}
-        alt={`${name} logo`}
+        src={logo}
+        alt=""
         width={128}
         height={96}
         sizes="96px"
@@ -32,7 +31,7 @@ export default function SkillLogoTile({
         containerClassName="h-full w-full"
         skeletonClassName="bg-muted/55"
         className={cn(
-          "skill-logo-color h-full w-full object-contain p-2.5 transition-[filter,transform] duration-200 group-hover/tool:scale-[1.02]",
+          "h-full w-full object-contain p-1 transition-transform duration-300 ease-[var(--ease)] group-hover/tool:-translate-y-0.5 group-hover/tool:scale-[1.04]",
           imageClassName,
         )}
       />

@@ -45,7 +45,7 @@ export function personSchema() {
       url: org.href,
     })),
     description:
-      "Geospatial researcher working on crop and vegetation phenology with PhenoCam, UAV and satellite remote sensing.",
+      "Geospatial researcher at IIT Roorkee and co-founder of Bhoomicam, working on crop and vegetation phenology with PhenoCam, UAV and satellite remote sensing.",
     alumniOf: getEducation().map((school) => ({
       "@type": "CollegeOrUniversity",
       name: school.name,

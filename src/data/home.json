@@ -3,12 +3,15 @@
     "greeting": "hi, akash here",
     "name": "Dr. Akash Kumar",
     "lede": "I work in the geospatial domain, on vegetation phenology with PhenoCam, UAV and satellite data.",
-    "chatPrompt": "Got a question? Start a chat with Kasi"
+    "chatPrompt": "Got a question? Start a chat with Kasi",
+    "role": "Co-founder, Bhoomicam",
+    "now": "Writing up deep-learning field segmentation"
   },
   "portraits": [
     "/img/akash-1.webp",
-    "/img/akash-2.webp",
-    "/img/akash-3.webp",
-    "/img/akash-4.webp"
+    "/Almora_Phenocam_Installation/22.webp",
+    "/img/akash-4.webp",
+    "/Almora_Phenocam_Installation/26.webp",
+    "/img/akash-3.webp"
   ]
 }

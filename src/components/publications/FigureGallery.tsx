@@ -27,7 +27,7 @@ export default function FigureGallery({
     <>
       <div className={cn("grid gap-6", media.length > 1 && "md:grid-cols-2")}>
         {media.map((item, index) => (
-          <figure key={item.photo.src} className="pop flex flex-col gap-3">
+          <figure key={item.photo.src} className="pop">
             <TiltFrame max={4}>
               <button
                 type="button"
@@ -51,7 +51,6 @@ export default function FigureGallery({
                 </span>
               </button>
             </TiltFrame>
-            <figcaption className="mono-label px-1">{item.label}</figcaption>
           </figure>
         ))}
       </div>
