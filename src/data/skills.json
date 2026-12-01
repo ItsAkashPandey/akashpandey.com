@@ -267,7 +267,7 @@
           "tools": [
             {
               "name": "Python",
-              "logo": "/skills/3d/python.webp",
+              "logo": "/skills/3d/app-python.webp",
               "experience": "Python is my everyday research language. I use it for image and time-series processing, analysis, automation, and reproducible workflows.",
               "tasks": [
                 "remote-sensing analysis",
@@ -280,7 +280,7 @@
             },
             {
               "name": "R",
-              "logo": "/skills/3d/R.webp",
+              "logo": "/skills/3d/app-R.webp",
               "experience": "I use R when statistical exploration and clear, reproducible plots are the shortest route to an answer.",
               "tasks": [
                 "statistical analysis",
@@ -292,7 +292,7 @@
             },
             {
               "name": "LaTeX",
-              "logo": "/skills/3d/latex.webp",
+              "logo": "/skills/3d/app-latex.webp",
               "experience": "Leaving MS Word was difficult because I had used it for years and knew its essential tools almost by heart. The switch was worth it: LaTeX made manuscript typesetting, thesis writing, references, and stubborn formatting much easier to control.",
               "tasks": [
                 "manuscript typesetting",
@@ -310,7 +310,7 @@
           "tools": [
             {
               "name": "Google Earth Engine",
-              "logo": "/skills/3d/gee.webp",
+              "logo": "/skills/3d/app-gee.webp",
               "experience": "Earth Engine is where I prototype large-area satellite analyses without spending days moving data around.",
               "tasks": [
                 "satellite time series",
@@ -322,7 +322,7 @@
             },
             {
               "name": "QGIS",
-              "logo": "/skills/3d/qgis.webp",
+              "logo": "/skills/3d/app-qgis.webp",
               "experience": "QGIS is my dependable open-source workbench for checking layers, building maps, and sharing repeatable spatial workflows.",
               "tasks": [
                 "spatial analysis",
@@ -334,7 +334,7 @@
             },
             {
               "name": "ArcGIS Pro",
-              "logo": "/skills/3d/arcgis.webp",
+              "logo": "/skills/3d/app-arcgis.webp",
               "experience": "I use ArcGIS Pro for structured GIS projects, geoprocessing, and polished spatial outputs.",
               "tasks": [
                 "geoprocessing",
@@ -346,7 +346,7 @@
             },
             {
               "name": "ERDAS IMAGINE",
-              "logo": "/skills/3d/erdas.webp",
+              "logo": "/skills/3d/app-erdas.webp",
               "experience": "ERDAS is useful in my remote-sensing workflow for inspecting, correcting, and classifying imagery.",
               "tasks": [
                 "image preprocessing",
@@ -358,7 +358,7 @@
             },
             {
               "name": "ENVI",
-              "logo": "/skills/3d/envi.webp",
+              "logo": "/skills/3d/app-envi.webp",
               "experience": "I use ENVI when a task needs focused spectral and remote-sensing image analysis.",
               "tasks": [
                 "spectral analysis",
@@ -375,7 +375,7 @@
           "tools": [
             {
               "name": "Pix4D Mapper",
-              "logo": "/skills/3d/pix4d.webp",
+              "logo": "/skills/3d/app-pix4d.webp",
               "experience": "Pix4D helps me turn overlapping UAV images into orthomosaics, surface models, and survey-ready outputs.",
               "tasks": ["UAV photogrammetry", "orthomosaics", "surface models"],
               "invertDark": true,
@@ -383,7 +383,7 @@
             },
             {
               "name": "FARO Scene",
-              "logo": "/skills/3d/scene.webp",
+              "logo": "/skills/3d/app-scene.webp",
               "experience": "I use FARO Scene to register, inspect, and prepare terrestrial laser-scanner data.",
               "tasks": [
                 "scan registration",
@@ -395,7 +395,7 @@
             },
             {
               "name": "CloudCompare",
-              "logo": "/skills/3d/cloudcompare.webp",
+              "logo": "/skills/3d/app-cloudcompare.webp",
               "experience": "CloudCompare is my practical choice for cleaning, comparing, and measuring large point clouds.",
               "tasks": [
                 "point-cloud cleaning",
@@ -412,7 +412,7 @@
           "tools": [
             {
               "name": "AutoCAD 3D",
-              "logo": "/skills/3d/autocad.webp",
+              "logo": "/skills/3d/app-autocad.webp",
               "experience": "My civil-engineering training began with AutoCAD for technical drawings and three-dimensional design work.",
               "tasks": ["technical drafting", "3D modelling", "civil drawings"],
               "invertDark": true,
@@ -420,7 +420,7 @@
             },
             {
               "name": "Revit",
-              "logo": "/skills/3d/revit.webp",
+              "logo": "/skills/3d/app-revit.webp",
               "experience": "I have used Revit to understand BIM-based building models and coordinated design documentation.",
               "tasks": [
                 "BIM modelling",
@@ -432,7 +432,7 @@
             },
             {
               "name": "STAAD.Pro",
-              "logo": "/skills/3d/stadd.webp",
+              "logo": "/skills/3d/app-stadd.webp",
               "experience": "STAAD.Pro formed part of my civil-engineering toolkit for learning structural analysis and design checks.",
               "tasks": [
                 "structural analysis",

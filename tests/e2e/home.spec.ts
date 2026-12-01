@@ -13,7 +13,7 @@ test.describe("home page", () => {
     await expect(page.locator("body")).not.toContainText("Akash Kumar Pandey");
   });
 
-  test("places along the way: Next place moves to another city with its photos", async ({
+  test("places along the way: picking a place moves to another city with its photos", async ({
     page,
   }) => {
     const section = page.locator("section", {
@@ -30,7 +30,7 @@ test.describe("home page", () => {
     const firstCity = (await cityHeading.textContent())?.trim() ?? "";
     await expect(section.locator(".place-moments img").first()).toBeVisible();
 
-    await section.getByRole("button", { name: "Next place" }).click();
+    await section.locator(".place-dot").nth(1).click();
 
     await expect(cityHeading).not.toHaveText(firstCity);
     await expect(section.locator(".place-moments img").first()).toBeVisible();

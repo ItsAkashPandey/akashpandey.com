@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#1a754c"/>
-  <path fill="#fff" fill-rule="evenodd" d="M32 9 53 53H11Z M20.07 34h23.86l1.24 2.6H18.83Z M32 41l6.5 12h-13Z"/>
-  <circle cx="49" cy="15.5" r="4.6" fill="#f4c27a"/>
+  <defs>
+    <linearGradient id="tail" x1="4" y1="44" x2="58" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4c27a" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#f4c27a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f4c27a"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#2a9a68"/>
+      <stop offset="1" stop-color="#145c3c"/>
+    </radialGradient>
+  </defs>
+  <path d="M6.5 41.5C2 31 30 13.5 51.5 15.6" fill="none" stroke="#f4c27a" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="21" fill="url(#planet)"/>
+  <path fill="#fff" fill-rule="evenodd" d="M32 17.5 44.5 44h-25Z M24.9 32.5h14.2l.75 1.6H24.15Z M32 37l3.9 7h-7.8Z"/>
+  <path d="M5 44.5C14 58 48 46 57 22" fill="none" stroke="url(#tail)" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="57" cy="22" r="5" fill="#f4c27a"/>
 </svg>

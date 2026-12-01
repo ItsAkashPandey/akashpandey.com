@@ -5,6 +5,8 @@ import {
   Color,
   Float32BufferAttribute,
   Group,
+  Line,
+  LineBasicMaterial,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -52,6 +54,8 @@ type Options = {
   onSelect: (id: string) => void;
   /** Fires once the user drags, so the page can stop pointing at the tour. */
   onDrag?: () => void;
+  /** Turn slowly on its own while nobody is dragging it. */
+  spin?: boolean;
 };
 
 export type GlobeScene = {
@@ -60,6 +64,8 @@ export type GlobeScene = {
   setTheme: (theme: GlobeTheme) => void;
   setActive: (active: boolean) => void;
   resize: (width: number, height: number) => void;
+  /** Multiplies the zoom (1 shows the whole globe), within its limits. */
+  zoomBy: (factor: number) => number;
   dispose: () => void;
 };
 
@@ -70,8 +76,15 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const VIEW_LAT_OFFSET = 7 * DEG;
 const TILT_MIN = -40 * DEG;
 const TILT_MAX = 70 * DEG;
-/** Camera distance from the centre of the globe. No zoom: the whole sphere always shows. */
-const DISTANCE = 4.35;
+/** Camera distance at zoom 1, far enough that the comet's orbit fits. */
+const DISTANCE = 4.85;
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 2.4;
+/** The comet's orbit: a tilted ellipse just outside the globe. */
+const ORBIT_RX = 1.2;
+const ORBIT_RY = 1.2;
+const ORBIT_TILT = 72 * (Math.PI / 180);
+const ORBIT_ROLL = -18 * (Math.PI / 180);
 const ARC_RADIUS = 0.0032;
 
 function toVector(longitude: number, latitude: number, radius = 1) {
@@ -136,7 +149,7 @@ function shortestTurn(from: number, to: number) {
 }
 
 export function createGlobeScene(options: Options): GlobeScene | null {
-  const { canvas, markers, reducedMotion } = options;
+  const { canvas, markers, reducedMotion, spin = false } = options;
 
   let renderer: WebGLRenderer;
   try {
@@ -158,6 +171,73 @@ export function createGlobeScene(options: Options): GlobeScene | null {
 
   const globe = new Group();
   scene.add(globe);
+
+  // A comet on a tilted orbit around the globe, the site mark's motif. It
+  // sits in the scene, not on the globe, so dragging turns the earth under
+  // it; the sphere hides the half of the orbit behind it.
+  const orbit = new Group();
+  orbit.rotation.set(ORBIT_TILT, 0, ORBIT_ROLL);
+  scene.add(orbit);
+  const orbitPoints: number[] = [];
+  for (let i = 0; i <= 160; i++) {
+    const a = (i / 160) * Math.PI * 2;
+    orbitPoints.push(Math.cos(a) * ORBIT_RX, Math.sin(a) * ORBIT_RY, 0);
+  }
+  const orbitGeometry = new BufferGeometry();
+  orbitGeometry.setAttribute(
+    "position",
+    new Float32BufferAttribute(orbitPoints, 3),
+  );
+  const orbitMaterial = new LineBasicMaterial({
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  });
+  orbit.add(new Line(orbitGeometry, orbitMaterial));
+  const TRAIL = 28;
+  const trailGeometry = new BufferGeometry();
+  trailGeometry.setAttribute(
+    "position",
+    new Float32BufferAttribute(new Array(TRAIL * 3).fill(0), 3),
+  );
+  trailGeometry.setAttribute(
+    "aFade",
+    new Float32BufferAttribute(
+      Array.from({ length: TRAIL }, (_, i) => i / (TRAIL - 1)),
+      1,
+    ),
+  );
+  const trailMaterial = new ShaderMaterial({
+    uniforms: { uColor: { value: new Color() } },
+    vertexShader: `attribute float aFade; varying float vFade;
+      void main() { vFade = aFade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uColor; varying float vFade;
+      void main() { gl_FragColor = vec4(uColor, vFade * vFade * 0.95); }`,
+    transparent: true,
+    depthWrite: false,
+  });
+  orbit.add(new Line(trailGeometry, trailMaterial));
+  const cometMaterial = new MeshBasicMaterial({ transparent: true });
+  const comet = new Mesh(new SphereGeometry(0.026, 16, 12), cometMaterial);
+  orbit.add(comet);
+  let cometAngle = 0.9;
+  function placeComet() {
+    comet.position.set(
+      Math.cos(cometAngle) * ORBIT_RX,
+      Math.sin(cometAngle) * ORBIT_RY,
+      0,
+    );
+    const positions = trailGeometry.getAttribute("position");
+    for (let i = 0; i < TRAIL; i++) {
+      const a = cometAngle - (1 - i / (TRAIL - 1)) * 0.9;
+      positions.setXYZ(i, Math.cos(a) * ORBIT_RX, Math.sin(a) * ORBIT_RY, 0);
+    }
+    positions.needsUpdate = true;
+  }
+  placeComet();
+
+  let zoom = 1;
+  let zoomTarget = 1;
 
   // CSS colours are sRGB; three.js would otherwise read HSL as linear.
   const color = (hsl: [number, number, number]) =>
@@ -357,6 +437,9 @@ export function createGlobeScene(options: Options): GlobeScene | null {
   let selectedAt = 0;
 
   function setTheme(theme: GlobeTheme) {
+    orbitMaterial.color.copy(color(theme.arc));
+    trailMaterial.uniforms.uColor.value.copy(color(theme.pulse));
+    cometMaterial.color.copy(color(theme.pulse));
     sphereMaterial.uniforms.uFill.value.copy(color(theme.fill));
     sphereMaterial.uniforms.uEdge.value.copy(color(theme.edge));
     dotsMaterial.uniforms.uColor.value.copy(color(theme.land));
@@ -438,7 +521,8 @@ export function createGlobeScene(options: Options): GlobeScene | null {
   /** Radians per pixel dragged, so the surface keeps up with the pointer. */
   const turnPerPixel = () => {
     const height = canvas.clientHeight || 1;
-    const halfHeight = Math.tan((camera.fov * DEG) / 2) * DISTANCE;
+    const halfHeight =
+      Math.tan((camera.fov * DEG) / 2) * (camera.position.z - 1);
     return halfHeight / (height / 2);
   };
 
@@ -614,9 +698,24 @@ export function createGlobeScene(options: Options): GlobeScene | null {
     }
 
 
-    // A slow sway so the globe never looks frozen.
+    // Idle: a slow turn (when asked for) and a slow sway, so the globe
+    // never looks frozen, and a breath of scale like a thinking orb.
+    const idle = !dragging && !easing && Math.abs(velocity.y) < 0.002;
+    if (spin && idle && !reducedMotion) rotation.y += dt * 0.07;
     const sway = reducedMotion ? 0 : Math.sin(clock * 0.22) * 0.035;
     globe.rotation.set(rotation.x, rotation.y + sway, 0);
+    if (!reducedMotion) {
+      globe.scale.setScalar(1 + Math.sin(clock * 0.95) * 0.012);
+      cometAngle += dt * 0.32;
+      placeComet();
+    }
+    if (Math.abs(zoomTarget - zoom) > 0.0005) {
+      zoom += (zoomTarget - zoom) * (1 - Math.exp(-dt * 7));
+      moving = true;
+    } else {
+      zoom = zoomTarget;
+    }
+    camera.position.z = DISTANCE / zoom;
 
     let drawing = false;
     if (drawStartedAt !== null) {
@@ -682,6 +781,26 @@ export function createGlobeScene(options: Options): GlobeScene | null {
     requestRender();
   }
 
+  function zoomBy(factor: number) {
+    zoomTarget = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomTarget * factor));
+    if (reducedMotion) zoom = zoomTarget;
+    requestRender();
+    return zoomTarget;
+  }
+
+  // Ctrl + wheel (and a trackpad pinch, which arrives as one) zooms; a plain
+  // wheel keeps scrolling the page.
+  function onWheel(event: WheelEvent) {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoomBy(Math.exp(-event.deltaY * 0.004));
+  }
+  function onDoubleClick() {
+    zoomBy(zoomTarget > 1.4 ? 1 / zoomTarget : 1.9);
+  }
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  canvas.addEventListener("dblclick", onDoubleClick);
+
   setTheme(options.theme);
   focus(home.id, true);
 
@@ -691,6 +810,7 @@ export function createGlobeScene(options: Options): GlobeScene | null {
     setTheme,
     setActive,
     resize,
+    zoomBy,
     dispose() {
       setActive(false);
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -698,6 +818,8 @@ export function createGlobeScene(options: Options): GlobeScene | null {
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("wheel", onWheel);
+      canvas.removeEventListener("dblclick", onDoubleClick);
       scene.traverse((object) => {
         const mesh = object as Mesh;
         mesh.geometry?.dispose();

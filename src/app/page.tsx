@@ -6,6 +6,7 @@ import KasiDemo from "@/components/home/KasiDemo";
 import PublicationsShowcase from "@/components/home/PublicationsShowcase";
 import RecentActivities from "@/components/home/RecentActivities";
 import ToolsBento from "@/components/home/ToolsBento";
+import ContourBand from "@/components/fx/ContourBand";
 import Path from "@/components/Path";
 import SectionLink from "@/components/SectionLink";
 import Socials from "@/components/Socials";
@@ -132,19 +133,24 @@ export default function Home() {
         <HeroPortraits
           photos={getPhotos(portraits)}
           name={introduction.name}
-          now={introduction.now}
         />
       </section>
 
       {/* ------------------------------------------- experience, education */}
-      <div id="experience" className="scroll-mt-24 py-16 sm:py-24">
+      <ContourBand seed={2} />
+      <section
+        id="experience"
+        aria-labelledby="path-heading"
+        className="scroll-mt-24 py-12 sm:py-16"
+      >
         <Path />
-      </div>
+      </section>
 
       {/* ---------------------------------------------------- publications */}
+      <ContourBand seed={3} />
       <section
         aria-labelledby="papers-heading"
-        className="flex flex-col gap-10 py-16 sm:py-24"
+        className="flex flex-col gap-10 py-10 sm:py-14"
       >
         <div className="section-heading">
           <h2 id="papers-heading" className="section-title">
@@ -156,9 +162,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- activities */}
+      <ContourBand seed={4} />
       <section
         aria-labelledby="activities-heading"
-        className="flex flex-col gap-10 py-16 sm:py-24"
+        className="flex flex-col gap-10 py-10 sm:py-14"
       >
         <div className="section-heading">
           <h2 id="activities-heading" className="section-title">
@@ -170,9 +177,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ tools */}
+      <ContourBand seed={5} />
       <section
         aria-labelledby="tools-heading"
-        className="flex flex-col gap-10 py-16 sm:py-24"
+        className="flex flex-col gap-10 py-10 sm:py-14"
       >
         <div className="section-heading">
           <h2 id="tools-heading" className="section-title">
@@ -184,9 +192,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------- Kasi */}
+      <ContourBand seed={6} />
       <section
         aria-labelledby="kasi-heading"
-        className="flex flex-col gap-10 py-16 sm:py-24"
+        className="flex flex-col gap-10 py-10 sm:py-14"
       >
         <h2 id="kasi-heading" className="section-title">
           ask kasi
@@ -195,9 +204,10 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------ globe */}
+      <ContourBand seed={7} />
       <section
         aria-labelledby="places-heading"
-        className="flex flex-col gap-10 py-16 sm:py-24"
+        className="flex flex-col gap-10 py-10 sm:py-14"
       >
         <div className="section-heading">
           <h2 id="places-heading" className="section-title">

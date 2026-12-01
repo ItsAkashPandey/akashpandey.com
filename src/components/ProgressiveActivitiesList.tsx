@@ -309,7 +309,7 @@ export default function ProgressiveActivitiesList({
       <div
         role="search"
         aria-label="Filter activities"
-        className="flex flex-col gap-4 lg:sticky lg:top-24"
+        className="filter-panel lg:sticky lg:top-24"
       >
         <p className="sr-only" aria-live="polite">
           {filteredActivities.length}{" "}
@@ -333,9 +333,9 @@ export default function ProgressiveActivitiesList({
           />
         </div>
 
-        <fieldset className="flex flex-col gap-1">
-          <legend className="sr-only">Focus</legend>
-          <div className="grid grid-cols-3 gap-1 rounded-[12px] bg-foreground/[0.04] p-1 lg:grid-cols-1 lg:bg-transparent lg:p-0">
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="filter-label">Show</legend>
+          <div className="grid grid-cols-3 gap-1 lg:grid-cols-1">
             {(Object.keys(focusOptions) as Focus[]).map((focus) => {
               const option = focusOptions[focus];
               const selected = filters.focus === focus;
@@ -345,13 +345,9 @@ export default function ProgressiveActivitiesList({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => updateFilters({ focus })}
-                  className={cn(
-                    "press h-9 rounded-[9px] px-3 text-left text-[13px] font-medium transition-[background-color,color,box-shadow]",
-                    selected
-                      ? "bg-card text-foreground shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),0_1px_2px_rgb(10_14_22/0.06)]"
-                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]",
-                  )}
+                  className="filter-option press"
                 >
+                  <span className="filter-option__dot" aria-hidden />
                   <span className="hidden lg:inline">{option.label}</span>
                   <span className="lg:hidden">{option.short}</span>
                 </button>

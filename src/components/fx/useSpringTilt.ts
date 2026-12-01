@@ -81,6 +81,14 @@ export function useSpringTilt(
     };
 
     const onMove = (event: PointerEvent) => {
+      // While a button is held (a card being dragged) the stage levels out,
+      // so the tilt never fights the drag.
+      if (event.buttons) {
+        tx = 0;
+        ty = 0;
+        kick();
+        return;
+      }
       const r = target.getBoundingClientRect();
       tx = ((event.clientX - r.left) / r.width - 0.5) * 2 * max;
       ty = -((event.clientY - r.top) / r.height - 0.5) * 2 * max;

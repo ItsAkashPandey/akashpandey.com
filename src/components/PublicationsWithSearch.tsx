@@ -114,16 +114,6 @@ const typeStyles = {
   }
 >;
 
-const statusStyles = {
-  Published: { Icon: CheckCircle2, className: "text-tone-green" },
-  Accepted: { Icon: CheckCircle2, className: "text-tone-teal" },
-  "Under Review": { Icon: Clock3, className: "text-tone-sky" },
-  "In Preparation": { Icon: Hourglass, className: "text-tone-amber" },
-} satisfies Record<
-  Publication["status"],
-  { Icon: typeof CheckCircle2; className: string }
->;
-
 export default function PublicationsWithSearch({
   publications,
 }: {
@@ -224,7 +214,7 @@ export default function PublicationsWithSearch({
       <div
         role="search"
         aria-label="Filter publications"
-        className="flex flex-col gap-4 lg:sticky lg:top-24"
+        className="filter-panel lg:sticky lg:top-24"
       >
         <p className="sr-only" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "publication" : "publications"} shown
@@ -246,9 +236,9 @@ export default function PublicationsWithSearch({
           />
         </div>
 
-        <fieldset>
-          <legend className="sr-only">Format</legend>
-          <div className="flex flex-wrap gap-1 lg:flex-col">
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="filter-label">Format</legend>
+          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
             {formatOptions.map((type) => {
               const label = type === "all" ? "All formats" : typeStyles[type].label;
               const selected = filters.type === type;
@@ -258,13 +248,9 @@ export default function PublicationsWithSearch({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => updateFilters({ type })}
-                  className={cn(
-                    "press h-9 rounded-[9px] px-3 text-left text-[13px] font-medium transition-[background-color,color,box-shadow]",
-                    selected
-                      ? "bg-card text-foreground shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),0_1px_2px_rgb(10_14_22/0.06)]"
-                      : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04]",
-                  )}
+                  className="filter-option press"
                 >
+                  <span className="filter-option__dot" aria-hidden />
                   {label}
                 </button>
               );
@@ -359,9 +345,6 @@ function PublicationCard({
   query: string;
 }) {
   const typeConfig = typeStyles[publication.type];
-  const statusConfig = statusStyles[publication.status];
-  const TypeIcon = typeConfig.Icon;
-  const StatusIcon = statusConfig.Icon;
   const venue = publicationVenue(publication);
   const logo =
     publication.journalLogo ||
@@ -379,16 +362,14 @@ function PublicationCard({
       )}
     >
       <div className="flex min-w-0 flex-col gap-3.5">
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-          <span className="text-muted-foreground font-mono">
+        <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px]">
+          <span className="text-foreground/80 font-mono tabular-nums">
             <HighlightText text={publication.year} query={query} />
           </span>
-          <span className={cn("inline-flex items-center gap-1.5 font-medium", typeConfig.ink)}>
-            <TypeIcon className="size-3.5" aria-hidden />
+          <span>
             <HighlightText text={publication.type} query={query} />
           </span>
-          <span className={cn("inline-flex items-center gap-1.5 font-medium", statusConfig.className)}>
-            <StatusIcon className="size-3.5" aria-hidden />
+          <span>
             <HighlightText text={publication.status} query={query} />
           </span>
         </p>

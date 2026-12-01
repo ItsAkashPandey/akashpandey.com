@@ -12,7 +12,8 @@ import { rehypeMark } from "@/lib/rehype-mark";
 import type { Activity, IconLink } from "@/lib/schemas";
 import { getHighlightTerms } from "@/lib/search";
 import { cn } from "@/lib/utils";
-import { Calendar, Linkedin, MapPin, Search, Users } from "lucide-react";
+import { Calendar, MapPin, Search, Users } from "lucide-react";
+import { FaLinkedinIn } from "react-icons/fa6";
 import Link from "next/link";
 import { Fragment, ViewTransition } from "react";
 import Markdown from "react-markdown";
@@ -193,7 +194,7 @@ function CollaboratorList({ text, query }: { text: string; query: string }) {
                 >
                   {name}
                   {collaborator.verified ? (
-                    <Linkedin className="text-tone-sky size-3" aria-hidden />
+                    <FaLinkedinIn className="text-muted-foreground size-3" aria-hidden />
                   ) : (
                     <Search
                       className="text-muted-foreground size-3"

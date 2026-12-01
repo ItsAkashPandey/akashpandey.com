@@ -4,7 +4,7 @@ import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import KasiMark from "@/components/KasiMark";
 import { useChatbot } from "@/contexts/ChatContext";
 import { cn } from "@/lib/utils";
-import { ArrowUp, MapPin, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowUp, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const QUESTION = "Where has Akash put up PhenoCams?";
@@ -29,9 +29,10 @@ type Beat = "rest" | "typing" | "sent" | "thinking" | "answering" | "done";
  * the orb thinks, the answer streams in and its links light up. The payoff
  * frame is the resting state, so anyone who never presses play still sees
  * the whole answer, and the payoff also holds the window's height, so nothing
- * below it moves while it plays. It plays once when it comes into view; the
- * button pauses, resumes or replays it. Every string is taken from the
- * activities on this site.
+ * below it moves while it plays. It runs on its own: it plays when it comes
+ * into view, waits while it is off screen, and plays again each time it
+ * comes back after finishing. Clicking the window opens the real Kasi. Every
+ * string is taken from the activities on this site.
  */
 export default function KasiDemo() {
   const { setIsOpen } = useChatbot();
@@ -40,7 +41,7 @@ export default function KasiDemo() {
   const [typed, setTyped] = useState(QUESTION.length);
   const [shown, setShown] = useState(ANSWER.length);
   const [running, setRunning] = useState(false);
-  const clock = useRef({ t: 0, last: 0, raf: 0, started: false });
+  const clock = useRef({ t: 0, last: 0, raf: 0, started: false, done: false });
 
   // One timeline in ms; the beat and the typed counts are pure functions of t.
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function KasiDemo() {
         setBeat("done");
         setShown(ANSWER.length);
         setRunning(false);
+        c.done = true;
         return;
       }
       c.raf = requestAnimationFrame(step);
@@ -83,24 +85,31 @@ export default function KasiDemo() {
     return () => cancelAnimationFrame(c.raf);
   }, [running]);
 
-  // Plays once, the first time a quarter of it is on screen. The check has
-  // slack because a crossing can be reported as 0.2999 for a 0.3 threshold,
-  // and then nothing would start it. With reduced motion it waits for the
-  // play button.
+  // Starts when a quarter of it is on screen (with slack: a crossing can be
+  // reported as 0.2999 for a 0.3 threshold). Off screen it waits; back on
+  // screen it carries on, or starts over if it had finished. Reduced motion
+  // keeps the finished answer and never plays.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let away = true;
     const io = new IntersectionObserver(
       ([entry]) => {
         const c = clock.current;
         if (!entry.isIntersecting) {
+          away = true;
           setRunning(false);
-        } else if (!c.started && !still && entry.intersectionRatio >= 0.25) {
-          c.started = true;
-          c.t = 0;
-          setRunning(true);
+          return;
         }
+        if (!away || entry.intersectionRatio < 0.25) return;
+        away = false;
+        if (!c.started || c.done) {
+          c.t = 0;
+          c.done = false;
+        }
+        c.started = true;
+        setRunning(true);
       },
       { threshold: [0, 0.3, 0.6, 0.9] },
     );
@@ -108,22 +117,6 @@ export default function KasiDemo() {
     return () => io.disconnect();
   }, []);
 
-  const control = () => {
-    const c = clock.current;
-    c.started = true;
-    if (running) setRunning(false);
-    else {
-      if (beat === "done") c.t = 0;
-      setRunning(true);
-    }
-  };
-
-  const ControlIcon = running ? Pause : beat === "done" ? RotateCcw : Play;
-  const controlLabel = running
-    ? "Pause the demo"
-    : beat === "done"
-      ? "Replay the demo"
-      : "Resume the demo";
   const answerVisible = beat === "answering" || beat === "done";
   const questionSent = beat !== "rest" && beat !== "typing";
 
@@ -161,9 +154,15 @@ export default function KasiDemo() {
       ref={rootRef}
       className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end lg:gap-12"
     >
-      <div className="kasi-stage relative overflow-hidden rounded-[28px] bg-[hsl(var(--accent-ink)/0.08)] px-4 pt-8 sm:px-10 sm:pt-12">
+      {/* Pointer shortcut only; the "Ask Kasi yourself" button is the
+          keyboard and screen-reader path. */}
+      <div
+        onClick={() => setIsOpen(true)}
+        aria-hidden
+        className="kasi-stage group relative block w-full cursor-pointer overflow-hidden rounded-[28px] bg-[hsl(var(--accent-ink)/0.08)] px-4 pt-8 text-left sm:px-10 sm:pt-12"
+      >
         {/* The window fills the stage and runs off its bottom edge. */}
-        <div className="bg-card relative -mb-px overflow-hidden rounded-t-[20px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-3)]">
+        <div className="bg-card relative -mb-px overflow-hidden rounded-t-[20px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12),var(--e-3)] transition-transform duration-300 ease-[var(--ease)] group-hover:-translate-y-1">
           <div className="flex items-center gap-3 px-5 py-3.5 shadow-[inset_0_-0.5px_0_hsl(var(--foreground)/0.12)]">
             <KasiMark size="sm" />
             <div className="flex flex-col leading-tight">
@@ -239,14 +238,6 @@ export default function KasiDemo() {
             className="press bg-primary text-primary-foreground inline-flex h-12 items-center gap-2 rounded-[12px] px-[22px] text-base font-medium shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(10_14_22/0.14)]"
           >
             Ask Kasi yourself
-          </button>
-          <button
-            type="button"
-            onClick={control}
-            className="press text-muted-foreground hover:text-foreground inline-flex h-11 items-center gap-2 rounded-[10px] px-3 text-sm"
-          >
-            <ControlIcon className="size-3.5" aria-hidden />
-            {controlLabel}
           </button>
         </div>
         <p className="sr-only" aria-live="polite">

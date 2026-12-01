@@ -13,14 +13,11 @@ const sizeClasses = {
 };
 
 /**
- * A PhenoCam framing a shoot: camera registration corners closing on a leaf.
- *
- * Two marks came before this. A blue gradient speech bubble with an AI sparkle
- * on it — the stock chatbot badge, in a blue the site uses nowhere else — and
- * then a pair of contour rings, which was on-theme but read as abstract
- * decoration rather than as a thing. This one is literally the work: a camera
- * pointed at a growing plant, which is what the whole site is about, and it is
- * legible at 20px.
+ * Kasi's mark, from the same family as the site mark: a small planet with a
+ * shoot on its face and a comet on its orbit. Drawn in currentColor so it
+ * sits in ink, in the accent, or in white on the primary button; only the
+ * comet keeps the warm accent, and it breathes while Kasi is open (held
+ * still under reduced motion).
  */
 export default function KasiMark({
   active = true,
@@ -32,11 +29,11 @@ export default function KasiMark({
       aria-hidden
       data-active={active ? "true" : "false"}
       className={cn(
-        "relative grid shrink-0 place-items-center transition-colors duration-300",
+        "kasi-mark relative grid shrink-0 place-items-center transition-colors duration-300",
         sizeClasses[size],
         active
           ? "text-[hsl(var(--accent-ink))]"
-          : "text-muted-foreground opacity-70",
+          : "text-muted-foreground opacity-80",
         className,
       )}
     >
@@ -44,28 +41,50 @@ export default function KasiMark({
         viewBox="0 0 32 32"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="size-full"
+        className="size-full overflow-visible"
       >
-        {/* Registration corners — the frame the camera holds on the canopy. */}
-        <path d="M4 10.6V6.4A2.4 2.4 0 0 1 6.4 4h4.2" />
-        <path d="M21.4 4h4.2A2.4 2.4 0 0 1 28 6.4v4.2" />
-        <path d="M28 21.4v4.2a2.4 2.4 0 0 1-2.4 2.4h-4.2" />
-        <path d="M10.6 28H6.4A2.4 2.4 0 0 1 4 25.6v-4.2" />
-
-        {/* The shoot it is watching. */}
-        <path d="M16 23.4v-8" />
+        {/* The far side of the orbit, behind the planet. */}
         <path
-          d="M16 16.2c-.5-2.9-2.4-4.5-5.3-4.8-.2 3 1.6 5.1 5.3 4.8Z"
+          d="M4.2 20.6C2.4 14.6 15 7.6 25.6 8.2"
+          strokeWidth="1.4"
+          strokeOpacity=".35"
+        />
+        <circle
+          cx="16"
+          cy="16"
+          r="9.6"
+          strokeWidth="1.6"
           fill="currentColor"
-          fillOpacity=".14"
+          fillOpacity=".12"
+        />
+        {/* The shoot on the planet's face. */}
+        <path d="M16 22.2v-6.4" strokeWidth="1.5" />
+        <path
+          d="M16 16.4c-.4-2.3-1.9-3.6-4.2-3.8-.2 2.4 1.3 4.1 4.2 3.8Z"
+          strokeWidth="1.3"
+          fill="currentColor"
+          fillOpacity=".22"
         />
         <path
-          d="M16 14.6c.5-3.2 2.6-5 5.9-5.4.2 3.3-1.8 5.7-5.9 5.4Z"
+          d="M16 15.1c.4-2.5 2.1-4 4.7-4.3.2 2.6-1.4 4.5-4.7 4.3Z"
+          strokeWidth="1.3"
           fill="currentColor"
-          fillOpacity=".14"
+          fillOpacity=".22"
+        />
+        {/* The near side of the orbit and the comet riding it. */}
+        <path
+          d="M3.6 22.2C8.4 28.8 24 23.6 28.4 11.6"
+          strokeWidth="1.6"
+        />
+        <circle
+          className="kasi-mark__comet"
+          cx="28.4"
+          cy="11.6"
+          r="2.6"
+          stroke="none"
+          fill="hsl(var(--accent-warm))"
         />
       </svg>
     </span>

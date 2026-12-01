@@ -10,7 +10,13 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
     <span className="flex w-full min-w-0 items-center justify-start gap-3">
       <KasiMark active size={compact ? "md" : "lg"} />
       <span className="flex min-w-0 flex-col items-start">
-        <span className="truncate text-sm leading-tight font-semibold">
+        <span
+          className={
+            compact
+              ? "truncate text-sm leading-tight font-semibold"
+              : "headline truncate text-xl leading-none"
+          }
+        >
           {compact ? "Ask Kasi" : "Kasi"}
         </span>
         <span className="text-muted-foreground mt-1 truncate text-xs leading-none">

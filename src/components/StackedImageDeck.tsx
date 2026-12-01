@@ -96,6 +96,9 @@ function DeckPhoto({
   imageClassName,
 }: Omit<CardChrome, "showImage" | "label" | "counter">) {
   const [loaded, setLoaded] = useState(() => isPhotoLoaded(photo));
+  // A photo already decoded for another card shows at once; only the first
+  // arrival fades in, so a swipe never waits on a fade.
+  const [cached] = useState(() => isPhotoLoaded(photo));
   const attributes = photoAttributes(photo, {
     sizes,
     width: imageWidth,
@@ -141,7 +144,8 @@ function DeckPhoto({
       draggable={false}
       onLoad={onLoad}
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-500 ease-out select-none",
+        "pointer-events-none absolute inset-0 h-full w-full select-none",
+        !cached && "transition-opacity duration-500 ease-out",
         fit === "cover" ? "object-cover" : "object-contain",
         loaded ? "opacity-100" : "opacity-0",
         imageClassName,
@@ -175,7 +179,7 @@ function CardFace({ photo, showImage, label, counter, ...rest }: CardChrome) {
 }
 
 const CARD_BASE =
-  "absolute inset-0 origin-bottom overflow-hidden rounded-[18px] bg-muted [grid-area:1/1]";
+  "absolute inset-0 origin-bottom overflow-hidden rounded-[18px] bg-muted [grid-area:1/1] will-change-transform [contain:paint]";
 
 /**
  * The card behind the front one. Static, never grabbable, and unaware of any
@@ -392,10 +396,9 @@ export default function StackedImageDeck({
       height: imageHeight,
       quality,
     };
-    const neighbours = [
-      photos[wrapDeckIndex(frontIndex + 1, photos.length)],
-      photos[wrapDeckIndex(frontIndex - 1, photos.length)],
-    ];
+    const neighbours = [1, -1, 2, -2]
+      .slice(0, Math.min(4, photos.length - 1))
+      .map((step) => photos[wrapDeckIndex(frontIndex + step, photos.length)]);
     const run = () => {
       for (const photo of neighbours) void preloadPhoto(photo, rendering);
     };

@@ -152,16 +152,7 @@ export default async function PublicationPage({ params }: Params) {
         <header className="flex max-w-4xl flex-col gap-5">
           <p className="flex flex-wrap items-center gap-2">
             <span className="chip">{publication.type}</span>
-            <span
-              className={
-                publication.status === "Published" ||
-                publication.status === "Accepted"
-                  ? "chip chip-accent"
-                  : "chip"
-              }
-            >
-              {publication.status}
-            </span>
+            <span className="chip">{publication.status}</span>
             <span className="mono-label ml-1">{publication.year}</span>
           </p>
           <h1 className="headline text-[clamp(1.9rem,1.1rem+2.6vw,3.1rem)] leading-[1.1] text-balance">

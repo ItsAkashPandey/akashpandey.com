@@ -3,7 +3,7 @@ import { socialSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import type { IconType } from "react-icons";
 import { FaLinkedinIn } from "react-icons/fa6";
-import { HiOutlineEnvelope } from "react-icons/hi2";
+import { HiEnvelope } from "react-icons/hi2";
 import {
   SiGithub,
   SiGooglescholar,
@@ -17,7 +17,7 @@ const iconMap: Record<string, IconType> = {
   ORCID: SiOrcid,
   ResearchGate: SiResearchgate,
   "Google Scholar": SiGooglescholar,
-  Email: HiOutlineEnvelope,
+  Email: HiEnvelope,
 };
 
 /**

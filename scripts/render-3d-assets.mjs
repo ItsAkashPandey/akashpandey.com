@@ -35,6 +35,54 @@ const MIME = {
 
 // The skills page: instruments are modelled (scene.js `tools`), software is a
 // clay tile carrying the product's own mark from public/skills/<name>.webp.
+// Each product's tile in its own brand colour, with its mark in white on it.
+const BRAND = {
+  python: "#3776ab",
+  R: "#276dc3",
+  latex: "#00807f",
+  gee: "#1a73e8",
+  qgis: "#589632",
+  arcgis: "#2c7ac3",
+  erdas: "#0d3b5e",
+  envi: "#00539b",
+  pix4d: "#d9233f",
+  scene: "#0067b1",
+  cloudcompare: "#2f6f9f",
+  autocad: "#d7193f",
+  revit: "#1b6ac9",
+  stadd: "#008fd5",
+};
+
+/**
+ * The mark as white on transparent: dark parts of the source become solid
+ * white, light parts thin out, so inner detail survives the recolour.
+ */
+async function whiteMark(name) {
+  const { data, info } = await sharp(path.join(root, "public", "skills", `${name}.webp`))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let lo = 255;
+  let hi = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 40) continue;
+    const l = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    lo = Math.min(lo, l);
+    hi = Math.max(hi, l);
+  }
+  const span = Math.max(1, hi - lo);
+  const opaque = !(await sharp(path.join(root, "public", "skills", `${name}.webp`)).metadata()).hasAlpha;
+  for (let i = 0; i < data.length; i += 4) {
+    const l = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    const ink = 1 - ((l - lo) / span) * 0.85;
+    const alpha = opaque ? (l > hi - 8 ? 0 : 255) : data[i + 3];
+    data[i] = data[i + 1] = data[i + 2] = 255;
+    data[i + 3] = Math.round(alpha * Math.min(1, Math.max(0, ink)));
+  }
+  const png = await sharp(data, { raw: info }).png().toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
 const SOFTWARE = [
   "python",
   "R",
@@ -153,19 +201,29 @@ async function tools(page) {
   const dir = path.join(root, "public", "skills", "3d");
   await fs.mkdir(dir, { recursive: true });
   const instruments = await page.evaluate(() => Object.keys(window.S.tools));
+  const only = process.env.ONLY;
   const jobs = [
-    ...instruments.map((name) => ({ name, kind: "model" })),
-    ...SOFTWARE.map((name) => ({ name, kind: "tile" })),
+    ...(only === "software" ? [] : instruments.map((name) => ({ name, kind: "model" }))),
+    ...(only === "instruments"
+      ? []
+      : await Promise.all(
+          SOFTWARE.map(async (name) => ({
+            name,
+            kind: "tile",
+            mark: await whiteMark(name),
+            tile: parseInt(BRAND[name].slice(1), 16),
+          })),
+        )),
   ];
   for (const job of jobs) {
-    const png = await page.evaluate(async ({ name, kind }) => {
+    const png = await page.evaluate(async ({ name, kind, mark, tile }) => {
       const { stage, tools, logoTile, fit } = window.S;
       document.body.innerHTML = "";
       const { renderer, scene, camera } = stage([640, 640]);
       const model = fit(
         kind === "model"
           ? tools[name]()
-          : await logoTile(`/public/skills/${name}.webp`),
+          : await logoTile(mark, { tile }),
         1,
       );
       model.rotation.y = -0.5;
@@ -178,7 +236,9 @@ async function tools(page) {
     }, job);
     await sharp(await square(png, 240, 8))
       .webp({ quality: 88, alphaQuality: 92 })
-      .toFile(path.join(dir, `${job.name}.webp`));
+      .toFile(
+        path.join(dir, `${job.kind === "tile" ? "app-" : ""}${job.name}.webp`),
+      );
     console.log(`[3d] ${job.kind} ${job.name}`);
   }
 }

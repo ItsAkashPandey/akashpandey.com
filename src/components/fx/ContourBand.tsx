@@ -1,0 +1,184 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
+
+/**
+ * Contour lines, like an isoline map, drawn as a band between sections.
+ * They are present on load and move only for a reason: scrolling slides
+ * their phase (the terrain seems to pass under the page), and the pointer
+ * raises a soft hill where it hovers. They draw only while the band is on
+ * screen and hold still under reduced motion.
+ */
+const POINTS = 48;
+
+type Line = {
+  base: number;
+  a: [number, number, number];
+  f: [number, number, number];
+  p: [number, number, number];
+};
+
+function makeLines(count: number, seed: number): Line[] {
+  const rand = (n: number) => {
+    const x = Math.sin(seed * 97.13 + n * 13.37) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return Array.from({ length: count }, (_, i) => ({
+    base: (i + 1) / (count + 1),
+    a: [0.08 + rand(i) * 0.06, 0.035 + rand(i + 9) * 0.03, 0.015],
+    f: [1.1 + rand(i + 3) * 0.6, 2.4 + rand(i + 5) * 1.1, 5.2 + rand(i + 7)],
+    p: [rand(i + 11) * 6.28, rand(i + 13) * 6.28, rand(i + 17) * 6.28],
+  }));
+}
+
+function linePath(
+  line: Line,
+  index: number,
+  count: number,
+  width: number,
+  height: number,
+  shift: number,
+  pointer: number | null,
+) {
+  let d = "";
+  for (let k = 0; k <= POINTS; k++) {
+    const u = k / POINTS;
+    const x = u * width;
+    const wave =
+      line.a[0] * Math.sin(line.f[0] * u * 6.28 + line.p[0] + shift * 1.6) +
+      line.a[1] * Math.sin(line.f[1] * u * 6.28 + line.p[1] - shift * 2.4) +
+      line.a[2] * Math.sin(line.f[2] * u * 6.28 + line.p[2] + shift * 3.1);
+    // A hill under the pointer, strongest on the middle lines.
+    const middle = 1 - Math.abs(index - (count - 1) / 2) / count;
+    const hill =
+      pointer === null
+        ? 0
+        : 0.22 * middle * Math.exp(-((u - pointer) ** 2) / 0.012);
+    const y = (line.base + wave - hill) * height;
+    d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return d;
+}
+
+export default function ContourBand({
+  lines = 7,
+  seed = 1,
+  className,
+}: {
+  lines?: number;
+  /** Different seeds give each band its own terrain. */
+  seed?: number;
+  className?: string;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const set = makeLines(lines, seed);
+    const paths = Array.from(svg.querySelectorAll("path"));
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let width = 0;
+    let height = 0;
+    let shift = 0;
+    let target = 0;
+    let pointer: number | null = null;
+    let pointerTarget: number | null = null;
+    let raf = 0;
+    let visible = false;
+
+    const draw = () => {
+      set.forEach((line, i) => {
+        paths[i]?.setAttribute(
+          "d",
+          linePath(line, i, set.length, width, height, shift, pointer),
+        );
+      });
+    };
+
+    const measure = () => {
+      const rect = svg.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const centre = rect.top + rect.height / 2;
+      // -1 when the band enters at the bottom, +1 when it leaves at the top.
+      target = 1 - (centre / window.innerHeight) * 2;
+    };
+
+    const tick = () => {
+      raf = 0;
+      shift += (target - shift) * 0.12;
+      if (pointerTarget === null) pointer = null;
+      else pointer = pointer === null ? pointerTarget : pointer + (pointerTarget - pointer) * 0.18;
+      draw();
+      const settling =
+        Math.abs(target - shift) > 0.0005 ||
+        (pointer !== null && pointerTarget !== null && Math.abs(pointerTarget - pointer) > 0.001);
+      if (settling && visible) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(tick);
+    };
+
+    measure();
+    shift = target;
+    draw();
+    if (still) return;
+
+    const onScroll = () => {
+      measure();
+      kick();
+    };
+    const onMove = (event: PointerEvent) => {
+      const rect = svg.getBoundingClientRect();
+      pointerTarget = (event.clientX - rect.left) / rect.width;
+      kick();
+    };
+    const onLeave = () => {
+      pointerTarget = null;
+      kick();
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) onScroll();
+    });
+    io.observe(svg);
+    const ro = new ResizeObserver(() => {
+      measure();
+      draw();
+    });
+    ro.observe(svg);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const host = (svg.parentElement ?? svg) as HTMLElement;
+    host.addEventListener("pointermove", onMove);
+    host.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+    };
+  }, [lines, seed]);
+
+  return (
+    <div aria-hidden className={cn("contour-band", className)}>
+      <svg ref={svgRef} className="size-full" preserveAspectRatio="none">
+        {Array.from({ length: lines }, (_, i) => (
+          <path
+            key={i}
+            className={
+              i === Math.floor(lines / 2)
+                ? "contour-band__line contour-band__line--accent"
+                : "contour-band__line"
+            }
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}

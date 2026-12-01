@@ -2,14 +2,13 @@
 /* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs */
 
 import ThinkingOrb from "@/components/fx/ThinkingOrb";
-import { buttonVariants } from "@/components/ui/Button";
 import type { GlobeData, GlobeStop } from "@/lib/globe-data";
 import type { Photo } from "@/lib/photo";
 import { photoSrcSet } from "@/lib/photo";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GlobeMarker, GlobeScene, GlobeTheme } from "./globe-scene";
 
 /** "28 26% 12%" from a CSS custom property, as numbers. */
@@ -57,13 +56,28 @@ export type PlaceMoment = {
   photo: Photo;
 };
 
+/** How long the tour stays on a city. */
+const TOUR_MS = 6000;
+/** After the visitor drags, picks or points, the tour waits this long. */
+const RESUME_MS = 9000;
+
+/**
+ * The globe with a comet on its orbit. In "tour" mode (home) it travels
+ * from city to city on its own, and the card beside it shows what happened
+ * there; dragging, choosing a dot or pointing at the card holds the tour,
+ * which picks up again a few seconds later. In "spin" mode (contact) it just
+ * turns slowly over home. Both zoom with the buttons, a double-click, or
+ * Ctrl + wheel / pinch on a trackpad.
+ */
 export default function PlacesGlobe({
   data,
-  moments,
+  moments = {},
+  mode = "tour",
 }: {
   data: GlobeData;
   /** Photos from the activities in each city, keyed by stop id. */
-  moments: Record<string, PlaceMoment[]>;
+  moments?: Record<string, PlaceMoment[]>;
+  mode?: "tour" | "spin";
 }) {
   const { stops } = data;
   const frameRef = useRef<HTMLDivElement>(null);
@@ -86,6 +100,11 @@ export default function PlacesGlobe({
   const stop = stops[index];
   const indexRef = useRef(index);
   indexRef.current = index;
+  const holdUntil = useRef(0);
+  const [onScreenState, setOnScreenState] = useState(false);
+  const hold = () => {
+    holdUntil.current = Date.now() + RESUME_MS;
+  };
 
   // Three.js only loads once the section is close to the screen, and only
   // draws while it is on screen.
@@ -114,13 +133,17 @@ export default function PlacesGlobe({
       scene = createGlobeScene({
         canvas,
         markers,
+        spin: mode === "spin",
+        onDrag: hold,
         theme: readTheme(),
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
           .matches,
         onHover: (id, x, y) => setHover(id ? { id, x, y } : null),
         onSelect: (id) => {
           const position = indexById.get(id);
-          if (position !== undefined) setIndex(position);
+          if (position === undefined) return;
+          hold();
+          setIndex(position);
         },
       });
       if (!scene) {
@@ -143,6 +166,7 @@ export default function PlacesGlobe({
       // (off, then on after a quick scroll); the last one is where it is now.
       const visible = new IntersectionObserver((entries) => {
         onScreen = entries[entries.length - 1].isIntersecting;
+        setOnScreenState(onScreen);
         setActive();
       });
       visible.observe(frame);
@@ -187,7 +211,19 @@ export default function PlacesGlobe({
       sceneRef.current = null;
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [indexById, markers, stops]);
+  }, [indexById, markers, stops, mode]);
+
+  // The tour: on to the next city every few seconds while the globe is on
+  // screen, unless the visitor is busy with it.
+  useEffect(() => {
+    if (mode !== "tour" || !ready || !onScreenState || stops.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (Date.now() < holdUntil.current || document.hidden) return;
+      setIndex((current) => (current + 1) % stops.length);
+    }, TOUR_MS);
+    return () => window.clearInterval(timer);
+  }, [mode, ready, onScreenState, stops.length]);
 
   // Selecting a stop, from the buttons or by clicking a dot, turns the globe.
   const firstFocus = useRef(true);
@@ -202,30 +238,100 @@ export default function PlacesGlobe({
     scene.focus(stops[index].id);
   }, [index, ready, stops]);
 
-  const step = useCallback(
-    (delta: number) =>
-      setIndex((current) => (current + delta + stops.length) % stops.length),
-    [stops.length],
-  );
 
   const hovered = hover ? stops[indexById.get(hover.id) ?? -1] : undefined;
   const shown = moments[stop.id] ?? [];
-  const previous = stops[(index - 1 + stops.length) % stops.length];
-  const next = stops[(index + 1) % stops.length];
   const mapHref = `/contact?city=${stop.id}#map`;
 
+  const zoom = (factor: number) => {
+    hold();
+    sceneRef.current?.zoomBy(factor);
+  };
+
+  const globeFrame = (
+    <div
+      ref={frameRef}
+      onPointerDown={hold}
+      className={cn(
+        "globe-frame relative isolate mx-auto aspect-square w-full",
+        mode === "tour" ? "max-w-[38rem]" : "max-w-[26rem]",
+      )}
+    >
+      <div
+        aria-hidden
+        className={cn(
+          "globe-placeholder absolute inset-[10%] rounded-full transition-opacity duration-700",
+          ready && !failed && "opacity-0",
+        )}
+      />
+      {!ready && !failed && (
+        <div className="text-muted-foreground absolute inset-0 grid place-items-center">
+          <span className="flex flex-col items-center gap-3 text-sm">
+            <ThinkingOrb variant="grid" size={64} className="text-foreground/70" />
+            Drawing the globe
+          </span>
+        </div>
+      )}
+      <div
+        ref={canvasHostRef}
+        data-globe-host
+        className={cn(
+          "relative size-full transition-opacity duration-700 [clip-path:circle(50%)]",
+          ready ? "opacity-100" : "opacity-0",
+        )}
+      />
+      {ready && !failed && (
+        <div className="absolute right-[6%] bottom-[6%] z-10 flex flex-col overflow-hidden rounded-[12px] glass">
+          <button
+            type="button"
+            onClick={() => zoom(1.35)}
+            aria-label="Zoom in"
+            className="press hit grid size-9 place-items-center"
+          >
+            <Plus className="size-4" aria-hidden />
+          </button>
+          <span aria-hidden className="bg-foreground/10 mx-2 h-px" />
+          <button
+            type="button"
+            onClick={() => zoom(1 / 1.35)}
+            aria-label="Zoom out"
+            className="press hit grid size-9 place-items-center"
+          >
+            <Minus className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
+      {hovered && hover && (
+        <div
+          className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[10px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
+          style={{ left: hover.x, top: hover.y }}
+        >
+          {hovered.city}
+        </div>
+      )}
+    </div>
+  );
+
+  if (mode === "spin") return globeFrame;
+
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
-      <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
-        <div aria-live="polite" className="flex min-h-[25rem] flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <h3 className="headline text-[2rem] leading-tight sm:text-[2.6rem]">
-              {stop.city}
-              {stop.country !== "India" && (
-                <span className="text-muted-foreground">, {stop.country}</span>
-              )}
-            </h3>
-          </div>
+    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+      <div
+        className="order-2 min-w-0 lg:order-1"
+        onPointerEnter={hold}
+        onFocusCapture={hold}
+      >
+        <div
+          key={stop.id}
+          aria-live="polite"
+          className="place-card flex flex-col gap-5"
+        >
+          <h3 className="headline text-[2.2rem] leading-none sm:text-[2.8rem]">
+            {stop.city}
+            {stop.country !== "India" && (
+              <span className="text-muted-foreground">, {stop.country}</span>
+            )}
+          </h3>
 
           {/* Each photo at its own shape, all at one height, nothing
               cropped: an item's share of the row follows its aspect ratio,
@@ -267,16 +373,16 @@ export default function PlacesGlobe({
             })}
           </ul>
 
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-3">
             {shown.slice(0, 3).map((moment) => (
-              <li key={moment.href} className="flex flex-col">
+              <li key={moment.href} className="flex flex-col gap-0.5">
                 <Link
                   href={moment.href}
-                  className="w-fit text-[15px] leading-snug font-medium text-balance underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
+                  className="w-fit text-base leading-snug font-medium text-balance underline-offset-4 transition-colors hover:text-[hsl(var(--accent-ink))] hover:underline"
                 >
                   {moment.title}
                 </Link>
-                <span className="text-muted-foreground font-mono text-xs">
+                <span className="text-muted-foreground font-mono text-[13px]">
                   {moment.when}
                 </span>
               </li>
@@ -291,77 +397,25 @@ export default function PlacesGlobe({
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Previous place"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "icon" }),
-              "rounded-full",
-            )}
-          >
-            <ChevronLeft aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Next place"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "icon" }),
-              "rounded-full",
-            )}
-          >
-            <ChevronRight aria-hidden />
-          </button>
-          <span className="text-muted-foreground ml-2 hidden text-sm sm:inline">
-            {previous.city} <span aria-hidden>←</span>{" "}
-            <span className="text-foreground">{stop.city}</span>{" "}
-            <span aria-hidden>→</span> {next.city}
-          </span>
-        </div>
+        <ol className="mt-6 flex flex-wrap gap-1.5" aria-label="Places">
+          {stops.map((place, position) => (
+            <li key={place.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  hold();
+                  setIndex(position);
+                }}
+                aria-current={position === index ? "true" : undefined}
+                aria-label={place.city}
+                className="place-dot press hit"
+              />
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <div
-        ref={frameRef}
-        className="globe-frame relative isolate order-1 mx-auto aspect-square w-full max-w-[36rem] lg:order-2"
-      >
-        <div
-          aria-hidden
-          className={cn(
-            "globe-placeholder absolute inset-[6%] rounded-full transition-opacity duration-700",
-            ready && !failed && "opacity-0",
-          )}
-        />
-        {!ready && !failed && (
-          <div className="text-muted-foreground absolute inset-0 grid place-items-center">
-            <span className="flex flex-col items-center gap-3 text-sm">
-              <ThinkingOrb
-                variant="grid"
-                size={64}
-                className="text-foreground/70"
-              />
-              Drawing the globe
-            </span>
-          </div>
-        )}
-        <div
-          ref={canvasHostRef}
-          data-globe-host
-          className={cn(
-            "relative size-full transition-opacity duration-700 [clip-path:circle(50%)]",
-            ready ? "opacity-100" : "opacity-0",
-          )}
-        />
-        {hovered && hover && (
-          <div
-            className="globe-tip pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-[10px] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap"
-            style={{ left: hover.x, top: hover.y }}
-          >
-            {hovered.city}
-          </div>
-        )}
-      </div>
+      <div className="order-1 min-w-0 lg:order-2">{globeFrame}</div>
     </div>
   );
 }

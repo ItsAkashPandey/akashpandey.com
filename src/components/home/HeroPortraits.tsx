@@ -1,6 +1,5 @@
 "use client";
 
-import ThinkingOrb from "@/components/fx/ThinkingOrb";
 import { useSpringTilt } from "@/components/fx/useSpringTilt";
 import ImageLightbox from "@/components/ImageLightbox";
 import StackedImageDeck from "@/components/StackedImageDeck";
@@ -9,20 +8,16 @@ import { useRef, useState } from "react";
 
 /**
  * Akash's own photos as a deck of prints standing in space: the deck leans
- * toward the pointer on a spring, the cards behind fan out at depth, and a
- * glass label floats in front of it. Swipe, drag or use the arrows to go
- * through them; a tap opens the photo full size. His name and role sit in
- * the text beside it, so the deck carries only what he is working on now.
+ * toward the pointer on a spring and the cards behind fan out at depth.
+ * Nothing is written on the photos. Swipe, drag or use the arrows to go
+ * through them; a tap opens the photo full size.
  */
 export default function HeroPortraits({
   photos,
   name,
-  now,
 }: {
   photos: Photo[];
   name: string;
-  /** What he is working on at the moment, shown beside a working orb. */
-  now: string;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -45,14 +40,6 @@ export default function HeroPortraits({
           cardClassName="rounded-[26px]"
           onImageClick={setOpen}
         />
-        <div className="hero-chip hero-chip--now glass pointer-events-none absolute top-8 -right-5 z-[300] flex max-w-[210px] items-center gap-2.5 rounded-[14px] py-2 pr-3.5 pl-2.5 sm:-right-14">
-          <ThinkingOrb
-            variant="orbit"
-            size={20}
-            className="text-[hsl(var(--accent-ink))]"
-          />
-          <span className="text-xs leading-snug font-medium">{now}</span>
-        </div>
       </div>
       {open !== null && (
         <ImageLightbox

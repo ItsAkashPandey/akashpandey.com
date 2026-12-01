@@ -54,14 +54,14 @@ export default function RecentActivities({ limit = 6 }: { limit?: number }) {
                     />
                   </span>
                   <span className="flex flex-col gap-1">
-                    <span className="text-muted-foreground font-mono text-xs">
+                    <span className="text-muted-foreground font-mono text-[13px]">
                       {formatActivityDate(activity.date, {
                         month: "short",
                         year: "numeric",
                       })}
                       {activity.location ? `, ${activity.location}` : ""}
                     </span>
-                    <span className="text-[15px] leading-snug font-medium text-pretty transition-colors group-hover:text-[hsl(var(--accent-ink))]">
+                    <span className="text-base leading-snug font-medium text-pretty transition-colors group-hover:text-[hsl(var(--accent-ink))]">
                       {activity.name}
                     </span>
                   </span>

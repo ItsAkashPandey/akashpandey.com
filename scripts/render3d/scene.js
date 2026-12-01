@@ -909,12 +909,14 @@ export const tools = {
  * A clay tile with a product's own mark printed on its face, for software.
  * `url` is the mark's image; resolves once the texture has loaded.
  */
-export async function logoTile(url) {
+export async function logoTile(url, { tile = C.clay } = {}) {
   const texture = await new THREE.TextureLoader().loadAsync(url);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   const g = new THREE.Group();
-  g.add(mesh(box(1.2, 1.2, 0.22, 0.2), mat(C.clay, { rough: 0.5 }), 0, 0.6, 0));
+  // A brand-coloured tile is glazed (smoother); the plain clay one stays matte.
+  const rough = tile === C.clay ? 0.5 : 0.34;
+  g.add(mesh(box(1.2, 1.2, 0.22, 0.2), mat(tile, { rough }), 0, 0.6, 0));
   const aspect = texture.image.width / texture.image.height;
   const w = aspect >= 1 ? 0.82 : 0.82 * aspect;
   const h = aspect >= 1 ? 0.82 / aspect : 0.82;

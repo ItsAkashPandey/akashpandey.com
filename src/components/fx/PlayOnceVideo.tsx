@@ -2,14 +2,14 @@
 /* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 
 import { cn } from "@/lib/utils";
-import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
  * A short clip that plays once when it scrolls into view and holds on its
  * last frame: a still of that frame sits on top when it ends, so the stop is
  * invisible. Muted, inline, fetched only when it starts. Reduced motion
- * and Save-Data get the still. A small control pauses, plays or replays it.
+ * and Save-Data get the still. No controls: it pauses itself off screen,
+ * picks up again when it comes back, and pointing at it replays it.
  */
 export default function PlayOnceVideo({
   src,
@@ -46,10 +46,15 @@ export default function PlayOnceVideo({
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (entry.intersectionRatio > 0.5 && !startedRef.current) {
+          if (entry.intersectionRatio > 0.45 && !startedRef.current) {
             startedRef.current = true;
             setState("playing");
             video.play().catch(() => setState("ended"));
+          } else if (startedRef.current && video.paused && !video.ended) {
+            video
+              .play()
+              .then(() => setState("playing"))
+              .catch(() => setState("ended"));
           }
         } else if (!video.paused) {
           video.pause();
@@ -72,28 +77,21 @@ export default function PlayOnceVideo({
     };
   }, []);
 
-  const toggle = () => {
+  const replay = () => {
     const video = ref.current;
-    if (!video) return;
-    if (state === "playing") {
-      video.pause();
-      setState("paused");
-    } else {
-      if (state === "ended") video.currentTime = 0;
-      video
-        .play()
-        .then(() => setState("playing"))
-        .catch(() => setState("ended"));
-    }
+    if (!video || calmRef.current || state !== "ended") return;
+    video.currentTime = 0;
+    video
+      .play()
+      .then(() => setState("playing"))
+      .catch(() => setState("ended"));
   };
 
-  const Icon =
-    state === "playing" ? Pause : state === "ended" ? RotateCcw : Play;
-  const action =
-    state === "playing" ? "Pause" : state === "ended" ? "Replay" : "Play";
-
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div
+      className={cn("relative overflow-hidden", className)}
+      onPointerEnter={replay}
+    >
       <video
         ref={ref}
         muted
@@ -117,14 +115,6 @@ export default function PlayOnceVideo({
           state === "ended" || state === "idle" ? "opacity-100" : "opacity-0",
         )}
       />
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={`${action} the clip: ${label}`}
-        className="glass press hit absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-[10px]"
-      >
-        <Icon className="size-3.5" aria-hidden />
-      </button>
     </div>
   );
 }

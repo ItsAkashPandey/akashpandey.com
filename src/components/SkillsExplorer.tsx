@@ -1,20 +1,14 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- the 3D renders are pre-sized */
 import ImageLightbox from "@/components/ImageLightbox";
-import {
-  SectionSwitcherVisual,
-  sectionSwitcherListClass,
-  sectionSwitcherTriggerClass,
-} from "@/components/SectionSwitcher";
 import SkillLogoTile from "@/components/SkillLogoTile";
 import SwipeCards from "@/components/SwipeCards";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { toolSlug } from "@/lib/content-utils";
 import type { Photo } from "@/lib/photo";
 import type { SkillCategory, SkillTool } from "@/lib/schemas";
-import Icon3D, { type Icon3DName } from "@/components/fx/Icon3D";
-import { cn } from "@/lib/utils";
-import { Blocks, GalleryHorizontalEnd, RadioTower } from "lucide-react";
+import { GalleryHorizontalEnd } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export type SkillToolView = SkillTool & { photos: Photo[] };
@@ -23,12 +17,22 @@ export type SkillCategoryView = Omit<SkillCategory, "subcategories"> & {
   subcategories: { name: string; tools: SkillToolView[] }[];
 };
 
-/** Field instruments get the site's clay icons; software groups stay typographic. */
-const subcategoryIcon: Record<string, Icon3DName> = {
-  UAVs: "drone",
-  "Ground Sensors": "phenocam",
-  GPS: "globe",
-  Surveying: "tripod",
+/**
+ * Each tab shows its own family: instruments are clay objects, software is
+ * a brand-coloured tile. The group headings under them stay typographic, so
+ * no icon repeats the one on the first tool below it.
+ */
+const TAB_ART: Record<string, string[]> = {
+  "instrument handling": [
+    "/skills/3d/ideaforge.webp",
+    "/skills/3d/phenocam.webp",
+    "/skills/3d/ts.webp",
+  ],
+  software: [
+    "/skills/3d/app-python.webp",
+    "/skills/3d/app-qgis.webp",
+    "/skills/3d/app-gee.webp",
+  ],
 };
 
 function categoryLabel(value: string) {
@@ -139,18 +143,33 @@ export default function SkillsExplorer({
   return (
     <>
       <Tabs value={activeId} onValueChange={setActiveId}>
-        <TabsList className={cn(sectionSwitcherListClass, "mb-8")}>
+        <TabsList className="mb-10 grid h-auto w-full grid-cols-2 gap-2 bg-transparent p-0 sm:w-fit sm:gap-3">
           {categories.map((category) => (
             <TabsTrigger
               key={category.id}
               value={String(category.id)}
-              className={sectionSwitcherTriggerClass}
+              className="skill-tab press group relative flex h-auto min-w-0 flex-col items-start justify-start gap-3 rounded-[18px] p-3.5 text-left whitespace-normal sm:w-[264px] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
             >
-              <SectionSwitcherVisual
-                Icon={category.id === 1 ? RadioTower : Blocks}
-                title={categoryLabel(category.mainCategory)}
-                tone="teal"
-              />
+              <span className="flex shrink-0 -space-x-3" aria-hidden>
+                {(TAB_ART[category.mainCategory] ?? TAB_ART.software).map(
+                  (src, index) => (
+                    <img
+                      key={src}
+                      src={src}
+                      alt=""
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-10 object-contain drop-shadow-[0_3px_4px_rgb(10_14_22/0.12)] transition-transform duration-300 ease-[var(--ease)] group-hover:-translate-y-0.5 sm:size-11"
+                      style={{ zIndex: 3 - index }}
+                    />
+                  ),
+                )}
+              </span>
+              <span className="headline text-[1.15rem] leading-tight sm:text-[1.3rem]">
+                {categoryLabel(category.mainCategory)}
+              </span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -185,22 +204,15 @@ export default function SkillsExplorer({
 
             <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
               {category.subcategories.map((subcategory) => {
-                const icon = subcategoryIcon[subcategory.name];
-
                 return (
                   <section
                     key={subcategory.name}
                     id={`group-${toolSlug(subcategory.name)}`}
                     className="min-w-0 scroll-mt-28 pt-6 shadow-[inset_0_0.5px_0_hsl(var(--foreground)/0.14)]"
                   >
-                    <div className="mb-3 flex items-center gap-3">
-                      {icon && (
-                        <Icon3D name={icon} size={56} className="-my-2 -ml-1" />
-                      )}
-                      <h3 className="text-lg font-semibold tracking-[-0.02em]">
-                        {subcategory.name}
-                      </h3>
-                    </div>
+                    <h3 className="headline mb-2 text-[1.45rem] leading-tight">
+                      {subcategory.name}
+                    </h3>
 
                     <div className="grid gap-1">
                       {subcategory.tools.map((tool) => (

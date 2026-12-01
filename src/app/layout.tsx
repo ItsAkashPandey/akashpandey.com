@@ -96,12 +96,14 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  // The version query makes browsers drop the old cached icon; bump it
+  // whenever the mark changes. /favicon.ico comes from src/app/favicon.ico.
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
+      { url: "/favicon-192.png?v=3", type: "image/png", sizes: "192x192" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: "/apple-touch-icon.png?v=3",
   },
   manifest: "/manifest.json",
 };
