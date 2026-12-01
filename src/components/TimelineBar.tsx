@@ -147,6 +147,12 @@ export default function TimelineBar({
   const activeStop =
     stops.find((stop) => stop.id === activeMonth?.id) ?? stops[0];
   const activeYear = activeStop?.year;
+  // The month chip would sit on top of a year label this close to it, so
+  // that label steps out of its way, above or below it.
+  const coveredYear = activeStop
+    ? years.find((year) => Math.abs(year.start + 1 - activeStop.position) < 5)
+        ?.year
+    : undefined;
 
   const scrubToPointer = useCallback(
     (clientY: number) => {
@@ -219,7 +225,7 @@ export default function TimelineBar({
           }
         }}
       >
-        <span className="absolute top-0 right-[7px] bottom-0 w-px bg-foreground/12" />
+        <span className="bg-foreground/12 absolute top-0 right-[7px] bottom-0 w-px" />
 
         {years.map((year) => {
           const isActive = year.year === activeYear;
@@ -229,7 +235,12 @@ export default function TimelineBar({
               aria-hidden
               data-entry={year.firstId}
               className={cn(
-                "absolute right-[18px] -translate-y-1/2 cursor-pointer font-mono text-[11px] tabular-nums transition-colors duration-200",
+                "absolute right-[18px] cursor-pointer font-mono text-[11px] tabular-nums transition-[color,translate] duration-200",
+                year.year !== coveredYear
+                  ? "-translate-y-1/2"
+                  : activeStop.position >= year.start + 1
+                    ? "translate-y-[calc(-50%-18px)]"
+                    : "translate-y-[calc(-50%+18px)]",
                 isActive
                   ? "text-foreground"
                   : "text-muted-foreground/70 hover:text-foreground",

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import KasiMark from "./KasiMark";
 
 type ChatHeaderProps = {
@@ -16,6 +17,15 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
           {compact ? "Site guide" : "Akash's site guide"}
         </span>
       </span>
+      {/* The whole title bar closes the window; this shows that it does. */}
+      {!compact && (
+        <span
+          aria-hidden
+          className="text-muted-foreground bg-foreground/[0.05] ml-auto grid size-8 shrink-0 place-items-center rounded-full"
+        >
+          <X className="size-4" />
+        </span>
+      )}
     </span>
   );
 }

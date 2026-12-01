@@ -105,7 +105,7 @@ export default function Chat() {
             <div
               className={
                 isOpen
-                  ? "flex h-[min(640px,calc(100dvh-7rem))] flex-col justify-between sm:h-[min(660px,calc(100dvh-8rem))]"
+                  ? "flex h-[min(640px,calc(100dvh-10rem))] flex-col justify-between sm:h-[min(660px,calc(100dvh-11.5rem))]"
                   : "hidden"
               }
             >

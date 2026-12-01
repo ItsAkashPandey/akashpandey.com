@@ -1,3 +1,4 @@
+import { repairChatLinks } from "@/lib/chat-links";
 import { cn, sitePath } from "@/lib/utils";
 import type { ChatAction, ChatMessageShape } from "@/lib/chat-types";
 import { ArrowUpRight } from "lucide-react";
@@ -163,7 +164,7 @@ export default function ChatMessage({
             ),
           }}
         >
-          {content || ""}
+          {isBot ? repairChatLinks(content || "") : content || ""}
         </Markdown>
 
         {cards && cards.length > 0 && (

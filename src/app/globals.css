@@ -222,19 +222,30 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Display scale. Size and colour carry the contrast, not 800 weights. */
+  /* Headlines are set in Calistoga, the original site's face, at its one
+     weight; size carries the hierarchy. */
+  .display,
+  .title,
+  .section-title,
+  .headline {
+    font-family: var(--font-display), var(--font-sans), serif;
+    font-weight: 400;
+  }
+
   .display {
-    font-size: clamp(2.9rem, 1.2rem + 6vw, 6rem);
-    line-height: 0.96;
-    letter-spacing: -0.04em;
-    font-weight: 600;
+    font-size: clamp(2.8rem, 1.3rem + 5.4vw, 5.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
   }
 
   .title {
-    font-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
-    line-height: 1;
-    letter-spacing: -0.035em;
-    font-weight: 600;
+    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.1rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+
+  .headline {
+    letter-spacing: -0.01em;
   }
 
   .link {
@@ -295,10 +306,9 @@
   }
 
   .section-title {
-    font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.5rem);
-    line-height: 1.06;
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    font-size: clamp(1.7rem, 1.1rem + 1.7vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
 
   .mono-label {
@@ -1433,8 +1443,8 @@
 
 /* ------------------------------------------------------------ home hero */
 /* The portrait deck stands in space: it leans toward the pointer (the
-   variables come from useSpringTilt) and the two glass labels float in front
-   of it at their own depth. */
+   variables come from useSpringTilt) and the glass label floats in front of
+   it at its own depth. */
 .hero-stage {
   perspective: 1400px;
 }
@@ -1445,20 +1455,13 @@
   transition: transform 120ms linear;
 }
 
-.hero-chip--name {
-  transform: translateZ(70px);
-}
-
 .hero-chip--now {
   transform: translateZ(100px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-chip {
-    animation: chip-in 700ms var(--ease) both;
-  }
-  .hero-chip--now {
-    animation-delay: 160ms;
+    animation: chip-in 700ms var(--ease) 160ms both;
   }
 }
 
@@ -1540,8 +1543,36 @@
   flex-grow: 1000000;
 }
 
+/* Home: fixed rows on wide screens. Each row is its own line with no
+   filler, so every row, the last included, spans the full width at one
+   height. Below that the rows dissolve and the items wrap as above. */
+.justified--rows > .justified-row {
+  display: contents;
+}
+
+.justified--rows > .justified-row > * {
+  flex-grow: calc(var(--ar) * 100);
+  flex-basis: calc(var(--ar) * var(--row, 230px));
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .justified--rows {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .justified--rows::after {
+    content: none;
+  }
+  .justified--rows > .justified-row {
+    display: flex;
+    gap: 14px;
+  }
+}
+
 @media (max-width: 639px) {
-  .justified > * {
+  .justified > *,
+  .justified--rows > .justified-row > * {
     flex-basis: 100%;
   }
 }

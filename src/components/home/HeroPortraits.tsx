@@ -9,19 +9,18 @@ import { useRef, useState } from "react";
 
 /**
  * Akash's own photos as a deck of prints standing in space: the deck leans
- * toward the pointer on a spring, the cards behind fan out at depth, and two
- * glass labels float in front of it. Swipe, drag or use the arrows to go
- * through them; a tap opens the photo full size.
+ * toward the pointer on a spring, the cards behind fan out at depth, and a
+ * glass label floats in front of it. Swipe, drag or use the arrows to go
+ * through them; a tap opens the photo full size. His name and role sit in
+ * the text beside it, so the deck carries only what he is working on now.
  */
 export default function HeroPortraits({
   photos,
   name,
-  role,
   now,
 }: {
   photos: Photo[];
   name: string;
-  role: string;
   /** What he is working on at the moment, shown beside a working orb. */
   now: string;
 }) {
@@ -30,30 +29,28 @@ export default function HeroPortraits({
   useSpringTilt(stageRef, { max: 7, asVariables: true });
 
   return (
-    <div className="hero-stage relative mx-auto w-full max-w-[500px] py-6 sm:py-10">
+    <div className="hero-stage relative mx-auto w-full max-w-[540px] py-6 sm:py-10">
       <div ref={stageRef} className="hero-tilt relative mx-auto w-fit">
         <StackedImageDeck
           photos={photos}
           alt={name}
           imageWidth={390}
           imageHeight={520}
-          sizes="(min-width: 1024px) 390px, (min-width: 640px) 340px, 300px"
+          sizes="(min-width: 1280px) 435px, (min-width: 1024px) 390px, (min-width: 640px) 340px, 300px"
           quality={84}
           priority
           fit="cover"
           stackSize={4}
-          className="h-[400px] w-[300px] rounded-[26px] sm:h-[450px] sm:w-[340px] lg:h-[520px] lg:w-[390px]"
+          className="h-[400px] w-[300px] rounded-[26px] sm:h-[450px] sm:w-[340px] lg:h-[520px] lg:w-[390px] [@media(min-width:1280px)_and_(min-height:820px)]:h-[580px] [@media(min-width:1280px)_and_(min-height:820px)]:w-[435px]"
           cardClassName="rounded-[26px]"
           onImageClick={setOpen}
         />
-        <div className="hero-chip hero-chip--name glass pointer-events-none absolute -bottom-5 -left-4 z-[300] flex items-center gap-3 rounded-[16px] px-4 py-3 sm:-left-12">
-          <span className="flex flex-col leading-tight">
-            <span className="text-[15px] font-semibold">{name}</span>
-            <span className="text-muted-foreground text-xs">{role}</span>
-          </span>
-        </div>
         <div className="hero-chip hero-chip--now glass pointer-events-none absolute top-8 -right-5 z-[300] flex max-w-[210px] items-center gap-2.5 rounded-[14px] py-2 pr-3.5 pl-2.5 sm:-right-14">
-          <ThinkingOrb variant="orbit" size={20} className="text-[hsl(var(--accent-ink))]" />
+          <ThinkingOrb
+            variant="orbit"
+            size={20}
+            className="text-[hsl(var(--accent-ink))]"
+          />
           <span className="text-xs leading-snug font-medium">{now}</span>
         </div>
       </div>

@@ -164,7 +164,7 @@ export default async function PublicationPage({ params }: Params) {
             </span>
             <span className="mono-label ml-1">{publication.year}</span>
           </p>
-          <h1 className="text-[clamp(1.9rem,1.1rem+2.6vw,3.2rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">
+          <h1 className="headline text-[clamp(1.9rem,1.1rem+2.6vw,3.1rem)] leading-[1.1] text-balance">
             {publication.title}
           </h1>
           <p className="text-lg leading-relaxed">{publication.authors}</p>

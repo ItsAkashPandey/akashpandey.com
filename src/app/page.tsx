@@ -132,7 +132,6 @@ export default function Home() {
         <HeroPortraits
           photos={getPhotos(portraits)}
           name={introduction.name}
-          role={introduction.role}
           now={introduction.now}
         />
       </section>
@@ -192,9 +191,7 @@ export default function Home() {
         <h2 id="kasi-heading" className="section-title">
           ask kasi
         </h2>
-        <div className="lg:max-w-[86%]">
-          <KasiDemo />
-        </div>
+        <KasiDemo />
       </section>
 
       {/* ------------------------------------------------------------ globe */}

@@ -73,8 +73,9 @@ const config: Config = {
       fontFamily: {
         sans: "var(--font-sans)",
         mono: "var(--font-mono)",
-        // Kept as an alias so any stray font-serif renders in the one sans.
-        serif: "var(--font-sans)",
+        // Calistoga, the headline face.
+        serif: "var(--font-display)",
+        display: "var(--font-display)",
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -89,7 +90,6 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-
       },
       animation: {
         "accordion-down": "accordion-down 0.24s cubic-bezier(0.22, 1, 0.36, 1)",

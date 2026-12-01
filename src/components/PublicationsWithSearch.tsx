@@ -500,7 +500,8 @@ export function PublicationMediaPreview({
           imageHeight={198}
           sizes="264px"
           quality={86}
-          fit="cover"
+          fit="contain"
+          imageClassName="bg-white"
           stackSize={Math.min(3, media.length)}
           className={cn(DECK_SIZE.landscape, "rounded-[18px]")}
           onImageClick={setLightboxIndex}

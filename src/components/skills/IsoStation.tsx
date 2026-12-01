@@ -11,8 +11,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
  * the sun's position over Roorkee right now sets the length and direction of
  * the mast shadows and whether the camera is taking frames (a PhenoCam only
  * needs daylight), the weather station logs day and night, and the drone
- * only sends data while the visitor flies a survey. Hover or focus a part to
- * name it; choose it to jump to those tools.
+ * only sends data while the visitor flies a survey. Beside it, a panel lists
+ * every part with its tools; pointing at a part or at its row lights both,
+ * and choosing either jumps to those tools.
  */
 
 const COS = Math.cos(Math.PI / 6);
@@ -114,14 +115,31 @@ const PARTS: Record<PartId, { label: string; target: string }> = {
     label: "Satellite imagery",
     target: "group-geospatial-analysis",
   },
-  laptop: {
-    label: "Processing: Python, Earth Engine, QGIS",
-    target: "group-geospatial-analysis",
-  },
+  laptop: { label: "Processing", target: "group-programming" },
   map: {
     label: "Map layers and time series",
     target: "group-geospatial-analysis",
   },
+};
+
+/** The order the panel lists them in: from the field to the map. */
+const PART_ORDER: PartId[] = [
+  "phenocam",
+  "weather",
+  "drone",
+  "satellite",
+  "laptop",
+  "map",
+];
+
+/** The tools on the skills page that each part stands for. */
+const tools: Record<PartId, string[]> = {
+  phenocam: ["PhenoCam", "Spectroradiometer"],
+  weather: ["Weather Station"],
+  drone: ["IdeaForge Q6", "Trinity F90+", "DJI Matrice 100", "Pix4D Mapper"],
+  satellite: ["Google Earth Engine", "ERDAS IMAGINE", "ENVI"],
+  laptop: ["Python", "R"],
+  map: ["QGIS", "ArcGIS Pro"],
 };
 
 // Flow paths, in grid units: where each instrument's records travel.
@@ -327,17 +345,17 @@ export default function IsoStation() {
     </g>
   );
 
-  const label = active ? PARTS[active].label : null;
+  const activeTools = active ? tools[active] : null;
 
   return (
-    <figure className="flex flex-col gap-5">
-      <div
-        ref={stageRef}
-        className="iso-wrap surface iso-stage relative flex flex-col overflow-hidden rounded-[28px]"
-      >
+    <figure
+      ref={stageRef}
+      className="iso-wrap surface iso-stage relative grid overflow-hidden rounded-[28px] lg:grid-cols-[minmax(0,1fr)_300px]"
+    >
+      <div className="relative flex min-w-0 flex-col">
         <svg
           viewBox="-205 -200 525 570"
-          className="iso iso-tilt mx-auto block h-auto w-full max-w-[720px] py-6"
+          className="iso iso-tilt mx-auto block h-auto w-full max-w-[600px] py-6 lg:h-[min(620px,66svh)] lg:w-auto lg:max-w-full"
           role="group"
           aria-label="Isometric drawing of the workflow from field instruments to map layers"
         >
@@ -532,33 +550,52 @@ export default function IsoStation() {
               : "Reading the clock"}
           </span>
         </div>
-
-        <p
-          aria-live="polite"
-          className={cn(
-            "glass pointer-events-none absolute right-3 bottom-3 max-w-[70%] rounded-full px-3 py-1.5 text-xs font-medium transition-opacity duration-200 sm:right-4 sm:bottom-4",
-            label ? "opacity-100" : "opacity-0",
-          )}
-        >
-          {label}
-        </p>
       </div>
-      <figcaption className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">
-          Point at a part to see its tools.
+
+      {/* Every part, with the tools behind it. Pointing at a row lights the
+          part in the drawing, and pointing at the part lights its row. */}
+      <div className="flex flex-col gap-4 border-t-[0.5px] border-[hsl(var(--foreground)/0.12)] bg-[hsl(var(--card)/0.72)] p-4 sm:p-5 lg:border-t-0 lg:border-l-[0.5px]">
+        <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+          {PART_ORDER.map((id) => (
+            <li key={id}>
+              <a
+                href={`#${PARTS[id].target}`}
+                data-active={active === id}
+                onPointerEnter={() => setActive(id)}
+                onPointerLeave={() => setActive(null)}
+                onFocus={() => setActive(id)}
+                onBlur={() => setActive(null)}
+                className="flex flex-col gap-0.5 rounded-[12px] px-3 py-2.5 transition-colors duration-150 hover:bg-[hsl(var(--foreground)/0.05)] data-[active=true]:bg-[hsl(var(--accent-ink)/0.1)]"
+              >
+                <span className="text-sm font-medium">{PARTS[id].label}</span>
+                <span className="text-muted-foreground text-xs leading-snug">
+                  {tools[id].join(", ")}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="sr-only" aria-live="polite">
+          {active && activeTools
+            ? `${PARTS[active].label}: ${activeTools.join(", ")}`
+            : ""}
         </p>
         <button
           type="button"
           onClick={() => setFlying(true)}
           disabled={flying}
-          className="press bg-card hover:bg-accent inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="press bg-card hover:bg-accent mt-auto inline-flex h-10 w-fit items-center gap-2 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16),0_1px_2px_rgb(10_14_22/0.06)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {flying && (
-            <ThinkingOrb variant="orbit" size={18} className="text-[hsl(var(--accent-ink))]" />
+            <ThinkingOrb
+              variant="orbit"
+              size={18}
+              className="text-[hsl(var(--accent-ink))]"
+            />
           )}
           {flying ? "Surveying the field" : "Fly a survey"}
         </button>
-      </figcaption>
+      </div>
     </figure>
   );
 }

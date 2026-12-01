@@ -97,7 +97,10 @@ export function getFactSheet() {
     school.positions.map((position) => positionLine(school, position)),
   );
 
-  const publications = getPublications().map((publication) => {
+  // Grouped under a heading per year: the small models answering "what did
+  // he publish in 2024" kept picking papers from neighbouring years when the
+  // year was only one field in a long line.
+  const publicationLines = getPublications().map((publication) => {
     const link = publicationLink(publication);
     const quality = [
       publication.journalQuartile,
@@ -111,6 +114,19 @@ export function getFactSheet() {
       publication.authors
     }. Page: ${publicationHref(publication.slug)}${link ? `. ${link.label}: ${link.href}` : ""}`;
   });
+  const publicationYears = [
+    ...new Set(getPublications().map((publication) => publication.year)),
+  ];
+  const publications = publicationYears.flatMap((year) => [
+    `### ${year}`,
+    ...getPublications()
+      .map((publication, index) => ({
+        publication,
+        line: publicationLines[index],
+      }))
+      .filter(({ publication }) => publication.year === year)
+      .map(({ line }) => line),
+  ]);
 
   const skills = getSkills().flatMap((category) => [
     `Group: ${category.mainCategory === "instrument handling" ? "Field instruments" : "Software"}`,
@@ -144,7 +160,7 @@ export function getFactSheet() {
     "## Education",
     ...education,
     "",
-    "## Publications (every one; a page for each)",
+    "## Publications by year (every one; a page for each)",
     ...publications,
     "",
     "## Skills, instruments and software (skills page: /skills)",
@@ -333,7 +349,7 @@ export function cardsForReply(reply: string): ChatUiCard[] {
       cards.push({
         title: activity.name,
         href,
-        meta: `${formatActivityDate(activity.date, { month: "short", year: "numeric" })} · ${
+        meta: `${formatActivityDate(activity.date, { month: "short", year: "numeric" })}, ${
           getPlace(activity.place).name
         }`,
         subtitle: truncate(
@@ -353,7 +369,7 @@ export function cardsForReply(reply: string): ChatUiCard[] {
           publication.status,
         ]
           .filter(Boolean)
-          .join(" · "),
+          .join(", "),
       });
     }
   }

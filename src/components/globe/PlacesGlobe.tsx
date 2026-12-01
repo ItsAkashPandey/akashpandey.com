@@ -50,7 +50,6 @@ function markerFor(stop: GlobeStop, index: number): GlobeMarker {
   };
 }
 
-
 export type PlaceMoment = {
   href: string;
   title: string;
@@ -220,7 +219,7 @@ export default function PlacesGlobe({
       <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
         <div aria-live="polite" className="flex min-h-[25rem] flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <h3 className="text-[2rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.6rem]">
+            <h3 className="headline text-[2rem] leading-tight sm:text-[2.6rem]">
               {stop.city}
               {stop.country !== "India" && (
                 <span className="text-muted-foreground">, {stop.country}</span>
@@ -228,25 +227,44 @@ export default function PlacesGlobe({
             </h3>
           </div>
 
-          <ul className="place-moments grid grid-cols-3 gap-3">
-            {shown.slice(0, 3).map((moment, momentIndex) => (
-              <li key={moment.href} style={{ "--i": momentIndex } as React.CSSProperties}>
-                <Link
-                  href={moment.href}
-                  className="group block overflow-hidden rounded-[16px] bg-muted shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)]"
+          {/* Each photo at its own shape, all at one height, nothing
+              cropped: an item's share of the row follows its aspect ratio,
+              and no photo gets taller than 220px. */}
+          <ul className="place-moments flex items-start gap-3">
+            {shown.slice(0, 3).map((moment) => {
+              const ratio =
+                moment.photo.width && moment.photo.height
+                  ? moment.photo.width / moment.photo.height
+                  : 4 / 5;
+              return (
+                <li
+                  key={moment.href}
+                  className="min-w-0"
+                  style={{
+                    flex: `${ratio.toFixed(3)} 1 0%`,
+                    maxWidth: `calc(${ratio.toFixed(3)} * 220px)`,
+                  }}
                 >
-                  <img
-                    src={moment.photo.src}
-                    srcSet={photoSrcSet(moment.photo) || undefined}
-                    sizes="(min-width: 1024px) 180px, 30vw"
-                    alt={moment.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                </Link>
-              </li>
-            ))}
+                  <Link
+                    href={moment.href}
+                    className="group bg-muted block overflow-hidden rounded-[14px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)]"
+                  >
+                    <img
+                      src={moment.photo.src}
+                      srcSet={photoSrcSet(moment.photo) || undefined}
+                      sizes="(min-width: 1024px) 240px, 33vw"
+                      width={moment.photo.width}
+                      height={moment.photo.height}
+                      alt={moment.title}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ aspectRatio: ratio.toFixed(3) }}
+                      className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           <ul className="flex flex-col gap-2.5">
@@ -258,7 +276,9 @@ export default function PlacesGlobe({
                 >
                   {moment.title}
                 </Link>
-                <span className="text-muted-foreground font-mono text-xs">{moment.when}</span>
+                <span className="text-muted-foreground font-mono text-xs">
+                  {moment.when}
+                </span>
               </li>
             ))}
           </ul>
@@ -276,7 +296,10 @@ export default function PlacesGlobe({
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous place"
-            className={cn(buttonVariants({ variant: "outline", size: "icon" }), "rounded-full")}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "rounded-full",
+            )}
           >
             <ChevronLeft aria-hidden />
           </button>
@@ -284,12 +307,16 @@ export default function PlacesGlobe({
             type="button"
             onClick={() => step(1)}
             aria-label="Next place"
-            className={cn(buttonVariants({ variant: "outline", size: "icon" }), "rounded-full")}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "rounded-full",
+            )}
           >
             <ChevronRight aria-hidden />
           </button>
           <span className="text-muted-foreground ml-2 hidden text-sm sm:inline">
-            {previous.city} <span aria-hidden>←</span> <span className="text-foreground">{stop.city}</span>{" "}
+            {previous.city} <span aria-hidden>←</span>{" "}
+            <span className="text-foreground">{stop.city}</span>{" "}
             <span aria-hidden>→</span> {next.city}
           </span>
         </div>
@@ -309,7 +336,11 @@ export default function PlacesGlobe({
         {!ready && !failed && (
           <div className="text-muted-foreground absolute inset-0 grid place-items-center">
             <span className="flex flex-col items-center gap-3 text-sm">
-              <ThinkingOrb variant="grid" size={64} className="text-foreground/70" />
+              <ThinkingOrb
+                variant="grid"
+                size={64}
+                className="text-foreground/70"
+              />
               Drawing the globe
             </span>
           </div>

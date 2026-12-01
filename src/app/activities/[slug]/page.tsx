@@ -54,7 +54,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-
 export default async function ActivityPage({ params }: Params) {
   const { slug } = await params;
   const activity = getActivity(slug);
@@ -172,7 +171,7 @@ export default async function ActivityPage({ params }: Params) {
               share="morph"
               default="none"
             >
-              <h1 className="text-[clamp(2.1rem,1.2rem+3vw,3.6rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
+              <h1 className="headline text-[clamp(2.1rem,1.2rem+3vw,3.5rem)] leading-[1.06] text-balance">
                 {activity.name}
               </h1>
             </ViewTransition>
@@ -202,7 +201,6 @@ export default async function ActivityPage({ params }: Params) {
                     : undefined
                 }
               />
-
             </figure>
           )}
         </header>
@@ -229,7 +227,6 @@ export default async function ActivityPage({ params }: Params) {
             <h2 id="photos-heading" className="section-title">
               photos
             </h2>
-
           </div>
           <PhotoGrid photos={photos} alt={activity.name} />
         </section>

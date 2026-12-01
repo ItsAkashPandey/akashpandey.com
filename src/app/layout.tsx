@@ -11,12 +11,19 @@ import { cn } from "@/lib/utils";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import SvgFilters from "@/components/fx/SvgFilters";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Calistoga, Geist, Geist_Mono } from "next/font/google";
 import "yet-another-react-lightbox/styles.css";
 import "./globals.css";
 
-// One sans for everything and one mono for dates, counts and coordinates.
-// Both are variable fonts, so 400 to 600 come from a single file each.
+// Calistoga for headlines, as on the original site; one sans for everything
+// else and one mono for dates and coordinates. Geist and Geist Mono are
+// variable fonts, so 400 to 600 come from a single file each.
+const calistoga = Calistoga({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
+  display: "swap",
+});
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
@@ -127,6 +134,7 @@ export default function RootLayout({
         className={cn(
           "bg-background min-h-dvh font-sans antialiased",
           geist.variable,
+          calistoga.variable,
           geistMono.variable,
         )}
         suppressHydrationWarning

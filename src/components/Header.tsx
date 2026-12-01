@@ -65,7 +65,7 @@ export default function Header() {
             aria-label="akash pandey, home"
           >
             <SiteMark className="transition-transform duration-300 ease-out group-hover:-rotate-6" />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] whitespace-nowrap">
+            <span className="headline text-[17px] leading-none whitespace-nowrap">
               akash pandey
             </span>
           </Link>
@@ -161,7 +161,9 @@ export default function Header() {
                             >
                               {nav.name}
                               {active && (
-                                <span className="mono-label normal-case">you are here</span>
+                                <span className="mono-label normal-case">
+                                  you are here
+                                </span>
                               )}
                             </Link>
                           </li>

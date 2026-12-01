@@ -24,12 +24,9 @@ export default function SkillsPage() {
         <h1 className="title">my skills.</h1>
       </header>
 
-      <section
-        aria-labelledby="flow-heading"
-        className="flex flex-col gap-8 py-10 sm:py-16"
-      >
-        <h2 id="flow-heading" className="section-title">
-          from the field to a map
+      <section aria-labelledby="flow-heading" className="pb-10 sm:pb-16">
+        <h2 id="flow-heading" className="sr-only">
+          From the field to a map
         </h2>
         <IsoStation />
       </section>

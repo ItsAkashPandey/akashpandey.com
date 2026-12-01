@@ -31,9 +31,9 @@ export default function MapLegend() {
       <li className="inline-flex items-center gap-1.5">
         <span
           aria-hidden
-          className="bg-background text-foreground ring-ink/40 inline-flex size-4 items-center justify-center rounded-full text-[9px] font-bold ring-2"
+          className="bg-background ring-ink/40 inline-flex size-4 items-center justify-center rounded-full ring-2"
         >
-          3
+          <span className="bg-ink/60 size-1.5 rounded-full" />
         </span>
         Several places, select to zoom in
       </li>

@@ -4,9 +4,6 @@ import CurrentYear from "./CurrentYear";
 import SiteMark from "./SiteMark";
 import Socials from "./Socials";
 
-/** Set in next.config.mjs from the last commit's date. */
-const LAST_UPDATED = process.env.SITE_LAST_UPDATED;
-
 const pages = routesData.routes.filter((route) => route.showInNav);
 
 const more = [
@@ -35,7 +32,7 @@ export default function Footer() {
                 className="flex w-fit items-center gap-2.5 rounded-[10px]"
               >
                 <SiteMark />
-                <span className="text-[15px] font-semibold tracking-[-0.02em]">
+                <span className="headline text-[17px] leading-none">
                   akash pandey
                 </span>
               </Link>
@@ -52,7 +49,10 @@ export default function Footer() {
               <ul className="flex flex-col">
                 {pages.map((page) => (
                   <li key={page.path}>
-                    <Link href={page.path} className={`${linkClass} capitalize`}>
+                    <Link
+                      href={page.path}
+                      className={`${linkClass} capitalize`}
+                    >
                       {page.name}
                     </Link>
                   </li>
@@ -82,23 +82,8 @@ export default function Footer() {
           </div>
 
           <div className="hairline flex flex-col-reverse gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              <span>
-                &copy; <CurrentYear /> akashpandey.com
-              </span>
-              {LAST_UPDATED && (
-                <span className="font-mono">
-                  Updated{" "}
-                  <time dateTime={LAST_UPDATED}>
-                    {new Intl.DateTimeFormat("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "UTC",
-                    }).format(new Date(`${LAST_UPDATED}T00:00:00Z`))}
-                  </time>
-                </span>
-              )}
+            <p className="text-muted-foreground text-xs">
+              &copy; <CurrentYear /> akashpandey.com
             </p>
             <Socials />
           </div>

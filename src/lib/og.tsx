@@ -19,16 +19,27 @@ const ACCENT = "#1b7a4b";
 const PHOTO_WIDTH = 460;
 const PHOTO_HEIGHT = 550;
 
-let font: Promise<Buffer> | null = null;
-/** Geist, the site's own face (next/og ships the regular weight). */
-function loadFont() {
-  font ??= fs.readFile(
-    path.join(
-      process.cwd(),
-      "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+let fonts: Promise<[Buffer, Buffer]> | null = null;
+/** Calistoga for the title, as on the pages; Geist (next/og's own) for the rest. */
+function loadFonts() {
+  fonts ??= Promise.all([
+    fs.readFile(
+      path.join(
+        process.cwd(),
+        "src",
+        "assets",
+        "fonts",
+        "Calistoga-Regular.ttf",
+      ),
     ),
-  );
-  return font;
+    fs.readFile(
+      path.join(
+        process.cwd(),
+        "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+      ),
+    ),
+  ]);
+  return fonts;
 }
 
 /** Satori cannot decode WebP, so the photo is re-encoded as a JPEG. */
@@ -57,8 +68,8 @@ export async function renderOgImage({
   /** A path under public/. */
   photo?: string;
 }) {
-  const [sans, image] = await Promise.all([
-    loadFont(),
+  const [[display, sans], image] = await Promise.all([
+    loadFonts(),
     photo ? photoDataUrl(photo).catch(() => null) : null,
   ]);
   const titleSize = title.length > 70 ? 50 : title.length > 42 ? 58 : 70;
@@ -105,9 +116,10 @@ export async function renderOgImage({
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div
             style={{
+              fontFamily: "Calistoga",
               fontSize: titleSize,
-              lineHeight: 1.05,
-              letterSpacing: -2,
+              lineHeight: 1.08,
+              letterSpacing: -0.5,
             }}
           >
             {title}
@@ -141,7 +153,10 @@ export async function renderOgImage({
     </div>,
     {
       ...OG_SIZE,
-      fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }],
+      fonts: [
+        { name: "Calistoga", data: display, style: "normal", weight: 400 },
+        { name: "Geist", data: sans, style: "normal", weight: 400 },
+      ],
     },
   );
 }
