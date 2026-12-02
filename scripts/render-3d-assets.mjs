@@ -2,7 +2,7 @@
 //
 //   node scripts/render-3d-assets.mjs icons     public/img/3d/<name>.{webp,avif}
 //   node scripts/render-3d-assets.mjs tools     public/skills/3d/<logo>.webp
-//   node scripts/render-3d-assets.mjs video     public/img/3d/drone-flight.webm
+//   node scripts/render-3d-assets.mjs video     public/img/3d/drone-loop.webp
 //
 // All three share one camera language, one top-left key light and one clay
 // material set (scripts/render3d/scene.js), so they read as a family. The
@@ -244,70 +244,48 @@ async function tools(page) {
 }
 
 async function video(page) {
-  // The drone lifts off the field, climbs and drifts over the rows, then
-  // holds. Recorded in the page with MediaRecorder from the canvas stream;
-  // the site shows a still of the last frame on top when it ends, so the
-  // stop is invisible.
-  const { clip, poster } = await page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        const { stage, station, fit } = window.S;
-        document.body.innerHTML = "";
-        const { renderer, scene, camera } = stage([1280, 720]);
-        renderer.setClearColor(0xeef1f5, 1);
-        const model = fit(station(), 1);
-        scene.add(model);
-        const drone = model.getObjectByName("drone");
-        const ease = (x) => 1 - Math.pow(1 - x, 3);
-        const pose = (t) => {
-          const e = ease(t);
-          drone.position.set(-0.4 + e * 1.0, 0.22 + e * 1.35, 0.9 - e * 0.4);
-          drone.rotation.y = 0.2 + e * 0.5;
-          const d = 3.5 - e * 0.35;
-          const a = 0.55 - e * 0.25;
-          camera.position.set(Math.sin(a) * d, 1.2 + e * 0.35, Math.cos(a) * d);
-          camera.lookAt(0, 0.12, 0);
-          renderer.render(scene, camera);
-        };
-        pose(0);
-        const stream = renderer.domElement.captureStream(30);
-        const type = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-          ? "video/webm;codecs=vp9"
-          : "video/webm";
-        const recorder = new MediaRecorder(stream, {
-          mimeType: type,
-          videoBitsPerSecond: 3_000_000,
-        });
-        const chunks = [];
-        recorder.ondataavailable = (event) => chunks.push(event.data);
-        recorder.onstop = async () => {
-          const blob = new Blob(chunks, { type: "video/webm" });
-          const reader = new FileReader();
-          reader.onload = () =>
-            resolve({
-              clip: reader.result,
-              poster: renderer.domElement.toDataURL("image/png"),
-            });
-          reader.readAsDataURL(blob);
-        };
-        recorder.start();
-        const start = performance.now();
-        const tick = (now) => {
-          const t = Math.min(1, (now - start) / 5200);
-          pose(t);
-          if (t < 1) requestAnimationFrame(tick);
-          else setTimeout(() => recorder.stop(), 600);
-        };
-        requestAnimationFrame(tick);
-      }),
-  );
+  // The drone flies one closed lap over the rows with the camera still, so
+  // the last frame leads straight back into the first. Saved as an animated
+  // WebP, which the browser repeats without a gap.
+  const FRAMES = 240;
+  await page.evaluate(() => {
+    const { stage, station, fit } = window.S;
+    document.body.innerHTML = "";
+    const { renderer, scene, camera } = stage([960, 600]);
+    renderer.setClearColor(0xeef1f5, 1);
+    scene.add(fit(station(), 1));
+    const drone = scene.getObjectByName("drone");
+    camera.position.set(0.8, 1.15, 2.65);
+    camera.lookAt(0, -0.02, 0);
+    window.frame = (t) => {
+      const a = t * Math.PI * 2;
+      const x = (p) => Math.cos(p) * 0.95;
+      const z = (p) => Math.sin(p) * 0.7 + 0.1;
+      drone.position.set(x(a), 1.95 + Math.sin(a * 2) * 0.07, z(a));
+      // Nose along the path, leaning into the turn.
+      const dx = x(a + 0.01) - x(a);
+      const dz = z(a + 0.01) - z(a);
+      drone.rotation.set(0, Math.atan2(dx, dz), 0);
+      drone.rotateX(0.1);
+      drone.rotateZ(0.1);
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL("image/png");
+    };
+  });
+  const frames = [];
+  for (let i = 0; i < FRAMES; i += 1) {
+    frames.push(
+      fromDataUrl(await page.evaluate((t) => window.frame(t), i / FRAMES)),
+    );
+  }
   await fs.mkdir(out, { recursive: true });
-  await fs.writeFile(path.join(out, "drone-flight.webm"), fromDataUrl(clip));
-  await sharp(fromDataUrl(poster))
-    .resize(1280)
+  await sharp(frames, { join: { animated: true } })
+    .webp({ quality: 92, effort: 5, loop: 0, delay: Array(FRAMES).fill(40) })
+    .toFile(path.join(out, "drone-loop.webp"));
+  await sharp(frames[0])
     .webp({ quality: 80 })
-    .toFile(path.join(out, "drone-flight-last.webp"));
-  console.log("[3d] drone-flight.webm");
+    .toFile(path.join(out, "drone-still.webp"));
+  console.log("[3d] drone-loop.webp");
 }
 
 const browser = await chromium.launch({

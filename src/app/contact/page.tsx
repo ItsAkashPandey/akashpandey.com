@@ -5,10 +5,11 @@ import MapLegend from "@/components/map/MapLegend";
 import Socials from "@/components/Socials";
 import { buildMapData } from "@/lib/map/map-data";
 import dynamic from "next/dynamic";
+import { preconnect, preloadModule } from "react-dom";
 
 const LocationMap = dynamic(() => import("@/components/LocationMap"), {
   loading: () => (
-    <div className="bg-muted text-muted-foreground flex h-[22rem] w-full flex-col items-center justify-center gap-3 text-sm sm:h-[34rem]">
+    <div className="bg-muted text-muted-foreground flex h-[29rem] w-full flex-col items-center justify-center gap-3 text-sm sm:h-[40rem] lg:h-[36rem]">
       <ThinkingOrb variant="grid" size={64} className="text-foreground/60" />
       Loading the map
     </div>
@@ -16,6 +17,11 @@ const LocationMap = dynamic(() => import("@/components/LocationMap"), {
 });
 
 export default function ContactPage() {
+  // The map's own files, fetched while the page is still coming in.
+  preloadModule("/maplibre/maplibre-gl.mjs", { as: "script" });
+  preloadModule("/maplibre/maplibre-gl-shared.mjs", { as: "script" });
+  preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
+
   return (
     <article className="page-shell">
       <header className="page-heading">
@@ -55,13 +61,15 @@ export default function ContactPage() {
         aria-labelledby="map-heading"
         className="flex scroll-mt-24 flex-col gap-5 pt-8"
       >
-        <h2 id="map-heading" className="section-title">
-          places on the globe
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 id="map-heading" className="section-title">
+            places
+          </h2>
+          <MapLegend />
+        </div>
         <div className="map-frame relative">
           <LocationMap data={buildMapData()} />
         </div>
-        <MapLegend />
       </section>
     </article>
   );

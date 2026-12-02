@@ -13,6 +13,7 @@ function point(
     category,
     place,
     city,
+    cityName: city,
     coordinates: [0, 0],
     label: id,
     items: [],

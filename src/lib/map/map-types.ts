@@ -18,6 +18,7 @@ export type MapPoint = {
   place: string;
   /** slug(place.city) — lets a ?city= deep link match without places.json. */
   city: string;
+  cityName: string;
   coordinates: LngLat;
   /** The place's short name, e.g. "KVK Dhanauri, Haridwar". */
   label: string;

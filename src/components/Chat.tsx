@@ -91,10 +91,9 @@ export default function Chat() {
           "kasi-glass fixed right-3 bottom-3 overflow-hidden rounded-[22px] transition-[width,border-radius] duration-300 ease-out sm:right-6 sm:bottom-6",
           isOpen
             ? "left-3 w-auto sm:left-auto sm:w-[420px]"
-            : // Closed, it is a small launcher. It only shows where the page
-              // has a margin to hold it; on narrower screens the header's
-              // Kasi button does the job without covering the content.
-              "hidden w-[172px] min-[1600px]:block",
+            : // Closed, it is a launcher in the corner: just the mark on
+              // smaller screens, so it covers little of the page.
+              "w-16 xl:w-[172px]",
         )}
       >
         <AccordionTrigger

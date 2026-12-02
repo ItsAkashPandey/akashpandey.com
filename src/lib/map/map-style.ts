@@ -15,21 +15,10 @@ export type MapTheme = "light" | "dark";
 const VECTOR_SOURCE_URL = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 
-/** Optional imagery underlay, used only by the satellite view toggle. */
-const IMAGERY_TILES = [
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-];
-/** Esri's real tile coverage stops here over most of the plotted locations. */
-const IMAGERY_MAX_SOURCE_ZOOM = 18;
-
-/** The map stops where the imagery does, so it never shows upscaled blur. */
-export const MAP_MAX_ZOOM = IMAGERY_MAX_SOURCE_ZOOM;
+export const MAP_MAX_ZOOM = 17;
 
 const BASEMAP_ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-const IMAGERY_ATTRIBUTION =
-  'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> · Esri, Maxar, Earthstar Geographics, and the GIS User Community';
-
 // OpenFreeMap only ships Regular, Bold and Italic glyph stacks. Asking for a
 // weight it does not serve leaves the labels unrendered.
 const TEXT_FONT = ["Noto Sans Regular"];
@@ -50,80 +39,47 @@ const LABEL_FIELD: ExpressionSpecification = [
 ];
 
 /**
- * Two instruments, one chassis. Light is paper on a desk — warm stock, muted
- * ink, water like a pale wash. Dark is the same plate under a lamp: the ink
- * inverts, the hierarchy does not. Plain single-line roads and sentence-case
- * labels throughout — the plainer read wears better than a stylised one.
+ * A quiet plan of the land: one tone for ground, one for water, thin roads
+ * that only come in close up, and few labels, so the places are what stands
+ * out. Both themes keep the same order of contrast.
  */
 const palette = {
   dark: {
-    ground: "#1c232b",
-    water: "#09131d",
-    green: "#212c2b",
-    builtUp: "#222a33",
-    roadMinor: "#262c34",
-    roadMajor: "#353c46",
-    roadTrunk: "#4c4634",
-    boundary: "#46505c",
-    label: "#98a2ae",
-    labelHalo: "#0b0e12",
-    placeLabel: "#ccd3dc",
-    placeLabelMajor: "#eef1f5",
-    // Imagery is a deliberate choice, so it is shown close to true tone
-    // rather than dimmed to sit under the dark vector paint.
-    imageryOpacity: 1,
-    imagerySaturation: -0.12,
-    imageryBrightnessMax: 0.94,
+    ground: "#1f242b",
+    water: "#14191f",
+    green: "#222a2b",
+    builtUp: "#262c34",
+    roadMinor: "#2b323a",
+    roadMajor: "#343c46",
+    roadTrunk: "#3d4651",
+    boundary: "#4a5461",
+    label: "#8f9aa8",
+    labelHalo: "#1a1f25",
+    placeLabel: "#b9c2cd",
+    placeLabelMajor: "#dbe1e8",
   },
   light: {
-    ground: "#f3efe6",
-    water: "#a9c9dc",
-    green: "#e2e8d8",
-    builtUp: "#ebe6db",
-    roadMinor: "#fbfcfd",
+    ground: "#f5f6f7",
+    water: "#dde6ec",
+    green: "#eaf0ea",
+    builtUp: "#eef0f2",
+    roadMinor: "#ffffff",
     roadMajor: "#ffffff",
-    roadTrunk: "#efe0b8",
-    boundary: "#c4bdae",
-    label: "#596371",
-    labelHalo: "#f4f6f8",
-    placeLabel: "#262c37",
-    placeLabelMajor: "#161a22",
-    imageryOpacity: 1,
-    imagerySaturation: -0.06,
-    imageryBrightnessMax: 1,
+    roadTrunk: "#e3e7eb",
+    boundary: "#b9c2cb",
+    label: "#6b7682",
+    labelHalo: "#f8f9fa",
+    placeLabel: "#47515c",
+    placeLabelMajor: "#28303a",
   },
 } as const;
-
-/** The three road layers dim under imagery so a photo reads clearly, then
- * restore to their real (not flat) paint when the vector map comes back —
- * road-trunk in particular fades in by zoom rather than a flat "on". */
-const ROAD_NORMAL_OPACITY = {
-  "road-minor": 0.85,
-  "road-major": 1,
-  "road-trunk": ["interpolate", ["linear"], ["zoom"], 7, 0, 8, 1],
-} as const;
-const ROAD_IMAGERY_OPACITY = 0.28;
 
 export function createMapStyle(theme: MapTheme): StyleSpecification {
   const c = palette[theme];
 
   return {
     version: 8,
-    name: "Paper map",
-    // Drawn on a globe: zoomed out it is the earth with every place on it;
-    // zoomed in MapLibre flattens it into the usual street or satellite map.
-    projection: { type: "globe" },
-    // A thin atmosphere around the earth that fades out as the view comes
-    // down to a flat map.
-    sky: {
-      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 4, 0.9, 6.5, 0],
-      "sky-color": "#6fa3e0",
-      "horizon-color": "#cfe3ff",
-      "fog-color": "#cfe3ff",
-      "sky-horizon-blend": 0.6,
-      "horizon-fog-blend": 0.5,
-      "fog-ground-blend": 0.2,
-    },
+    name: "Places",
     glyphs: GLYPHS,
     sources: {
       basemap: {
@@ -131,33 +87,12 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
         url: VECTOR_SOURCE_URL,
         attribution: BASEMAP_ATTRIBUTION,
       },
-      imagery: {
-        type: "raster",
-        tiles: IMAGERY_TILES,
-        tileSize: 256,
-        minzoom: 0,
-        maxzoom: IMAGERY_MAX_SOURCE_ZOOM,
-        attribution: IMAGERY_ATTRIBUTION,
-      },
     },
     layers: [
       {
         id: "ground",
         type: "background",
         paint: { "background-color": c.ground },
-      },
-      {
-        id: "imagery",
-        type: "raster",
-        source: "imagery",
-        layout: { visibility: "none" },
-        paint: {
-          "raster-opacity": c.imageryOpacity,
-          "raster-saturation": c.imagerySaturation,
-          "raster-brightness-max": c.imageryBrightnessMax,
-          "raster-fade-duration": 0,
-          "raster-resampling": "linear",
-        },
       },
       {
         id: "landcover-green",
@@ -268,7 +203,11 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
         type: "line",
         source: "basemap",
         "source-layer": "boundary",
-        filter: ["<=", ["get", "admin_level"], 4],
+        filter: [
+          "all",
+          ["<=", ["get", "admin_level"], 4],
+          ["!=", ["get", "maritime"], 1],
+        ],
         paint: {
           "line-color": c.boundary,
           "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.4, 10, 1.2],
@@ -384,7 +323,7 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
 /**
  * Paint and layout changes apply as soon as the style itself is parsed. They
  * used to bail out on `isStyleLoaded()`, which is false whenever any tile is
- * still loading, so a toggle during a pan changed the button and not the map.
+ * still loading, so a theme change during a pan changed the button and not the map.
  */
 export function applyMapTheme(map: MapLibreMap, theme: MapTheme) {
   const c = palette[theme];
@@ -416,42 +355,4 @@ export function applyMapTheme(map: MapLibreMap, theme: MapTheme) {
   set("place-label-state", "text-halo-color", c.labelHalo);
   set("place-label-minor", "text-color", c.placeLabel);
   set("place-label-minor", "text-halo-color", c.labelHalo);
-  set("imagery", "raster-opacity", c.imageryOpacity);
-  set("imagery", "raster-saturation", c.imagerySaturation);
-  set("imagery", "raster-brightness-max", c.imageryBrightnessMax);
-}
-
-/** Opaque vector paint that would otherwise bury the imagery underneath it. */
-const GROUND_COVER_LAYERS = [
-  "landcover-green",
-  "landuse-builtup",
-  "water",
-  "waterway",
-];
-
-export function setImageryVisible(map: MapLibreMap, visible: boolean) {
-  if (!map.getLayer("imagery")) return;
-  map.setLayoutProperty("imagery", "visibility", visible ? "visible" : "none");
-
-  // The imagery sits at the bottom of the stack, so the vector fills have to
-  // step aside or the visitor just sees the dark basemap again.
-  for (const layer of GROUND_COVER_LAYERS) {
-    if (map.getLayer(layer)) {
-      map.setLayoutProperty(layer, "visibility", visible ? "none" : "visible");
-    }
-  }
-
-  // Roads and labels stay, but they dim flat under imagery instead of using
-  // their normal (sometimes zoom-interpolated) opacity.
-  for (const layer of Object.keys(
-    ROAD_NORMAL_OPACITY,
-  ) as (keyof typeof ROAD_NORMAL_OPACITY)[]) {
-    if (map.getLayer(layer)) {
-      map.setPaintProperty(
-        layer,
-        "line-opacity",
-        visible ? ROAD_IMAGERY_OPACITY : (ROAD_NORMAL_OPACITY[layer] as never),
-      );
-    }
-  }
 }

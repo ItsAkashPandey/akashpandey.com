@@ -1,4 +1,4 @@
-_Last updated: 2 December 2026_
+_Last updated: 3 December 2026_
 
 ## The short version
 
@@ -54,8 +54,8 @@ own and are not used for anything else.
 
 ## Map
 
-MapLibre draws the map in your browser. Map tiles come from OpenFreeMap and
-the satellite imagery from Esri. Those servers receive the normal request
+MapLibre draws the map in your browser. Map tiles come from OpenFreeMap.
+Its servers receive the normal request
 details needed to send a tile, such as your IP address, browser and time.
 
 The distance feature can ask your browser for your location. If you allow it,

@@ -23,7 +23,6 @@ import {
   applyMapTheme,
   createMapStyle,
   MAP_MAX_ZOOM,
-  setImageryVisible,
   type MapTheme,
 } from "@/lib/map/map-style";
 import type { LngLat, MapData, MapPoint } from "@/lib/map/map-types";
@@ -44,8 +43,8 @@ const HOME_ID = "home";
 const CLUSTER_MAX_ZOOM = 16;
 const CLUSTER_RADIUS = 44;
 /** The opening view: home plus everything within this distance of it. */
-const HOME_REGION_RADIUS_KM = 600;
-// The globe view fetches more tiles before its first "load" than the flat map did.
+const HOME_REGION_RADIUS_KM = 2200;
+const OPENING = { padding: 56, maxZoom: 6 };
 const LOAD_TIMEOUT_MS = 25_000;
 /** How close a ?place=/?city= deep link zooms in on what it finds. */
 const FOCUS_ZOOM = 13;
@@ -146,6 +145,45 @@ function panPopupIntoView(map: MapLibreMap, popup: Popup) {
   if (Math.abs(dy) >= 1) map.panBy([0, dy], { duration: 450 });
 }
 
+type City = { id: string; name: string; points: MapPoint[] };
+
+/** Every city on the map, the ones with the most to show first. */
+function listCities(data: MapData): City[] {
+  const cities = new Map<string, City>();
+  for (const point of data.points) {
+    const city = cities.get(point.city) ?? {
+      id: point.city,
+      name: point.cityName,
+      points: [],
+    };
+    city.points.push(point);
+    cities.set(point.city, city);
+  }
+  const size = (city: City) =>
+    city.points.reduce((sum, point) => sum + point.items.length, 0);
+  return [...cities.values()].sort(
+    (a, b) => size(b) - size(a) || a.name.localeCompare(b.name),
+  );
+}
+
+/** "Study, work and activities": what a city holds, without numbers. */
+function cityKinds(city: City) {
+  const kinds = [
+    ["education", "study"],
+    ["experience", "work"],
+    ["activity", "activities"],
+  ]
+    .filter(([category]) =>
+      city.points.some((point) => point.category === category),
+    )
+    .map(([, label]) => label);
+  const text =
+    kinds.length > 1
+      ? `${kinds.slice(0, -1).join(", ")} and ${kinds.at(-1)}`
+      : (kinds[0] ?? "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 type MapState = "loading" | "ready" | "failed";
 
 export default function LocationMap({ data }: { data: MapData }) {
@@ -159,7 +197,6 @@ export default function LocationMap({ data }: { data: MapData }) {
 
   const [attempt, setAttempt] = useState(0);
   const [mapState, setMapState] = useState<MapState>("loading");
-  const [imagery, setImagery] = useState(false);
   const [visitorLocation, setVisitorLocation] = useState<LngLat | null>(null);
   const [distanceLabelPosition, setDistanceLabelPosition] = useState({
     x: 0,
@@ -183,6 +220,9 @@ export default function LocationMap({ data }: { data: MapData }) {
   useEffect(() => {
     visitorLocationRef.current = visitorLocation;
   }, [visitorLocation]);
+
+  const cities = useMemo(() => listCities(data), [data]);
+  const [activeCity, setActiveCity] = useState<string | null>(null);
 
   // Shared by marker clicks and the ?place=/?city= deep link below, so a
   // popup always opens and focuses the same way no matter what triggered it.
@@ -245,9 +285,8 @@ export default function LocationMap({ data }: { data: MapData }) {
         container,
         style: createMapStyle(theme),
         bounds,
-        // Open far enough out that the globe shows as a globe.
-        fitBoundsOptions: { padding: 40, maxZoom: 2.1 },
-        minZoom: 0.6,
+        fitBoundsOptions: OPENING,
+        minZoom: 1.4,
         maxZoom: MAP_MAX_ZOOM,
         dragRotate: false,
         touchPitch: false,
@@ -362,7 +401,9 @@ export default function LocationMap({ data }: { data: MapData }) {
         }
       };
 
-      map.on("load", () => {
+      // Not "load", which waits for every tile and label: the pins are ready
+      // as soon as the style is, and the land fills in under them.
+      map.once("style.load", () => {
         if (cancelled) return;
         loaded = true;
         window.clearTimeout(timer);
@@ -412,8 +453,7 @@ export default function LocationMap({ data }: { data: MapData }) {
     };
   }, [attempt, bounds, data, home, openPopup, pointsById]);
 
-  // Theme and imagery are applied from React state on every change, so the
-  // buttons and the map can no longer drift apart.
+  // The theme is applied from React state on every change.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
@@ -423,59 +463,52 @@ export default function LocationMap({ data }: { data: MapData }) {
     updateVisitorConnection(map, home, visitorLocationRef.current);
   }, [mapLoaded, resolvedTheme, home]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapLoaded) return;
-    setImageryVisible(map, imagery);
-  }, [mapLoaded, imagery]);
+  const focusPoints = useCallback(
+    (points: MapPoint[]) => {
+      if (!points.length) return;
+      const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
+        ? 0
+        : 1100;
+
+      void loadMapLibre().then((maplibregl) => {
+        const map = mapRef.current;
+        if (!map) return;
+
+        if (points.length === 1) {
+          const [point] = points;
+          map.easeTo({ center: point.coordinates, zoom: FOCUS_ZOOM, duration });
+          openPopup(maplibregl, point.coordinates, pointPopupHtml(point));
+          return;
+        }
+
+        const focusBounds = boundsForCoordinates(
+          points.map((point) => point.coordinates),
+        );
+        map.fitBounds(focusBounds, {
+          padding: FOCUS_PADDING,
+          maxZoom: FOCUS_ZOOM,
+          duration,
+        });
+        const [[minLng, minLat], [maxLng, maxLat]] = focusBounds;
+        const center: LngLat = [(minLng + maxLng) / 2, (minLat + maxLat) / 2];
+        // These points only ever come from `data.points` — Akash's own pin
+        // isn't one of them, so a group is never "home".
+        openPopup(maplibregl, center, groupPopupHtml(points, false));
+      });
+    },
+    [openPopup],
+  );
 
   // Opens the map at a specific place or city when linked to from elsewhere
   // on the site (the globe's "more on the map" links, so far). Read once
   // the map is ready, so the deep link wins over the opening view.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapLoaded) return;
+    if (!mapLoaded) return;
     const points = focusedMapPoints(data.points, window.location.search);
-    if (!points.length) return;
-
-    let active = true;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    void loadMapLibre().then((maplibregl) => {
-      if (!active) return;
-
-      if (points.length === 1) {
-        const [point] = points;
-        if (reducedMotion) {
-          map.jumpTo({ center: point.coordinates, zoom: FOCUS_ZOOM });
-        } else {
-          map.flyTo({ center: point.coordinates, zoom: FOCUS_ZOOM });
-        }
-        openPopup(maplibregl, point.coordinates, pointPopupHtml(point));
-        return;
-      }
-
-      const focusBounds = boundsForCoordinates(
-        points.map((point) => point.coordinates),
-      );
-      map.fitBounds(focusBounds, {
-        padding: FOCUS_PADDING,
-        maxZoom: FOCUS_ZOOM,
-        duration: reducedMotion ? 0 : 900,
-      });
-      const [[minLng, minLat], [maxLng, maxLat]] = focusBounds;
-      const center: LngLat = [(minLng + maxLng) / 2, (minLat + maxLat) / 2];
-      // These points only ever come from `data.points` — Akash's own pin
-      // isn't one of them, so a deep-linked group is never "home".
-      openPopup(maplibregl, center, groupPopupHtml(points, false));
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [mapLoaded, data.points, openPopup]);
+    if (points.length) setActiveCity(points[0].city);
+    focusPoints(points);
+  }, [mapLoaded, data.points, focusPoints]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -553,10 +586,10 @@ export default function LocationMap({ data }: { data: MapData }) {
   };
 
   const resetView = useCallback(() => {
+    setActiveCity(null);
     popupRef.current?.remove();
     mapRef.current?.fitBounds(bounds, {
-      padding: 40,
-      maxZoom: 9,
+      ...OPENING,
       duration: 700,
     });
   }, [bounds]);
@@ -593,80 +626,109 @@ export default function LocationMap({ data }: { data: MapData }) {
       {/* The click handler only reroutes popup links; the map and its controls
           are keyboard operable themselves. A size container, so a popup can
           be capped at the map's height (globals.css). */}
-      <div
-        onClick={onClick}
-        className="group [container-type:size] relative isolate h-[26rem] overflow-hidden sm:h-[40rem]"
-      >
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div
-          ref={containerRef}
-          className="absolute inset-0 size-full"
-          aria-label="Map of places Akash has studied, worked and visited"
-          role="region"
-        />
+          onClick={onClick}
+          className="group [container-type:size] relative isolate h-[26rem] overflow-hidden sm:h-[36rem]"
+        >
+          <div
+            ref={containerRef}
+            className="absolute inset-0 size-full"
+            aria-label="Map of places Akash has studied, worked and visited"
+            role="region"
+          />
 
-        <MapControls
-          disabled={!mapLoaded}
-          imagery={imagery}
-          locateDisabled={
-            typeof navigator !== "undefined" && !("geolocation" in navigator)
-          }
-          locating={locating}
-          onLocate={locateVisitor}
-          onToggleImagery={() => setImagery((value) => !value)}
-          onZoomIn={() => mapRef.current?.zoomIn()}
-          onZoomOut={() => mapRef.current?.zoomOut()}
-          onReset={resetView}
-        />
+          <MapControls
+            disabled={!mapLoaded}
+            locateDisabled={
+              typeof navigator !== "undefined" && !("geolocation" in navigator)
+            }
+            locating={locating}
+            onLocate={locateVisitor}
+            onZoomIn={() => mapRef.current?.zoomIn()}
+            onZoomOut={() => mapRef.current?.zoomOut()}
+            onReset={resetView}
+          />
 
-        {visitorDistance !== null && (
-          <>
-            <div
-              className="glass-strong pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 font-mono text-xs"
-              style={{
-                left: distanceLabelPosition.x,
-                top: distanceLabelPosition.y,
-              }}
-            >
-              {formatDistance(visitorDistance)}
-            </div>
-            <div className="glass-strong pointer-events-none absolute top-3 right-3 z-30 flex flex-col items-center rounded-[12px] px-3 py-2 text-xs">
-              <span className="text-ink font-medium">You</span>
-              <span className="border-warm/60 my-1 h-8 border-l border-dashed" />
-              <span className="font-mono tabular-nums">
+          {visitorDistance !== null && (
+            <>
+              <div
+                className="glass-strong pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 font-mono text-xs"
+                style={{
+                  left: distanceLabelPosition.x,
+                  top: distanceLabelPosition.y,
+                }}
+              >
                 {formatDistance(visitorDistance)}
-              </span>
-              <span className="text-warm mt-1 font-medium">Akash</span>
-            </div>
-          </>
-        )}
+              </div>
+              <div className="glass-strong pointer-events-none absolute top-3 right-3 z-30 flex flex-col items-center rounded-[12px] px-3 py-2 text-xs">
+                <span className="text-ink font-medium">You</span>
+                <span className="border-warm/60 my-1 h-8 border-l border-dashed" />
+                <span className="font-mono tabular-nums">
+                  {formatDistance(visitorDistance)}
+                </span>
+                <span className="text-warm mt-1 font-medium">Akash</span>
+              </div>
+            </>
+          )}
 
-        {locationMessage && (
-          <div
-            role="status"
-            className="glass-strong text-foreground absolute top-3 left-16 z-40 rounded-[10px] px-3 py-1.5 text-xs"
-          >
-            {locationMessage}
-          </div>
-        )}
-
-        {mapState === "failed" && (
-          <div
-            role="status"
-            className="bg-background/94 text-muted-foreground absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm"
-          >
-            The map could not load. The tile servers may be slow right now.
-            <button
-              type="button"
-              onClick={() => {
-                setMapState("loading");
-                setAttempt((value) => value + 1);
-              }}
-              className="press bg-card hover:bg-accent text-foreground h-10 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16)] transition-colors"
+          {locationMessage && (
+            <div
+              role="status"
+              className="glass-strong text-foreground absolute top-3 left-16 z-40 rounded-[10px] px-3 py-1.5 text-xs"
             >
-              Try again
-            </button>
-          </div>
-        )}
+              {locationMessage}
+            </div>
+          )}
+
+          {mapState === "failed" && (
+            <div
+              role="status"
+              className="bg-background/94 text-muted-foreground absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm"
+            >
+              The map could not load. The tile servers may be slow right now.
+              <button
+                type="button"
+                onClick={() => {
+                  setMapState("loading");
+                  setAttempt((value) => value + 1);
+                }}
+                className="press bg-card hover:bg-accent text-foreground h-10 rounded-[10px] px-4 text-sm font-medium shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.16)] transition-colors"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="relative border-t-[0.5px] border-[hsl(var(--foreground)/0.12)] lg:border-t-0 lg:border-l-[0.5px]">
+          <ul
+            aria-label="Cities"
+            className="flex gap-1.5 overflow-x-auto p-2.5 lg:absolute lg:inset-0 lg:flex-col lg:gap-0.5 lg:overflow-x-hidden lg:overflow-y-auto"
+          >
+            {cities.map((city) => (
+              <li key={city.id} className="shrink-0">
+                <button
+                  type="button"
+                  disabled={!mapLoaded}
+                  aria-pressed={activeCity === city.id}
+                  onClick={() => {
+                    setActiveCity(city.id);
+                    focusPoints(city.points);
+                  }}
+                  className="press hover:bg-foreground/[0.05] aria-pressed:bg-foreground/[0.08] flex min-h-11 w-full flex-col justify-center gap-0.5 rounded-[12px] px-3.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[hsl(var(--ring))]"
+                >
+                  <span className="text-[14px] leading-tight font-medium whitespace-nowrap">
+                    {city.name}
+                  </span>
+                  <span className="text-muted-foreground hidden text-xs lg:block">
+                    {cityKinds(city)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <span id="map-end" tabIndex={-1} className="sr-only">
         End of map

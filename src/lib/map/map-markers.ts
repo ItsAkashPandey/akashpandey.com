@@ -114,13 +114,13 @@ export function createClusterMarker(counts: ClusterCounts) {
       return `${ACCENT[key]} ${start}deg ${angle}deg`;
     });
 
-  // A thin arc split by what is inside, around a dark glass disc.
+  // A ring split by what is inside, around a disc in the card colour.
   const halo = document.createElement("span");
   halo.className = "marker-pulse absolute rounded-full";
   halo.style.inset = "-5px";
   halo.style.background = counts.home
     ? `color-mix(in srgb, ${HOME_ACCENT} 30%, transparent)`
-    : "rgb(255 255 255 / 0.18)";
+    : "hsl(var(--foreground) / 0.07)";
 
   const ring = document.createElement("span");
   ring.className =
@@ -139,12 +139,11 @@ export function createClusterMarker(counts: ClusterCounts) {
 
   const face = document.createElement("span");
   face.className =
-    "relative flex items-center justify-center rounded-full shadow-[0_4px_14px_rgb(0_0_0/0.35)] backdrop-blur-sm";
+    "bg-card relative flex items-center justify-center rounded-full shadow-[0_3px_10px_rgb(0_0_0/0.16)]";
   face.style.width = `${size - 6}px`;
   face.style.height = `${size - 6}px`;
-  face.style.background = "rgb(12 18 28 / 0.78)";
   const core = document.createElement("span");
-  core.className = "size-1.5 rounded-full bg-white";
+  core.className = "bg-foreground size-1.5 rounded-full";
   face.append(core);
 
   element.append(halo, face, ring, hoverLabel(clusterLabel(counts)));

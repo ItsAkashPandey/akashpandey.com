@@ -12,7 +12,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import SvgFilters from "@/components/fx/SvgFilters";
 import { Calistoga, Geist, Geist_Mono } from "next/font/google";
-import "yet-another-react-lightbox/styles.css";
 import "./globals.css";
 
 // Calistoga for headlines, as on the original site; one sans for everything

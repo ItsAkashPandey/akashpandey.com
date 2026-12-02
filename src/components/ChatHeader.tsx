@@ -9,7 +9,13 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
   return (
     <span className="flex w-full min-w-0 items-center justify-start gap-3">
       <KasiMark active size={compact ? "md" : "lg"} />
-      <span className="flex min-w-0 flex-col items-start">
+      <span
+        className={
+          compact
+            ? "hidden min-w-0 flex-col items-start xl:flex"
+            : "flex min-w-0 flex-col items-start"
+        }
+      >
         <span
           className={
             compact

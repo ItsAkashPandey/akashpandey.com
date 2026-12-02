@@ -477,14 +477,14 @@ export function PublicationMediaPreview({
           photos={media.map((item) => item.photo)}
           alt={title}
           alts={media.map((item) => item.alt)}
-          imageWidth={400}
-          imageHeight={300}
-          sizes="(min-width: 1024px) 400px, 320px"
+          imageWidth={344}
+          imageHeight={258}
+          sizes="(min-width: 640px) 344px, 288px"
           quality={88}
           fit="contain"
           imageClassName="bg-white"
           stackSize={Math.min(3, media.length)}
-          className="h-[240px] w-[320px] rounded-[18px] sm:h-[300px] sm:w-[400px]"
+          className="h-[216px] w-[288px] rounded-[18px] sm:h-[258px] sm:w-[344px]"
           onImageClick={setLightboxIndex}
         />
       </div>

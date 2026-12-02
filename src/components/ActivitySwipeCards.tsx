@@ -4,7 +4,7 @@ import type { Photo } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 import { useCallback, useState } from "react";
 import ImageLightbox from "./ImageLightbox";
-import StackedImageDeck, { DECK_SIZE } from "./StackedImageDeck";
+import StackedImageDeck from "./StackedImageDeck";
 
 interface ActivitySwipeCardsProps {
   className?: string;
@@ -35,12 +35,15 @@ export default function ActivitySwipeCards({
       <StackedImageDeck
         photos={photos}
         alt={alt}
-        imageWidth={264}
-        imageHeight={198}
-        sizes="264px"
+        imageWidth={296}
+        imageHeight={222}
+        sizes="296px"
         quality={82}
         priority={priority}
-        className={cn(DECK_SIZE.landscape, "rounded-[18px]", className)}
+        className={cn(
+          "aspect-[4/3] w-[min(296px,100%)] rounded-[18px]",
+          className,
+        )}
         onImageClick={openLightbox}
       />
 

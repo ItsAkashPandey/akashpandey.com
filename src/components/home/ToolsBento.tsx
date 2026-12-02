@@ -1,5 +1,5 @@
 import Icon3D, { type Icon3DName } from "@/components/fx/Icon3D";
-import PlayOnceVideo from "@/components/fx/PlayOnceVideo";
+import LoopingImage from "@/components/fx/LoopingImage";
 import { getSkills } from "@/lib/content";
 import { toolSlug } from "@/lib/content-utils";
 import Link from "next/link";
@@ -40,8 +40,7 @@ function ToolLinks({ tools }: { tools: { name: string }[] }) {
 }
 
 /**
- * The tools as a bento: one large tile with the drone clip (it plays once
- * and holds) above its text, smaller tiles each led by one clay icon from the
+ * The tools as a bento: one large tile with the looping drone above its text, smaller tiles each led by one clay icon from the
  * same family. Every tool links to its entry on the skills page.
  */
 export default function ToolsBento() {
@@ -56,10 +55,10 @@ export default function ToolsBento() {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <article className="bg-card flex flex-col overflow-hidden rounded-[24px] shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)] sm:col-span-2 lg:row-span-2">
         <div className="relative aspect-[16/10] w-full lg:aspect-auto lg:min-h-[300px] lg:flex-1">
-          <PlayOnceVideo
-            src="/img/3d/drone-flight.webm"
-            still="/img/3d/drone-flight-last.webp"
-            label="A clay drone lifting off over rows of crop beside a camera mast and a weather station"
+          <LoopingImage
+            src="/img/3d/drone-loop.webp"
+            still="/img/3d/drone-still.webp"
+            alt="A clay drone circling over rows of crop beside a camera mast and a weather station"
             className="absolute inset-0 dark:brightness-[0.78] dark:contrast-[1.05]"
           />
         </div>
