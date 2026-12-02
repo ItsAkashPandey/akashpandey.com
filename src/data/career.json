@@ -29,7 +29,7 @@
       "name": "Indian Institute of Technology Roorkee",
       "shortName": "IIT Roorkee",
       "href": "https://www.iitr.ac.in/",
-      "logo": "/img/iitr.webp",
+      "logo": "/img/iitr-logo.webp",
       "place": "iit-roorkee",
       "positions": [
         {
@@ -62,7 +62,7 @@
       "name": "BHEL, Yelahanka, Bengaluru",
       "shortName": "BHEL",
       "href": "https://www.bhel.com/",
-      "logo": "/img/bhel.webp",
+      "logo": "/img/bhel-logo.webp",
       "place": "bhel-yelahanka",
       "positions": [
         {
@@ -79,7 +79,7 @@
       "name": "DK Architects",
       "shortName": "DK Architects",
       "href": "https://web.archive.org/web/20201128125716/http://dkarchitects.in/",
-      "logo": "/img/dk.webp",
+      "logo": "/img/dk-logo.webp",
       "place": null,
       "positions": [
         {

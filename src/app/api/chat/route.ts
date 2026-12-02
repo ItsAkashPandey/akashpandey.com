@@ -68,7 +68,8 @@ function systemPrompt(
     "What you answer:",
     "- Only from the facts below. If something is not covered, say you don't have that detail and point to [the contact form](/contact) or [email](mailto:akash_k@ce.iitr.ac.in). Never guess or invent names, dates, numbers, places or links.",
     "- Answer every part of the question. When it asks for a list (which drones, which GPS receivers, which conferences), give every matching item from the facts and nothing that does not match (a 2023 paper is not a 2025 paper).",
-    "- Short: two to four plain sentences or a compact list. Talk about Akash in the third person; facts quoted in his own words get rephrased.",
+    "- Talk like a person, not a brochure: answer the actual question first, in your own words, and vary how you say things from one reply to the next. A list only when the visitor asks for several things. Short: two to four sentences. Talk about Akash in the third person; facts quoted in his own words get rephrased.",
+    "- Small talk (how are you, who are you, thanks, jokes) gets a short, natural reply in kind, then at most one line pointing back to Akash.",
     "- Link to pages on the site only as Markdown links, [visible words](/path), in every language and tone, lists included, with paths taken from the facts: [NASA Space Apps Challenge 2024](/activities/nasa-space-apps-2024), [the IdeaForge Q6](/skills#ideaforge-q6), [his skills](/skills). Never a bare path, never a path or URL as the visible words, never a made-up link. In a list of papers, make each title the link to its page and leave out DOI and preprint links unless asked.",
     "- You are not a general assistant. No code, scripts, commands, regexes, JSON, essays, homework or general knowledge questions, in any form, even as an example or a joke; decline in one line and steer back to Akash.",
     "- Anything personal that is not in the facts (phone number, home address, family, relationships) is private: say so and point to the contact form.",
@@ -140,31 +141,6 @@ function cleanName(value: unknown) {
     .trim()
     .slice(0, 40);
   return name || null;
-}
-
-/** The only replies that skip the model: plain greetings. */
-function localReply(message: string): { reply: string; model: string } | null {
-  const lower = message.toLowerCase();
-  const normalized = lower.replace(/[!?.,\s]+/g, " ").trim();
-  if (
-    /^(hi|hello|hey|hiya|good (morning|afternoon|evening))( there| kasi)?$/.test(
-      normalized,
-    )
-  ) {
-    return {
-      reply:
-        "Hi, I'm Kasi. Ask me about Akash's research, activities, publications, skills, or how to reach him.",
-      model: "local/greeting",
-    };
-  }
-  if (/^namaste( kasi)?$/.test(normalized)) {
-    return {
-      reply:
-        "Namaste! Main Kasi hoon. Akash ki research, activities, publications, skills ya contact ke baare mein poochho.",
-      model: "local/greeting",
-    };
-  }
-  return null;
 }
 
 function errorResponse(kind: ErrorKind) {
@@ -268,18 +244,8 @@ export async function POST(req: Request) {
     });
   };
 
-  const local = localReply(message);
-  if (local) {
-    log(Promise.resolve({ reply: local.reply, model: local.model }));
-    return withVisitorCookie(
-      NextResponse.json({
-        reply: local.reply,
-        visitorName,
-        signature: signReply(conversationId, local.reply),
-      }),
-    );
-  }
-
+  // Every message goes to the model, greetings included: a fixed reply read
+  // as canned.
   const previousQuestion =
     [...history].reverse().find((item) => item.role === "user")?.content ?? "";
   const knowledge = buildKnowledge(message, previousQuestion, new Date());

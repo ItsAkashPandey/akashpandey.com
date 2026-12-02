@@ -1,10 +1,8 @@
 import ContactForm from "@/components/ContactForm";
 import LocalTime from "@/components/contact/LocalTime";
 import ThinkingOrb from "@/components/fx/ThinkingOrb";
-import PlacesGlobe from "@/components/globe/PlacesGlobe";
 import MapLegend from "@/components/map/MapLegend";
 import Socials from "@/components/Socials";
-import { buildGlobeData } from "@/lib/globe-data";
 import { buildMapData } from "@/lib/map/map-data";
 import dynamic from "next/dynamic";
 
@@ -37,8 +35,7 @@ export default function ContactPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
         <ContactForm />
-        <aside className="flex flex-col gap-8">
-          <PlacesGlobe data={buildGlobeData()} mode="spin" />
+        <aside className="flex flex-col gap-8 lg:pt-2">
           <div className="flex flex-col gap-2">
             <h2 className="text-sm font-medium">In Roorkee it is</h2>
             <LocalTime />
@@ -59,7 +56,7 @@ export default function ContactPage() {
         className="flex scroll-mt-24 flex-col gap-5 pt-8"
       >
         <h2 id="map-heading" className="section-title">
-          places on the map
+          places on the globe
         </h2>
         <div className="map-frame relative">
           <LocationMap data={buildMapData()} />

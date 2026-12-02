@@ -24,20 +24,20 @@ export default function HeroPortraits({
   useSpringTilt(stageRef, { max: 7, asVariables: true });
 
   return (
-    <div className="hero-stage relative mx-auto w-full max-w-[540px] py-6 sm:py-10">
+    <div className="hero-stage relative mx-auto w-full max-w-[460px] py-4 sm:py-8">
       <div ref={stageRef} className="hero-tilt relative mx-auto w-fit">
         <StackedImageDeck
           photos={photos}
           alt={name}
           imageWidth={390}
           imageHeight={520}
-          sizes="(min-width: 1280px) 435px, (min-width: 1024px) 390px, (min-width: 640px) 340px, 300px"
+          sizes="(min-width: 1024px) 352px, (min-width: 640px) 315px, 285px"
           quality={84}
           priority
           fit="cover"
           stackSize={4}
-          className="h-[400px] w-[300px] rounded-[26px] sm:h-[450px] sm:w-[340px] lg:h-[520px] lg:w-[390px] [@media(min-width:1280px)_and_(min-height:820px)]:h-[580px] [@media(min-width:1280px)_and_(min-height:820px)]:w-[435px]"
-          cardClassName="rounded-[26px]"
+          className="h-[380px] w-[285px] rounded-[24px] sm:h-[420px] sm:w-[315px] lg:h-[470px] lg:w-[352px]"
+          cardClassName="rounded-[24px]"
           onImageClick={setOpen}
         />
       </div>

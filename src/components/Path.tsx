@@ -4,38 +4,38 @@ import type { Experience } from "@/lib/schemas";
 import Image from "next/image";
 
 /**
- * One organisation on the rail: its logo in a raised tile, then each role or
+ * One organisation on the rail: its logo, then each role or
  * degree with its dates in a readable pill. A hairline runs down from the
- * tile to the next organisation, so each column reads as one path.
+ * logo to the next organisation, so each column reads as one path.
  */
 function Entry({ experience }: { experience: Experience }) {
   const { name, href, logo, logos, positions } = experience;
   const mark = (logos ?? (logo ? [logo] : []))[0];
 
   return (
-    <li className="path-entry grid grid-cols-[56px_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0">
+    <li className="path-entry grid grid-cols-[64px_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0">
       <div className="relative flex justify-center">
         <a
           href={href}
           target="_blank"
           rel="noreferrer"
           aria-label={name}
-          className="path-logo press relative z-10 grid size-14 place-items-center rounded-[16px] p-2.5"
+          className="path-logo press relative z-10 grid size-16 place-items-center p-1"
         >
           {mark && (
             <Image
               src={mark}
               alt=""
-              width={72}
-              height={72}
-              className="size-full object-contain"
+              width={96}
+              height={96}
+              className="size-full object-contain object-center"
             />
           )}
         </a>
         <span aria-hidden className="path-rail" />
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4 pt-1">
+      <div className="flex min-w-0 flex-col gap-4 pt-4">
         <h4 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">
           <a
             href={href}

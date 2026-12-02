@@ -73,16 +73,17 @@ export default function ChatMessage({
 
   if (isBot && pending && !content) {
     return (
-      <div className="flex items-center justify-start">
-        <KasiMark active size="sm" className="mt-0.5 mr-2 size-7 shrink-0" />
-        <div className="bg-card flex items-center gap-2.5 rounded-full py-1.5 pr-3.5 pl-2 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.12)]">
+      // While Kasi thinks, the orb stands where Kasi's mark will be: one
+      // thing moving, not a mark and an orb side by side.
+      <div className="flex items-center justify-start gap-2.5" role="status">
+        <span className="grid size-7 shrink-0 place-items-center">
           <ThinkingOrb
             variant="sphere"
-            size={20}
-            className="text-foreground/80"
+            size={24}
+            className="text-[hsl(var(--accent-ink))]"
           />
-          <p className="text-muted-foreground text-xs">Thinking</p>
-        </div>
+        </span>
+        <p className="text-muted-foreground text-sm">Thinking</p>
       </div>
     );
   }

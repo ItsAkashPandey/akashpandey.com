@@ -233,7 +233,7 @@
   }
 
   .display {
-    font-size: clamp(2.8rem, 1.3rem + 5.4vw, 5.5rem);
+    font-size: clamp(2.5rem, 1.25rem + 3.9vw, 4.4rem);
     line-height: 1.02;
     letter-spacing: -0.02em;
   }
@@ -569,10 +569,16 @@
   }
 
   /* -------------------------------------------------------------------- map */
+  /* The globe floats on the page: the frame is the page's own ground, so
+     only the earth stands out. */
   .map-frame {
     overflow: hidden;
     border-radius: 24px;
-    background: hsl(var(--muted));
+    background: radial-gradient(
+      closest-side,
+      hsl(var(--muted)) 0%,
+      hsl(var(--background)) 100%
+    );
     box-shadow:
       0 0 0 0.5px hsl(var(--foreground) / 0.12),
       var(--e-2);
@@ -1480,27 +1486,29 @@
 /* ------------------------------------------------------------ path so far */
 /* Each column is one path: raised logo tiles joined by a hairline rail,
    dates in a pill large enough to read. */
+/* The logos stand on their own, at one optical size, centred on the rail.
+   Dark mode gives them a soft light disc, because several are dark ink and
+   would vanish on the dark ground. */
 .path-logo {
-  background: #fff;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 0 0 0.5px hsl(var(--foreground) / 0.14),
-    0 1px 1px rgb(10 14 22 / 0.04),
-    0 6px 14px -6px rgb(10 14 22 / 0.18);
-  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+  transition: transform 220ms var(--ease);
+}
+
+.path-logo img {
+  filter: drop-shadow(0 2px 3px rgb(10 14 22 / 0.12));
 }
 
 .path-logo:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 0 0 0.5px hsl(var(--foreground) / 0.18),
-    0 10px 22px -8px rgb(10 14 22 / 0.26);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.dark .path-logo {
+  border-radius: 999px;
+  background: hsl(210 20% 92%);
 }
 
 .path-rail {
   position: absolute;
-  top: 64px;
+  top: 74px;
   bottom: -2px;
   left: 50%;
   width: 1px;
@@ -1645,10 +1653,11 @@
    ink, one in the accent, faded out at both ends of the screen. */
 .contour-band {
   position: relative;
-  height: clamp(88px, 11vw, 150px);
+  height: clamp(110px, 12vw, 170px);
   margin-inline: calc(50% - 50vw);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  /* Unbroken from edge to edge; only the top and bottom lines thin out. */
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 
 .contour-band--fill {

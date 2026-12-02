@@ -4,7 +4,7 @@
       "name": "Indian Institute of Technology Roorkee",
       "shortName": "IIT Roorkee",
       "href": "https://www.iitr.ac.in/",
-      "logo": "/img/iitr.webp",
+      "logo": "/img/iitr-logo.webp",
       "place": "iit-roorkee",
       "positions": [
         {
@@ -21,7 +21,7 @@
       "name": "Maulana Azad National Institute of Technology Bhopal",
       "shortName": "MANIT Bhopal",
       "href": "https://www.manit.ac.in/",
-      "logo": "/img/manit.webp",
+      "logo": "/img/manit-logo.webp",
       "place": "manit-bhopal",
       "positions": [
         {
@@ -38,7 +38,7 @@
       "name": "Meerut Institute of Engineering and Technology",
       "shortName": "MIET Meerut",
       "href": "https://www.miet.ac.in/",
-      "logo": "/img/miet.webp",
+      "logo": "/img/miet-logo.webp",
       "place": "miet-meerut",
       "positions": [
         {

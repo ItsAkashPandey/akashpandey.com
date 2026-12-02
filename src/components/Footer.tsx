@@ -24,9 +24,10 @@ const linkClass =
   "text-muted-foreground hover:text-foreground inline-flex min-h-9 items-center rounded-[6px] text-[15px] transition-colors duration-150";
 
 /**
- * One panel with contour lines running under it: the address to write to as
- * the headline, the pages and the other links in two columns, the profiles,
- * and the mark with the copyright along the bottom. No tagline.
+ * One panel with contour lines running under it: the mark and name as the
+ * headline, the address to write to and the profiles under it, the pages and
+ * the other links in two columns, and the copyright along the bottom. No
+ * tagline.
  */
 export default function Footer() {
   return (
@@ -37,9 +38,18 @@ export default function Footer() {
           <div className="flex flex-col gap-12 px-6 pt-10 pb-6 sm:px-10 sm:pt-14">
             <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
               <div className="flex min-w-0 flex-col gap-6">
+                <Link
+                  href="/"
+                  className="flex w-fit items-center gap-3.5 rounded-[12px]"
+                >
+                  <SiteMark className="size-12 sm:size-14" />
+                  <span className="headline text-[clamp(2rem,1.2rem+3vw,3.4rem)] leading-none">
+                    akash pandey
+                  </span>
+                </Link>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="headline group w-fit text-[clamp(1.6rem,1rem+2.6vw,2.9rem)] leading-[1.08] break-all decoration-[hsl(var(--accent-ink)/0.45)] decoration-2 underline-offset-[0.18em] hover:underline sm:break-normal"
+                  className="link-ink w-fit text-[15px] font-medium underline decoration-current/30 underline-offset-4"
                 >
                   {EMAIL}
                 </a>
@@ -86,15 +96,7 @@ export default function Footer() {
             </div>
 
             <div className="hairline flex flex-wrap items-center justify-between gap-4 pt-6">
-              <Link
-                href="/"
-                className="flex w-fit items-center gap-2.5 rounded-[10px]"
-              >
-                <SiteMark className="size-9" />
-                <span className="headline text-xl leading-none">
-                  akash pandey
-                </span>
-              </Link>
+              <p className="text-muted-foreground text-sm">Dr. Akash Kumar</p>
               <p className="text-muted-foreground text-sm">
                 &copy; <CurrentYear /> akashpandey.com
               </p>

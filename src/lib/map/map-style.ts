@@ -110,6 +110,9 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
   return {
     version: 8,
     name: "Paper map",
+    // Drawn on a globe: zoomed out it is the earth with every place on it;
+    // zoomed in MapLibre flattens it into the usual street or satellite map.
+    projection: { type: "globe" },
     glyphs: GLYPHS,
     sources: {
       basemap: {

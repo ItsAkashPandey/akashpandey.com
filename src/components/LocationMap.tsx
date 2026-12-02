@@ -45,7 +45,8 @@ const CLUSTER_MAX_ZOOM = 16;
 const CLUSTER_RADIUS = 44;
 /** The opening view: home plus everything within this distance of it. */
 const HOME_REGION_RADIUS_KM = 600;
-const LOAD_TIMEOUT_MS = 12_000;
+// The globe view fetches more tiles before its first "load" than the flat map did.
+const LOAD_TIMEOUT_MS = 25_000;
 /** How close a ?place=/?city= deep link zooms in on what it finds. */
 const FOCUS_ZOOM = 13;
 const FOCUS_PADDING = { top: 56, right: 60, bottom: 56, left: 60 };
@@ -244,8 +245,9 @@ export default function LocationMap({ data }: { data: MapData }) {
         container,
         style: createMapStyle(theme),
         bounds,
-        fitBoundsOptions: { padding: 40, maxZoom: 9 },
-        minZoom: 1,
+        // Open far enough out that the globe shows as a globe.
+        fitBoundsOptions: { padding: 40, maxZoom: 2.1 },
+        minZoom: 0.6,
         maxZoom: MAP_MAX_ZOOM,
         dragRotate: false,
         touchPitch: false,

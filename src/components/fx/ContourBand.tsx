@@ -7,10 +7,11 @@ import { useEffect, useRef } from "react";
  * Contour lines, like an isoline map, drawn as a band between sections.
  * They are present on load and move only for a reason: scrolling slides
  * their phase (the terrain seems to pass under the page), and the pointer
- * raises a soft hill where it hovers. They draw only while the band is on
- * screen and hold still under reduced motion.
+ * slowly raises a soft hill where it rests, which sinks back when it leaves.
+ * Every change is eased, so nothing jumps. They draw only while the band is
+ * on screen and hold still under reduced motion.
  */
-const POINTS = 48;
+const SAMPLES = 64;
 
 type Line = {
   base: number;
@@ -26,10 +27,23 @@ function makeLines(count: number, seed: number): Line[] {
   };
   return Array.from({ length: count }, (_, i) => ({
     base: (i + 1) / (count + 1),
-    a: [0.08 + rand(i) * 0.06, 0.035 + rand(i + 9) * 0.03, 0.015],
-    f: [1.1 + rand(i + 3) * 0.6, 2.4 + rand(i + 5) * 1.1, 5.2 + rand(i + 7)],
+    a: [0.08 + rand(i) * 0.05, 0.03 + rand(i + 9) * 0.025, 0.01],
+    f: [0.9 + rand(i + 3) * 0.5, 1.9 + rand(i + 5) * 0.8, 3.6 + rand(i + 7)],
     p: [rand(i + 11) * 6.28, rand(i + 13) * 6.28, rand(i + 17) * 6.28],
   }));
+}
+
+/** A smooth path through the samples: quadratic curves between midpoints. */
+function smoothPath(points: [number, number][]) {
+  let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const mx = (x + points[i + 1][0]) / 2;
+    const my = (y + points[i + 1][1]) / 2;
+    d += `Q${x.toFixed(1)} ${y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+  }
+  const end = points[points.length - 1];
+  return `${d}L${end[0].toFixed(1)} ${end[1].toFixed(1)}`;
 }
 
 function linePath(
@@ -39,26 +53,21 @@ function linePath(
   width: number,
   height: number,
   shift: number,
-  pointer: number | null,
+  hillAt: number,
+  hillHeight: number,
 ) {
-  let d = "";
-  for (let k = 0; k <= POINTS; k++) {
-    const u = k / POINTS;
-    const x = u * width;
+  const points: [number, number][] = [];
+  const middle = 1 - Math.abs(index - (count - 1) / 2) / count;
+  for (let k = 0; k <= SAMPLES; k++) {
+    const u = k / SAMPLES;
     const wave =
-      line.a[0] * Math.sin(line.f[0] * u * 6.28 + line.p[0] + shift * 1.6) +
-      line.a[1] * Math.sin(line.f[1] * u * 6.28 + line.p[1] - shift * 2.4) +
-      line.a[2] * Math.sin(line.f[2] * u * 6.28 + line.p[2] + shift * 3.1);
-    // A hill under the pointer, strongest on the middle lines.
-    const middle = 1 - Math.abs(index - (count - 1) / 2) / count;
-    const hill =
-      pointer === null
-        ? 0
-        : 0.22 * middle * Math.exp(-((u - pointer) ** 2) / 0.012);
-    const y = (line.base + wave - hill) * height;
-    d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      line.a[0] * Math.sin(line.f[0] * u * 6.28 + line.p[0] + shift * 1.4) +
+      line.a[1] * Math.sin(line.f[1] * u * 6.28 + line.p[1] - shift * 2) +
+      line.a[2] * Math.sin(line.f[2] * u * 6.28 + line.p[2] + shift * 2.6);
+    const hill = hillHeight * middle * Math.exp(-((u - hillAt) ** 2) / 0.02);
+    points.push([u * width, (line.base + wave - hill) * height]);
   }
-  return d;
+  return smoothPath(points);
 }
 
 export default function ContourBand({
@@ -83,9 +92,11 @@ export default function ContourBand({
     let width = 0;
     let height = 0;
     let shift = 0;
-    let target = 0;
-    let pointer: number | null = null;
-    let pointerTarget: number | null = null;
+    let shiftTarget = 0;
+    let hillAt = 0.5;
+    let hillAtTarget = 0.5;
+    let hill = 0;
+    let hillTarget = 0;
     let raf = 0;
     let visible = false;
 
@@ -93,7 +104,7 @@ export default function ContourBand({
       set.forEach((line, i) => {
         paths[i]?.setAttribute(
           "d",
-          linePath(line, i, set.length, width, height, shift, pointer),
+          linePath(line, i, set.length, width, height, shift, hillAt, hill),
         );
       });
     };
@@ -105,18 +116,20 @@ export default function ContourBand({
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       const centre = rect.top + rect.height / 2;
       // -1 when the band enters at the bottom, +1 when it leaves at the top.
-      target = 1 - (centre / window.innerHeight) * 2;
+      shiftTarget = 1 - (centre / window.innerHeight) * 2;
     };
 
+    // Each value glides to its target; nothing is ever set in one step.
     const tick = () => {
       raf = 0;
-      shift += (target - shift) * 0.12;
-      if (pointerTarget === null) pointer = null;
-      else pointer = pointer === null ? pointerTarget : pointer + (pointerTarget - pointer) * 0.18;
+      shift += (shiftTarget - shift) * 0.08;
+      hillAt += (hillAtTarget - hillAt) * 0.06;
+      hill += (hillTarget - hill) * 0.05;
       draw();
       const settling =
-        Math.abs(target - shift) > 0.0005 ||
-        (pointer !== null && pointerTarget !== null && Math.abs(pointerTarget - pointer) > 0.001);
+        Math.abs(shiftTarget - shift) > 0.0004 ||
+        Math.abs(hillAtTarget - hillAt) > 0.0008 ||
+        Math.abs(hillTarget - hill) > 0.0008;
       if (settling && visible) raf = requestAnimationFrame(tick);
     };
     const kick = () => {
@@ -124,7 +137,7 @@ export default function ContourBand({
     };
 
     measure();
-    shift = target;
+    shift = shiftTarget;
     draw();
     if (still) return;
 
@@ -132,13 +145,18 @@ export default function ContourBand({
       measure();
       kick();
     };
+    const host = (svg.parentElement ?? svg) as HTMLElement;
     const onMove = (event: PointerEvent) => {
       const rect = svg.getBoundingClientRect();
-      pointerTarget = (event.clientX - rect.left) / rect.width;
+      hillAtTarget = Math.min(
+        1,
+        Math.max(0, (event.clientX - rect.left) / rect.width),
+      );
+      hillTarget = 0.16;
       kick();
     };
     const onLeave = () => {
-      pointerTarget = null;
+      hillTarget = 0;
       kick();
     };
     const io = new IntersectionObserver(([entry]) => {
@@ -152,7 +170,6 @@ export default function ContourBand({
     });
     ro.observe(svg);
     window.addEventListener("scroll", onScroll, { passive: true });
-    const host = (svg.parentElement ?? svg) as HTMLElement;
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
     return () => {

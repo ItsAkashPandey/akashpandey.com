@@ -112,7 +112,7 @@ export default function Home() {
               👋
             </span>
           </h1>
-          <p className="max-w-[30ch] text-xl leading-snug font-medium tracking-[-0.015em] sm:text-2xl">
+          <p className="max-w-[32ch] text-lg leading-snug font-medium tracking-[-0.01em] sm:text-xl">
             {introduction.lede}
           </p>
           <div className="flex flex-col gap-2.5">
@@ -137,7 +137,6 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------- experience, education */}
-      <ContourBand seed={2} />
       <section
         id="experience"
         aria-labelledby="path-heading"
@@ -162,7 +161,6 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------- activities */}
-      <ContourBand seed={4} />
       <section
         aria-labelledby="activities-heading"
         className="flex flex-col gap-10 py-10 sm:py-14"
@@ -192,7 +190,6 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------------------- Kasi */}
-      <ContourBand seed={6} />
       <section
         aria-labelledby="kasi-heading"
         className="flex flex-col gap-10 py-10 sm:py-14"

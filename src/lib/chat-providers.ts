@@ -37,14 +37,15 @@ type Provider = {
 };
 
 /**
- * Free OpenRouter models (checked September 2026; the free list changes
- * every few weeks). openrouter/free picks any free model that is up, so the
- * chat still answers when all of these have been retired.
+ * Free OpenRouter models (checked December 2026; the free list changes
+ * every few weeks, and two of the September picks had been retired).
+ * openrouter/free picks any free model that is up, so the chat still
+ * answers when all of these are gone.
  */
 const OPENROUTER_FREE_MODELS = [
   "google/gemma-4-31b-it:free",
-  "thinkingmachines/inkling:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-26b-a4b-it:free",
 ];
 
 const PROVIDERS: Record<ProviderId, Provider> = {
@@ -236,24 +237,28 @@ async function* withoutThinking(chunks: AsyncGenerator<string>) {
 type Stream = {
   chunks: AsyncGenerator<string>;
   model: () => string;
+  /** Drops the request, for an attempt that lost the race. */
+  cancel: () => void;
 };
 
 function streamAttempt(
   attempt: Attempt,
   messages: { role: string; content: string }[],
   deadline: number,
+  /** Overrides the provider's first-token wait (the last attempt gets all the time left). */
+  patienceMs?: number,
 ): Stream {
   const { provider, apiKey, models } = attempt;
   const baseUrl =
     process.env[envName(provider.id, "BASE_URL")] || provider.baseUrl;
   let modelUsed = `${provider.id}:${models[0]}`;
+  const controller = new AbortController();
 
   async function* chunks() {
-    const controller = new AbortController();
     const remaining = Math.max(1_000, deadline - Date.now());
     const firstToken = setTimeout(
       () => controller.abort(),
-      Math.min(provider.firstTokenMs, remaining),
+      Math.min(patienceMs ?? provider.firstTokenMs, remaining),
     );
     const total = setTimeout(() => controller.abort(), remaining);
     let yielded = false;
@@ -345,8 +350,15 @@ function streamAttempt(
     }
   }
 
-  return { chunks: withoutThinking(chunks()), model: () => modelUsed };
+  return {
+    chunks: withoutThinking(chunks()),
+    model: () => modelUsed,
+    cancel: () => controller.abort(),
+  };
 }
+
+/** A provider that has said nothing after this long gets a backup racing it. */
+const HEDGE_MS = 2_500;
 
 export type OpenedStream = {
   first: string;
@@ -367,25 +379,76 @@ export async function openChatStream(
   if (!attempts.length)
     throw new UpstreamError("config", "no provider key set");
 
+  // Attempts run in order, but one that is slow to say anything gets a
+  // backup started beside it after HEDGE_MS; whichever speaks first answers
+  // and the other is dropped. The last attempt may use all the time left, so
+  // a slow but working model still answers instead of timing out.
   const failures: UpstreamError[] = [];
-  for (const attempt of attempts) {
-    if (Date.now() > deadline - 2_000) break;
-    const stream = streamAttempt(attempt, messages, deadline);
-    try {
-      const first = await stream.chunks.next();
-      if (first.done) throw new UpstreamError("busy", "empty answer");
-      return { first: first.value, rest: stream.chunks, model: stream.model };
-    } catch (error) {
-      const failure =
-        error instanceof UpstreamError
-          ? error
-          : new UpstreamError("busy", String(error));
-      failures.push(failure);
-      console.warn(
-        `[chat] ${attempt.provider.id}:${attempt.models.join("|")} failed (${failure.kind}): ${failure.message}`,
-      );
+  type Running = {
+    attempt: Attempt;
+    stream: Stream;
+    first: Promise<IteratorResult<string>>;
+  };
+  const running = new Set<Running>();
+  let next = 0;
+  const launch = () => {
+    const attempt = attempts[next];
+    const last = next === attempts.length - 1;
+    next += 1;
+    const stream = streamAttempt(
+      attempt,
+      messages,
+      deadline,
+      last ? Math.max(1_000, deadline - Date.now()) : undefined,
+    );
+    running.add({ attempt, stream, first: stream.chunks.next() });
+  };
+
+  while (Date.now() < deadline - 1_000) {
+    if (!running.size) {
+      if (next >= attempts.length) break;
+      launch();
     }
+    const canHedge = next < attempts.length && running.size < 2;
+    const outcome = await Promise.race([
+      ...Array.from(running, (entry) =>
+        entry.first.then(
+          (result) => ({ entry, result, error: null as unknown }),
+          (error: unknown) => ({ entry, result: null, error }),
+        ),
+      ),
+      ...(canHedge
+        ? [
+            new Promise<null>((resolve) =>
+              setTimeout(() => resolve(null), HEDGE_MS),
+            ),
+          ]
+        : []),
+    ]);
+    if (outcome === null) {
+      launch();
+      continue;
+    }
+    const { entry, result, error } = outcome;
+    running.delete(entry);
+    if (result && !result.done) {
+      for (const other of running) other.stream.cancel();
+      return {
+        first: result.value,
+        rest: entry.stream.chunks,
+        model: entry.stream.model,
+      };
+    }
+    const failure =
+      error instanceof UpstreamError
+        ? error
+        : new UpstreamError("busy", error ? String(error) : "empty answer");
+    failures.push(failure);
+    console.warn(
+      `[chat] ${entry.attempt.provider.id}:${entry.attempt.models.join("|")} failed (${failure.kind}): ${failure.message}`,
+    );
   }
+  for (const entry of running) entry.stream.cancel();
 
   // A bad key is only worth reporting when nothing else was even tried.
   const useful = failures.filter((failure) => failure.kind !== "config");
