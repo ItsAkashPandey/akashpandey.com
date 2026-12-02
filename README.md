@@ -1,6 +1,6 @@
 # akashpandey.com
 
-My personal site — research, field work, publications, skills, contact.
+My personal site: research, fieldwork, publications, skills and contact.
 
 Live at [www.akashpandey.com](https://www.akashpandey.com/)
 
@@ -8,8 +8,8 @@ Live at [www.akashpandey.com](https://www.akashpandey.com/)
 
 ## How it's built
 
-Next.js (App Router), React, Tailwind, TypeScript. MapLibre for the contact
-map, three.js for the globe on the home page. Deployed on Vercel.
+Next.js (App Router), React, Tailwind, TypeScript. MapLibre draws the globe on
+the contact page and three.js the one on the home page. Deployed on Vercel.
 
 Almost all the content sits in `src/data` as JSON or Markdown, and the photos
 and CV are plain files in `public`. That way I can add a paper or a field trip
@@ -23,10 +23,10 @@ A few pieces that aren't obvious from the file tree:
   travelled to for work. Its land mask is baked into
   `src/components/globe/land.ts`; rerun `node scripts/build-globe-land.mjs`
   only if the dot grid changes.
-- The map on the contact page is MapLibre with OpenFreeMap vector tiles, with
-  Esri satellite imagery behind a toggle. It pins every
-  activity, school and job location alongside home, and the line it draws
-  between you and me is a great circle, not a route.
+- The map on the contact page is a MapLibre globe with OpenFreeMap vector
+  tiles and Esri satellite imagery behind a toggle. It pins every activity,
+  school and job location, and the line it draws between you and me is a great
+  circle, not a route.
 - The skill icons are clay renders, one family: every instrument is modelled
   in `scripts/render3d/scene.js` (`tools`), and each piece of software is a
   clay tile carrying its own mark from `public/skills/<name>.webp`. Rebuild
@@ -82,7 +82,7 @@ Fork it, then swap out:
 | Colours, type, glass       | `src/app/globals.css`                             |
 
 Add a new skill logo to `public/skills/`, give it a `gradient` in
-`skills.json`, and run `npm run colorize-skills`.
+`skills.json`, and rerun `node scripts/render-3d-assets.mjs tools`.
 
 The site colours are HSL variables at the top of `globals.css`: a cool
 neutral ground, ink for text and one green accent (`--accent-ink` and
@@ -129,16 +129,18 @@ without the flag to shrink them (it also turns PNG/JPG logos into WebP).
 
 ## Kasi and the contact form
 
-Kasi, the chat thing in the corner, is a small chatbot that answers questions
-about me and my work. It needs at least one of `CEREBRAS_API_KEY`,
-`GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENROUTER_API_KEY`, and all four have
-free tiers. It tries them in that order and moves on when one is rate limited,
-down or slow. `KASI_PROVIDERS` changes the order.
+Kasi, the chat in the corner, answers questions about me and my work. It needs
+at least one of `CEREBRAS_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` or
+`OPENROUTER_API_KEY`, and all four have free tiers. It tries them in that order
+and moves on when one is rate limited, down or slow. `KASI_PROVIDERS` changes
+the order. If every one fails it answers with links to the closest pages on the
+site instead of an error.
 
 What it knows comes from the same data files the pages use, plus
 `src/data/profile.md` for whatever the JSON doesn't cover. Chat logs go to
 Postgres or a Google Sheet, both written up in
-[docs/chat-logging.md](docs/chat-logging.md).
+[docs/chat-logging.md](docs/chat-logging.md). They are read at `/admin`, grouped by
+conversation, visitor and topic.
 
 The contact form goes out through Resend: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`
 (needs a domain verified in Resend) and `CONTACT_TO_EMAIL`. Optional extras:

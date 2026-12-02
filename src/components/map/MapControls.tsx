@@ -22,7 +22,7 @@ type MapControlsProps = {
 };
 
 const buttonClass =
-  "press text-foreground hover:bg-foreground/[0.07] flex size-10 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40";
+  "press text-white hover:bg-white/10 flex size-10 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40";
 
 function ControlButton({
   label,
@@ -53,7 +53,7 @@ function ControlButton({
 }
 
 const groupClass =
-  "glass-strong flex flex-col divide-y divide-[hsl(var(--foreground)/0.1)] overflow-hidden rounded-[12px]";
+  "flex flex-col divide-y divide-white/10 overflow-hidden rounded-[14px] bg-[rgb(16_24_38/0.62)] shadow-[0_0_0_0.5px_rgb(255_255_255/0.16),0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl";
 
 export default function MapControls({
   disabled,
@@ -91,9 +91,9 @@ export default function MapControls({
           onClick={onLocate}
         >
           {locating ? (
-            <ThinkingOrb variant="ripple" size={20} className="text-ink" />
+            <ThinkingOrb variant="ripple" size={20} className="text-sky-300" />
           ) : (
-            <Waypoints className="text-ink size-4" />
+            <Waypoints className="text-sky-300 size-4" />
           )}
         </ControlButton>
         <ControlButton

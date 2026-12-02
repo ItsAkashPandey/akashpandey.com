@@ -5,11 +5,10 @@ import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A short clip that plays once when it scrolls into view and holds on its
- * last frame: a still of that frame sits on top when it ends, so the stop is
- * invisible. Muted, inline, fetched only when it starts. Reduced motion
- * and Save-Data get the still. No controls: it pauses itself off screen,
- * picks up again when it comes back, and pointing at it replays it.
+ * A short clip that loops while it is on screen, dissolving at the seam
+ * instead of cutting. A still sits on top before it starts and under reduced motion. Muted, inline, fetched only when it starts. Reduced motion
+ * and Save-Data get the still. No controls: it pauses itself off screen
+ * and picks up again when it comes back.
  */
 export default function PlayOnceVideo({
   src,
@@ -27,6 +26,7 @@ export default function PlayOnceVideo({
   const [state, setState] = useState<"idle" | "playing" | "paused" | "ended">(
     "idle",
   );
+  const [fading, setFading] = useState(false);
   const calmRef = useRef(false);
   const startedRef = useRef(false);
 
@@ -77,20 +77,29 @@ export default function PlayOnceVideo({
     };
   }, []);
 
-  const replay = () => {
+  // Loops with a dip: the clip fades out just before its end, restarts
+  // while hidden and fades back in, so the jump back never shows.
+  const onTime = () => {
     const video = ref.current;
-    if (!video || calmRef.current || state !== "ended") return;
+    if (!video || !video.duration) return;
+    if (video.duration - video.currentTime < 0.5) setFading(true);
+  };
+  const onEnded = () => {
+    const video = ref.current;
+    if (!video || calmRef.current) {
+      setState("ended");
+      return;
+    }
     video.currentTime = 0;
     video
       .play()
-      .then(() => setState("playing"))
+      .then(() => setFading(false))
       .catch(() => setState("ended"));
   };
 
   return (
     <div
       className={cn("relative overflow-hidden", className)}
-      onPointerEnter={replay}
     >
       <video
         ref={ref}
@@ -99,8 +108,12 @@ export default function PlayOnceVideo({
         preload="none"
         poster={still}
         aria-label={label}
-        onEnded={() => setState("ended")}
-        className="absolute inset-0 size-full object-cover"
+        onEnded={onEnded}
+        onTimeUpdate={onTime}
+        className={cn(
+          "absolute inset-0 size-full object-cover transition-opacity duration-500",
+          fading ? "opacity-0" : "opacity-100",
+        )}
       >
         <source src={src} type="video/webm" />
       </video>

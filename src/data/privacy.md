@@ -1,4 +1,4 @@
-_Last updated: 28 September 2026_
+_Last updated: 2 December 2026_
 
 ## The short version
 
@@ -26,10 +26,11 @@ Depending on how the server is set up, the log is kept in a PostgreSQL
 database or a private Google Sheet, or not kept at all. Logs are deleted
 automatically after 180 days.
 
-Short replies such as greetings come from the website itself. Everything else
-is answered by an AI model: your message and up to eight recent messages from
-the same conversation are sent to one of the model providers the site uses
-(Cerebras, Groq, Google's Gemini API or OpenRouter, whichever is available).
+Every message is answered by an AI model: your message and up to eight recent
+messages from the same conversation are sent to one of the model providers the
+site uses (Cerebras, Groq, Google's Gemini API or OpenRouter, whichever is
+available). If none of them answers, Kasi replies from the site's own pages
+and nothing is sent anywhere.
 These run on free plans, and some free plans allow the provider to use what is
 sent to improve their models. Please don't put passwords, financial or medical
 details, or anything else sensitive in the chat.

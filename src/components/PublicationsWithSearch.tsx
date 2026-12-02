@@ -10,7 +10,7 @@ import {
 } from "@/components/icons/FieldIcons";
 import { HighlightText } from "@/components/HighlightedText";
 import ImageLightbox from "@/components/ImageLightbox";
-import StackedImageDeck, { DECK_SIZE } from "@/components/StackedImageDeck";
+import StackedImageDeck from "@/components/StackedImageDeck";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
@@ -358,7 +358,7 @@ function PublicationCard({
       id={publication.slug}
       className={cn(
         "grid scroll-mt-28 gap-6 py-9 first:pt-0 last:pb-0",
-        hasMedia && "lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-10",
+        hasMedia && "lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12",
       )}
     >
       <div className="flex min-w-0 flex-col gap-3.5">
@@ -477,14 +477,14 @@ export function PublicationMediaPreview({
           photos={media.map((item) => item.photo)}
           alt={title}
           alts={media.map((item) => item.alt)}
-          imageWidth={264}
-          imageHeight={198}
-          sizes="264px"
-          quality={86}
+          imageWidth={400}
+          imageHeight={300}
+          sizes="(min-width: 1024px) 400px, 320px"
+          quality={88}
           fit="contain"
           imageClassName="bg-white"
           stackSize={Math.min(3, media.length)}
-          className={cn(DECK_SIZE.landscape, "rounded-[18px]")}
+          className="h-[240px] w-[320px] rounded-[18px] sm:h-[300px] sm:w-[400px]"
           onImageClick={setLightboxIndex}
         />
       </div>

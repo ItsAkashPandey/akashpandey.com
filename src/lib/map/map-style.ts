@@ -57,14 +57,14 @@ const LABEL_FIELD: ExpressionSpecification = [
  */
 const palette = {
   dark: {
-    ground: "#14181e",
-    water: "#0f1f2b",
-    green: "#17221d",
-    builtUp: "#1b2027",
+    ground: "#1c232b",
+    water: "#09131d",
+    green: "#212c2b",
+    builtUp: "#222a33",
     roadMinor: "#262c34",
     roadMajor: "#353c46",
     roadTrunk: "#4c4634",
-    boundary: "#3a424d",
+    boundary: "#46505c",
     label: "#98a2ae",
     labelHalo: "#0b0e12",
     placeLabel: "#ccd3dc",
@@ -76,14 +76,14 @@ const palette = {
     imageryBrightnessMax: 0.94,
   },
   light: {
-    ground: "#eef1f4",
-    water: "#b7d2e1",
-    green: "#dde8de",
-    builtUp: "#e5e8ed",
+    ground: "#f3efe6",
+    water: "#a9c9dc",
+    green: "#e2e8d8",
+    builtUp: "#ebe6db",
     roadMinor: "#fbfcfd",
     roadMajor: "#ffffff",
     roadTrunk: "#efe0b8",
-    boundary: "#b2bac6",
+    boundary: "#c4bdae",
     label: "#596371",
     labelHalo: "#f4f6f8",
     placeLabel: "#262c37",
@@ -113,6 +113,17 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
     // Drawn on a globe: zoomed out it is the earth with every place on it;
     // zoomed in MapLibre flattens it into the usual street or satellite map.
     projection: { type: "globe" },
+    // A thin atmosphere around the earth that fades out as the view comes
+    // down to a flat map.
+    sky: {
+      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 4, 0.9, 6.5, 0],
+      "sky-color": "#6fa3e0",
+      "horizon-color": "#cfe3ff",
+      "fog-color": "#cfe3ff",
+      "sky-horizon-blend": 0.6,
+      "horizon-fog-blend": 0.5,
+      "fog-ground-blend": 0.2,
+    },
     glyphs: GLYPHS,
     sources: {
       basemap: {
@@ -296,21 +307,45 @@ export function createMapStyle(theme: MapTheme): StyleSpecification {
         filter: [
           "match",
           ["get", "class"],
-          ["continent", "country", "state"],
+          ["continent", "country"],
           true,
           false,
         ],
         layout: {
           "text-field": LABEL_FIELD,
-          "text-font": TEXT_FONT_STRONG,
-          "text-size": ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 14],
-          "text-letter-spacing": 0.09,
-          "text-max-width": 8,
+          "text-font": TEXT_FONT,
+          "text-size": ["interpolate", ["linear"], ["zoom"], 1, 9, 6, 13],
+          "text-letter-spacing": 0.16,
+          "text-transform": "uppercase",
+          "text-max-width": 7,
         },
         paint: {
           "text-color": c.placeLabelMajor,
+          "text-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 5, 0.85],
           "text-halo-color": c.labelHalo,
-          "text-halo-width": 1.4,
+          "text-halo-width": 1.2,
+        },
+      },
+      {
+        // States only once the view is close enough to need them.
+        id: "place-label-state",
+        type: "symbol",
+        source: "basemap",
+        "source-layer": "place",
+        minzoom: 5,
+        filter: ["==", ["get", "class"], "state"],
+        layout: {
+          "text-field": LABEL_FIELD,
+          "text-font": TEXT_FONT,
+          "text-size": 10,
+          "text-letter-spacing": 0.12,
+          "text-transform": "uppercase",
+          "text-max-width": 7,
+        },
+        paint: {
+          "text-color": c.label,
+          "text-halo-color": c.labelHalo,
+          "text-halo-width": 1.2,
         },
       },
       {
@@ -377,6 +412,8 @@ export function applyMapTheme(map: MapLibreMap, theme: MapTheme) {
   set("street-label", "text-halo-color", c.labelHalo);
   set("place-label-major", "text-color", c.placeLabelMajor);
   set("place-label-major", "text-halo-color", c.labelHalo);
+  set("place-label-state", "text-color", c.label);
+  set("place-label-state", "text-halo-color", c.labelHalo);
   set("place-label-minor", "text-color", c.placeLabel);
   set("place-label-minor", "text-halo-color", c.labelHalo);
   set("imagery", "raster-opacity", c.imageryOpacity);

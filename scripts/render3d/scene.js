@@ -762,26 +762,36 @@ export const tools = {
   },
 
   trinity() {
-    // Trinity F90+: a fixed wing with VTOL rotors on two booms.
+    // Trinity F90+: one long fuselage, a straight high wing, two booms with
+    // four lift rotors, and a V tail. Nose along +z.
     const g = new THREE.Group();
-    const wing = mesh(box(2.3, 0.05, 0.34, 0.025), mat(C.clay), 0, 0.12, 0);
-    g.add(wing);
-    const fuselage = mesh(new THREE.SphereGeometry(0.2, 48, 24), mat(C.clay), 0, 0.08, 0.1);
-    fuselage.scale.set(0.9, 0.7, 2.3);
+    const fuselage = mesh(new THREE.SphereGeometry(0.17, 48, 24), mat(C.clay), 0, 0.1, 0);
+    fuselage.scale.set(0.95, 0.85, 4.6);
     g.add(fuselage);
-    g.add(mesh(box(0.5, 0.02, 0.36, 0.01), mat(C.green, { rough: 0.45 }), 0, 0.15, 0));
+    g.add(mesh(new THREE.SphereGeometry(0.09, 32, 16), mat(C.ink, { rough: 0.4 }), 0, 0.09, 0.74));
+    g.add(mesh(box(0.2, 0.05, 0.4, 0.02), mat(C.green, { rough: 0.45 }), 0, 0.26, 0.05));
+    // Wing: two halves, swept slightly back.
     for (const side of [-1, 1]) {
-      const boom = mesh(cyl(0.025, 0.025, 1.0), mat(C.slate), 0.5 * side, 0.08, 0);
+      const half = mesh(box(1.05, 0.045, 0.3, 0.022), mat(C.clay), 0.58 * side, 0.12, -0.02);
+      half.rotation.y = -side * 0.1;
+      g.add(half);
+      g.add(mesh(box(0.28, 0.048, 0.1, 0.02), mat(C.green, { rough: 0.45 }), 1.02 * side, 0.12, -0.1));
+      // Boom under the wing with a lift rotor at each end.
+      const boom = mesh(cyl(0.022, 0.022, 0.95), mat(C.slate), 0.46 * side, 0.1, 0);
       boom.rotation.x = Math.PI / 2;
       g.add(boom);
       for (const z of [-0.45, 0.45]) {
-        g.add(mesh(cyl(0.05, 0.06, 0.08), mat(C.ink), 0.5 * side, 0.14, z));
-        g.add(mesh(cyl(0.2, 0.2, 0.01, 40), mat(C.clay2, { rough: 0.3, opacity: 0.72 }), 0.5 * side, 0.19, z));
+        g.add(mesh(cyl(0.045, 0.055, 0.07), mat(C.ink), 0.46 * side, 0.16, z));
+        g.add(mesh(cyl(0.2, 0.2, 0.01, 40), mat(C.clay2, { rough: 0.3, opacity: 0.72 }), 0.46 * side, 0.205, z));
       }
-      const fin = mesh(box(0.02, 0.2, 0.16, 0.01), mat(C.green, { rough: 0.45 }), 0.5 * side, 0.18, -0.52);
-      fin.rotation.z = side * 0.5;
+      // V tail.
+      const fin = mesh(box(0.02, 0.26, 0.15, 0.01), mat(C.green, { rough: 0.45 }), 0.1 * side, 0.26, -0.72);
+      fin.rotation.z = side * 0.55;
       g.add(fin);
     }
+    // Pusher propeller at the tail.
+    g.add(mesh(cyl(0.2, 0.2, 0.01, 40), mat(C.clay2, { rough: 0.3, opacity: 0.6 }), 0, 0.1, -0.8).rotateX(Math.PI / 2));
+    g.rotation.y = 0.35;
     return g;
   },
 
@@ -794,25 +804,23 @@ export const tools = {
   },
 
   spectroradiometer() {
-    // A field spectroradiometer: the unit, its fibre and the pistol grip.
+    // A handheld field spectroradiometer (SVC type): an upright slab with an
+    // oval label, a carry loop on top and the fore-optic underneath.
     const g = new THREE.Group();
-    g.add(mesh(box(0.9, 0.5, 0.36, 0.07), mat(C.clay), 0, 0.25, 0));
-    g.add(mesh(box(0.7, 0.3, 0.02, 0.02), mat(C.green, { rough: 0.45 }), 0, 0.26, 0.18));
-    const handle = mesh(new THREE.TorusGeometry(0.16, 0.03, 16, 32, Math.PI), mat(C.slate), 0, 0.5, 0);
-    g.add(handle);
-    const fibre = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.45, 0.3, 0),
-      new THREE.Vector3(0.75, 0.25, 0.1),
-      new THREE.Vector3(0.85, 0.5, 0.3),
-      new THREE.Vector3(0.8, 0.75, 0.35),
-    ]);
-    g.add(mesh(new THREE.TubeGeometry(fibre, 32, 0.02, 10), mat(C.ink, { rough: 0.4 })));
-    const grip = mesh(box(0.08, 0.26, 0.1, 0.03), mat(C.ink, { rough: 0.45 }), 0.8, 0.82, 0.35);
-    grip.rotation.z = 0.25;
-    g.add(grip);
-    const optic = mesh(cyl(0.035, 0.035, 0.22), mat(C.slate), 0.88, 0.97, 0.35);
-    optic.rotation.z = Math.PI / 2;
-    g.add(optic);
+    g.add(mesh(box(0.56, 0.86, 0.22, 0.07), mat(C.clay), 0, 0.5, 0));
+    g.add(mesh(box(0.5, 0.05, 0.24, 0.02), mat(C.slate, { rough: 0.45 }), 0, 0.93, 0));
+    const label = mesh(new THREE.SphereGeometry(0.1, 32, 16), mat(C.green, { rough: 0.45 }), 0, 0.58, 0.11);
+    label.scale.set(1.5, 0.7, 0.12);
+    g.add(label);
+    const loop = mesh(new THREE.TorusGeometry(0.1, 0.022, 14, 28, Math.PI), mat(C.slate), 0, 0.96, 0);
+    g.add(loop);
+    // Side strap.
+    const strap = mesh(box(0.03, 0.5, 0.2, 0.012), mat(C.ink, { rough: 0.5 }), 0.29, 0.5, 0);
+    g.add(strap);
+    // Fore-optic.
+    g.add(mesh(cyl(0.07, 0.07, 0.2), mat(C.ink, { rough: 0.4 }), 0, 0.02, 0));
+    g.add(mesh(cyl(0.05, 0.05, 0.04), mat(C.glass, { rough: 0.1, metal: 0.5 }), 0, -0.1, 0));
+    g.rotation.y = 0.5;
     return g;
   },
 

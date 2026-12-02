@@ -99,7 +99,7 @@ export function createClusterMarker(counts: ClusterCounts) {
   const summary = [counts.home ? "Akash is based here" : "", parts.join(", ")]
     .filter(Boolean)
     .join(". ");
-  const size = total >= 20 ? 44 : total >= 8 ? 38 : 32;
+  const size = total >= 20 ? 38 : total >= 8 ? 34 : 30;
 
   const element = pinButton(`${summary}. Select to see them.`, "");
   element.style.width = `${size}px`;
@@ -114,25 +114,40 @@ export function createClusterMarker(counts: ClusterCounts) {
       return `${ACCENT[key]} ${start}deg ${angle}deg`;
     });
 
+  // A thin arc split by what is inside, around a dark glass disc.
+  const halo = document.createElement("span");
+  halo.className = "marker-pulse absolute rounded-full";
+  halo.style.inset = "-5px";
+  halo.style.background = counts.home
+    ? `color-mix(in srgb, ${HOME_ACCENT} 30%, transparent)`
+    : "rgb(255 255 255 / 0.18)";
+
   const ring = document.createElement("span");
   ring.className =
-    "absolute inset-0 rounded-full shadow-[0_2px_8px_rgb(0_0_0/0.3)] transition-transform duration-150 group-hover/pin:scale-110";
+    "absolute inset-0 rounded-full transition-transform duration-200 group-hover/pin:scale-110";
   ring.style.background = stops.length
     ? `conic-gradient(${stops.join(", ")})`
     : HOME_ACCENT;
-  if (counts.home)
-    ring.style.boxShadow = `0 0 0 3px ${HOME_ACCENT}, 0 2px 8px rgb(0 0 0 / 0.3)`;
+  ring.style.setProperty(
+    "mask",
+    "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px))",
+  );
+  ring.style.setProperty(
+    "-webkit-mask",
+    "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px))",
+  );
 
   const face = document.createElement("span");
   face.className =
-    "bg-background relative flex items-center justify-center rounded-full";
-  face.style.width = `${size - 10}px`;
-  face.style.height = `${size - 10}px`;
+    "relative flex items-center justify-center rounded-full shadow-[0_4px_14px_rgb(0_0_0/0.35)] backdrop-blur-sm";
+  face.style.width = `${size - 6}px`;
+  face.style.height = `${size - 6}px`;
+  face.style.background = "rgb(12 18 28 / 0.78)";
   const core = document.createElement("span");
-  core.className = "bg-foreground/70 size-1.5 rounded-full";
+  core.className = "size-1.5 rounded-full bg-white";
   face.append(core);
 
-  element.append(ring, face, hoverLabel(clusterLabel(counts)));
+  element.append(halo, face, ring, hoverLabel(clusterLabel(counts)));
   return element;
 }
 

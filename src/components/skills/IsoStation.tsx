@@ -166,12 +166,158 @@ const FLOWS: { id: PartId; d: string }[] = [
   },
 ];
 
+/** Where the drone sits when it is not flying, in grid units. */
+const REST: [number, number, number] = [2.2, 5.4, 4];
+const RESTING = `translate(${(iso(...REST)[0] - iso(3.2, 4, 4.6)[0]).toFixed(1)} ${(iso(...REST)[1] - iso(3.2, 4, 4.6)[1]).toFixed(1)})`;
+
+/** Lawnmower legs over the field, in grid units. */
+const LEGS: [number, number][] = [1.2, 2.6, 4.0, 5.4].flatMap((y, i) =>
+  i % 2
+    ? ([
+        [6, y],
+        [1, y],
+      ] as [number, number][])
+    : ([
+        [1, y],
+        [6, y],
+      ] as [number, number][]),
+);
+
+/** Moves the square of ground the camera sees under the drone. */
+function footprint(
+  node: SVGPolygonElement | null,
+  x: number,
+  y: number,
+  on: boolean,
+) {
+  if (!node) return;
+  node.style.opacity = on ? "1" : "0";
+  node.setAttribute(
+    "points",
+    poly([
+      [x - 0.9, y - 0.7, 0],
+      [x + 0.9, y - 0.7, 0],
+      [x + 0.9, y + 0.7, 0],
+      [x - 0.9, y + 0.7, 0],
+    ]),
+  );
+}
+
+/** The ground path the drone covers, for the painted swath. */
+const SWATH = LEGS.map(([x, y], i) => `${i ? "L" : "M"}${pt(x, y, 0.02)}`).join(
+  " ",
+);
+
+/** The three layers a survey leaves behind, bottom to top. */
+const LAYERS = [
+  { id: "ortho", label: "Orthomosaic", z: 1.3 },
+  { id: "health", label: "Crop health", z: 2.6 },
+  { id: "dem", label: "Elevation", z: 3.9 },
+] as const;
+
+const HEALTH_TONES = [
+  0.5, 0.18, 0.34, 0.62, 0.26, 0.7, 0.42, 0.2, 0.58, 0.3, 0.74, 0.46, 0.22,
+  0.52, 0.38, 0.66,
+];
+
+function LayerPlane({
+  id,
+  label,
+  z,
+  amount,
+}: {
+  id: (typeof LAYERS)[number]["id"];
+  label: string;
+  z: number;
+  amount: number;
+}) {
+  if (amount <= 0.001) return null;
+  const rise = z * amount;
+  const plane: [number, number, number][] = [
+    [0.1, 0.1, rise],
+    [6.9, 0.1, rise],
+    [6.9, 6.9, rise],
+    [0.1, 6.9, rise],
+  ];
+  const detail: React.ReactNode[] = [];
+  if (id === "health") {
+    for (let i = 0; i < 16; i++) {
+      const cx = 0.1 + (i % 4) * 1.7;
+      const cy = 0.1 + Math.floor(i / 4) * 1.7;
+      detail.push(
+        <polygon
+          key={i}
+          points={poly([
+            [cx, cy, rise],
+            [cx + 1.7, cy, rise],
+            [cx + 1.7, cy + 1.7, rise],
+            [cx, cy + 1.7, rise],
+          ])}
+          style={{
+            fill: `hsl(var(--accent-ink) / ${HEALTH_TONES[i]})`,
+            strokeWidth: 0,
+          }}
+        />,
+      );
+    }
+  }
+  if (id === "dem") {
+    [0.9, 1.9, 2.8].forEach((inset, i) =>
+      detail.push(
+        <polygon
+          key={i}
+          points={poly([
+            [0.1 + inset, 0.1 + inset, rise],
+            [6.9 - inset * 0.8, 0.1 + inset, rise],
+            [6.9 - inset * 0.8, 6.9 - inset * 1.1, rise],
+            [0.1 + inset, 6.9 - inset * 1.1, rise],
+          ])}
+          style={{ fill: "none", strokeDasharray: "4 3" }}
+        />,
+      ),
+    );
+  }
+  if (id === "ortho") {
+    for (let i = 0; i < 7; i++) {
+      const y = 0.5 + i;
+      detail.push(
+        <line
+          key={i}
+          x1={iso(0.3, y, rise)[0]}
+          y1={iso(0.3, y, rise)[1]}
+          x2={iso(6.7, y, rise)[0]}
+          y2={iso(6.7, y, rise)[1]}
+          className="iso-row"
+        />,
+      );
+    }
+  }
+  const [lx, ly] = iso(6.9, 0.1, rise);
+  return (
+    <g style={{ opacity: amount }}>
+      <polygon points={poly(plane)} style={{ fill: "hsl(var(--card) / 0.78)" }} />
+      {detail}
+      <text x={lx + 10} y={ly + 3} className="iso-label">
+        {label}
+      </text>
+    </g>
+  );
+}
+
 export default function IsoStation() {
   const [now, setNow] = useState<Date | null>(null);
   const [active, setActive] = useState<PartId | null>(null);
   const [flying, setFlying] = useState(false);
+  // Survey progress: how much of the field is covered, and how far each GIS
+  // layer has risen out of it (0 to 1).
+  const [survey, setSurvey] = useState({
+    covered: 0,
+    layers: [0, 0, 0],
+    fade: 1,
+  });
   const flowRefs = useRef<Partial<Record<PartId, SVGPathElement | null>>>({});
   const droneRef = useRef<SVGGElement>(null);
+  const footprintRef = useRef<SVGPolygonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   useSpringTilt(stageRef, { max: 6, asVariables: true });
   const rates = useRef<Record<PartId, number>>({
@@ -250,39 +396,88 @@ export default function IsoStation() {
     };
   }, []);
 
-  // A survey: the drone runs lawnmower lines over the field, then lands.
+  // A survey: the drone lifts off, runs lawnmower lines over the field with
+  // its footprint painting the covered ground, returns to its perch, and the
+  // GIS layers it made (orthomosaic, crop health, elevation) rise out of the
+  // field one after another, hold, and fade.
   useEffect(() => {
     const drone = droneRef.current;
     if (!flying || !drone) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const timer = window.setTimeout(() => setFlying(false), 2500);
+      setSurvey({ covered: 1, layers: [1, 1, 1], fade: 1 });
+      const timer = window.setTimeout(() => {
+        setSurvey({ covered: 0, layers: [0, 0, 0], fade: 1 });
+        setFlying(false);
+      }, 3500);
       return () => window.clearTimeout(timer);
     }
-    const lines = [1.2, 2.6, 4.0, 5.4];
-    const legs: [number, number][] = [];
-    lines.forEach((y, i) => {
-      legs.push(i % 2 ? [6, y] : [1, y]);
-      legs.push(i % 2 ? [1, y] : [6, y]);
-    });
-    const start = performance.now();
-    const duration = 7000;
-    let raf = 0;
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / duration);
-      const f = p * (legs.length - 1);
-      const i = Math.min(legs.length - 2, Math.floor(f));
-      const k = f - i;
-      const x = legs[i][0] + (legs[i + 1][0] - legs[i][0]) * k;
-      const y = legs[i][1] + (legs[i + 1][1] - legs[i][1]) * k;
-      const [sx, sy] = iso(x, y, 4.6);
-      const [hx, hy] = iso(3.2, 4, 4.6);
+    const rest = REST;
+    const legs = LEGS;
+    const smooth = (v: number) => {
+      const k = Math.min(1, Math.max(0, v));
+      return k * k * (3 - 2 * k);
+    };
+    const [hx, hy] = iso(3.2, 4, 4.6);
+    const place = (x: number, y: number, z: number) => {
+      const [sx, sy] = iso(x, y, z);
       drone.setAttribute(
         "transform",
         `translate(${(sx - hx).toFixed(1)} ${(sy - hy).toFixed(1)})`,
       );
-      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    const TAKEOFF = 900;
+    const RUN = 6000;
+    const RETURN = 1000;
+    const base = TAKEOFF + RUN;
+    const LAYER_AT = [base + 300, base + 1300, base + 2300];
+    const RISE = 1100;
+    const HOLD_UNTIL = LAYER_AT[2] + RISE + 2200;
+    const END = HOLD_UNTIL + 1100;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const ms = t - start;
+      let x: number;
+      let y: number;
+      let z: number;
+      let covered = 0;
+      if (ms < TAKEOFF) {
+        const k = smooth(ms / TAKEOFF);
+        x = rest[0] + (legs[0][0] - rest[0]) * k;
+        y = rest[1] + (legs[0][1] - rest[1]) * k;
+        z = rest[2] + (4.6 - rest[2]) * k;
+      } else if (ms < base) {
+        const p = (ms - TAKEOFF) / RUN;
+        const f = p * (legs.length - 1);
+        const i = Math.min(legs.length - 2, Math.floor(f));
+        const k = smooth(f - i);
+        x = legs[i][0] + (legs[i + 1][0] - legs[i][0]) * k;
+        y = legs[i][1] + (legs[i + 1][1] - legs[i][1]) * k;
+        z = 4.6;
+        covered = p;
+      } else {
+        const k = smooth((ms - base) / RETURN);
+        const last = legs[legs.length - 1];
+        x = last[0] + (rest[0] - last[0]) * k;
+        y = last[1] + (rest[1] - last[1]) * k;
+        z = 4.6 + (rest[2] - 4.6) * k;
+        covered = 1;
+      }
+      place(x, y, z);
+      footprint(
+        footprintRef.current,
+        x,
+        y,
+        ms > TAKEOFF * 0.6 && ms < base + 300,
+      );
+      const layers = LAYER_AT.map((at) => smooth((ms - at) / RISE));
+      const fade =
+        ms < HOLD_UNTIL ? 1 : 1 - smooth((ms - HOLD_UNTIL) / (END - HOLD_UNTIL));
+      setSurvey({ covered, layers, fade });
+      if (ms < END) raf = requestAnimationFrame(tick);
       else {
-        drone.setAttribute("transform", "");
+        drone.setAttribute("transform", RESTING);
+        setSurvey({ covered: 0, layers: [0, 0, 0], fade: 1 });
         setFlying(false);
       }
     };
@@ -311,14 +506,6 @@ export default function IsoStation() {
       />
     );
   };
-
-  const time = now
-    ? new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Asia/Kolkata",
-      }).format(now)
-    : "--:--";
 
   const part = (id: PartId, children: React.ReactNode) => (
     <g
@@ -434,41 +621,46 @@ export default function IsoStation() {
             </>,
           )}
 
+          {/* the strip of field the drone has covered, and what it sees now */}
+          <path
+            d={SWATH}
+            pathLength={1}
+            className="iso-swath"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1 - survey.covered }}
+          />
+          <polygon ref={footprintRef} points="" className="iso-footprint" />
+
           {part(
             "drone",
-            <g
-              transform={`translate(${(iso(2.2, 5.4, 4)[0] - iso(3.2, 4, 4.6)[0]).toFixed(1)} ${(iso(2.2, 5.4, 4)[1] - iso(3.2, 4, 4.6)[1]).toFixed(1)})`}
-            >
-              <g ref={droneRef}>
-                <line
-                  x1={iso(2.6, 3.4, 4.6)[0]}
-                  y1={iso(2.6, 3.4, 4.6)[1]}
-                  x2={iso(3.8, 4.6, 4.6)[0]}
-                  y2={iso(3.8, 4.6, 4.6)[1]}
+            <g ref={droneRef} transform={RESTING}>
+              <line
+                x1={iso(2.6, 3.4, 4.6)[0]}
+                y1={iso(2.6, 3.4, 4.6)[1]}
+                x2={iso(3.8, 4.6, 4.6)[0]}
+                y2={iso(3.8, 4.6, 4.6)[1]}
+              />
+              <line
+                x1={iso(3.8, 3.4, 4.6)[0]}
+                y1={iso(3.8, 3.4, 4.6)[1]}
+                x2={iso(2.6, 4.6, 4.6)[0]}
+                y2={iso(2.6, 4.6, 4.6)[1]}
+              />
+              {[
+                [2.6, 3.4],
+                [3.8, 3.4],
+                [3.8, 4.6],
+                [2.6, 4.6],
+              ].map(([x, y]) => (
+                <ellipse
+                  key={`${x}-${y}`}
+                  cx={iso(x, y, 4.6)[0]}
+                  cy={iso(x, y, 4.6)[1]}
+                  rx="9"
+                  ry="5"
+                  className="iso-rotor"
                 />
-                <line
-                  x1={iso(3.8, 3.4, 4.6)[0]}
-                  y1={iso(3.8, 3.4, 4.6)[1]}
-                  x2={iso(2.6, 4.6, 4.6)[0]}
-                  y2={iso(2.6, 4.6, 4.6)[1]}
-                />
-                {[
-                  [2.6, 3.4],
-                  [3.8, 3.4],
-                  [3.8, 4.6],
-                  [2.6, 4.6],
-                ].map(([x, y]) => (
-                  <ellipse
-                    key={`${x}-${y}`}
-                    cx={iso(x, y, 4.6)[0]}
-                    cy={iso(x, y, 4.6)[1]}
-                    rx="9"
-                    ry="5"
-                    className="iso-rotor"
-                  />
-                ))}
-                <Box x={3} y={3.8} z={4.45} w={0.4} d={0.4} h={0.25} />
-              </g>
+              ))}
+              <Box x={3} y={3.8} z={4.45} w={0.4} d={0.4} h={0.25} />
             </g>,
           )}
 
@@ -525,6 +717,12 @@ export default function IsoStation() {
             </>,
           )}
 
+          <g style={{ opacity: survey.fade }} aria-hidden>
+            {LAYERS.map((layer, i) => (
+              <LayerPlane key={layer.id} {...layer} amount={survey.layers[i]} />
+            ))}
+          </g>
+
           {/* the sun's bearing, a small mark at the plate's edge */}
           {day &&
             (() => {
@@ -538,18 +736,6 @@ export default function IsoStation() {
             })()}
         </svg>
 
-        <div className="glass relative order-first m-3 mb-0 flex w-fit flex-col gap-0.5 rounded-[14px] px-3.5 py-2.5 sm:absolute sm:top-4 sm:left-4 sm:m-0">
-          <span className="font-mono text-xs tabular-nums">
-            Roorkee {time} IST
-          </span>
-          <span className="text-muted-foreground text-xs">
-            {now
-              ? day
-                ? `Sun ${Math.round(sun.altitude)}° up, the camera is taking frames`
-                : "Night: the camera rests, the weather station keeps logging"
-              : "Reading the clock"}
-          </span>
-        </div>
       </div>
 
       {/* Every part, with the tools behind it. Pointing at a row lights the

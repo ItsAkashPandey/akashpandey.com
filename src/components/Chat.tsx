@@ -37,9 +37,7 @@ function ChatPanelFallback() {
 
 /**
  * The Kasi window. The header button and the home page's prompt open it; it
- * closes from the header, its own title bar or Escape. It no longer closes on
- * any click outside it, which also swallowed the header's own close click and
- * shut the chat whenever someone selected text or used the map.
+ * closes from the header, its own title bar, Escape or a press outside it.
  */
 export default function Chat() {
   const { isOpen, setIsOpen } = useChatbot();
@@ -60,8 +58,21 @@ export default function Chat() {
         setIsOpen(false);
       }
     };
+    // A press outside the window minimises it. The toggles open the chat
+    // themselves, so they are left alone.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || !target.isConnected) return;
+      if (rootRef.current?.contains(target)) return;
+      if (target.closest("[data-kasi-toggle], [role=dialog]")) return;
+      setIsOpen(false);
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [isOpen, setIsOpen]);
 
   return (

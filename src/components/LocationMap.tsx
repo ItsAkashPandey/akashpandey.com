@@ -595,7 +595,7 @@ export default function LocationMap({ data }: { data: MapData }) {
           be capped at the map's height (globals.css). */}
       <div
         onClick={onClick}
-        className="group bg-muted [container-type:size] relative isolate h-[26rem] overflow-hidden sm:h-[38rem]"
+        className="group [container-type:size] relative isolate h-[26rem] overflow-hidden sm:h-[40rem]"
       >
         <div
           ref={containerRef}

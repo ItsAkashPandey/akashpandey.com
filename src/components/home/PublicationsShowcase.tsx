@@ -25,7 +25,7 @@ export default function PublicationsShowcase() {
           <li key={paper.id}>
             <Link
               href={publicationHref(paper.slug)}
-              className="group grid h-full grid-cols-[96px_minmax(0,1fr)] items-start gap-4 rounded-[18px] sm:flex sm:flex-col sm:gap-5"
+              className="group grid h-full grid-cols-[132px_minmax(0,1fr)] items-start gap-4 rounded-[18px] sm:flex sm:flex-col sm:gap-5"
             >
               <div className="sheet rounded-[12px] sm:rounded-[16px]">
                 <div className="sheet-top bg-card grid aspect-[4/3] place-items-center overflow-hidden rounded-[12px] p-1.5 sm:rounded-[16px] sm:p-3 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.1),var(--e-1)] dark:bg-white">

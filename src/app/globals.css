@@ -573,15 +573,41 @@
      only the earth stands out. */
   .map-frame {
     overflow: hidden;
-    border-radius: 24px;
-    background: radial-gradient(
-      closest-side,
-      hsl(var(--muted)) 0%,
-      hsl(var(--background)) 100%
-    );
+    border-radius: 28px;
+    isolation: isolate;
+    /* Deep space with a few stars, so the earth is the only bright thing. */
+    background:
+      radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.8), transparent),
+      radial-gradient(1px 1px at 78% 14%, rgb(255 255 255 / 0.6), transparent),
+      radial-gradient(1.5px 1.5px at 88% 68%, rgb(255 255 255 / 0.7), transparent),
+      radial-gradient(1px 1px at 22% 80%, rgb(255 255 255 / 0.55), transparent),
+      radial-gradient(1px 1px at 55% 90%, rgb(255 255 255 / 0.5), transparent),
+      radial-gradient(1px 1px at 40% 10%, rgb(255 255 255 / 0.5), transparent),
+      radial-gradient(1px 1px at 94% 36%, rgb(255 255 255 / 0.45), transparent),
+      radial-gradient(1px 1px at 6% 56%, rgb(255 255 255 / 0.45), transparent),
+      radial-gradient(
+        ellipse 70% 90% at 50% 50%,
+        #14233a 0%,
+        #0a1220 60%,
+        #060a13 100%
+      );
     box-shadow:
-      0 0 0 0.5px hsl(var(--foreground) / 0.12),
-      var(--e-2);
+      0 0 0 0.5px hsl(var(--foreground) / 0.18),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      var(--e-3);
+  }
+
+  /* Controls become small glass pieces on the dark frame. */
+  .map-frame .maplibregl-ctrl-group,
+  .map-frame .map-ctrl-group {
+    background: rgb(16 24 38 / 0.62);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.16),
+      0 8px 24px rgb(0 0 0 / 0.35);
+    color: #e8eef8;
   }
 
   .map-frame > div {
@@ -1432,6 +1458,28 @@
   fill: hsl(var(--card) / 0.6);
 }
 
+.iso .iso-swath {
+  fill: none;
+  stroke: hsl(var(--accent-ink) / 0.22);
+  stroke-width: 15;
+  stroke-linejoin: round;
+}
+
+.iso .iso-footprint {
+  fill: hsl(var(--accent-ink) / 0.16);
+  stroke: hsl(var(--accent-ink) / 0.7);
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+.iso .iso-label {
+  fill: hsl(var(--muted-foreground));
+  stroke: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
 .iso .iso-sun {
   fill: hsl(var(--accent-warm) / 0.25);
   stroke: hsl(var(--accent-warm));
@@ -1981,4 +2029,34 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* ------------------------------------------------------------ admin chrome */
+.admin-btn {
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 12px;
+  padding: 0 0.9rem;
+  font-size: 13px;
+  font-weight: 500;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 0.5px hsl(var(--foreground) / 0.14);
+  transition:
+    background-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.admin-btn:hover:not(:disabled) {
+  background: hsl(var(--foreground) / 0.05);
+}
+
+.admin-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.admin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

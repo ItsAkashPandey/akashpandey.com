@@ -4,12 +4,12 @@ const ITEMS = [
   { label: "Work", color: "hsl(var(--experience-accent))" },
 ];
 
-/** What the pin colours mean. Sits under the map, not on top of it. */
+/** What the pin colours mean, as a glass chip on the map. */
 export default function MapLegend() {
   return (
     <ul
       aria-label="Map legend"
-      className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-xs"
+      className="pointer-events-none absolute bottom-3 left-3 z-30 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-full bg-[rgb(16_24_38/0.62)] px-4 py-2 text-xs text-white/85 shadow-[0_0_0_0.5px_rgb(255_255_255/0.16),0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-xl"
     >
       {ITEMS.map((item) => (
         <li key={item.label} className="inline-flex items-center gap-1.5">
@@ -27,15 +27,6 @@ export default function MapLegend() {
           className="border-warm size-3 rounded-full border-2 bg-transparent"
         />
         Akash
-      </li>
-      <li className="inline-flex items-center gap-1.5">
-        <span
-          aria-hidden
-          className="bg-background ring-ink/40 inline-flex size-4 items-center justify-center rounded-full ring-2"
-        >
-          <span className="bg-ink/60 size-1.5 rounded-full" />
-        </span>
-        Several places, select to zoom in
       </li>
     </ul>
   );

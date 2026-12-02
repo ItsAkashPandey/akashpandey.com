@@ -7,76 +7,116 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const QUESTION = "Where has Akash put up PhenoCams?";
-const ANSWER =
-  "Two stations so far: a PhenoMet station at KVK Dhanauri near Haridwar in November 2023, on a rice and wheat farm, and one in the pine and oak forest at Sitlakhet, Almora, in February 2026. In 2025 he also visited Kashmir to pick sites for more.";
-const LINKS = [
+type Exchange = {
+  question: string;
+  answer: string;
+  links: { label: string; href: string }[];
+};
+
+const EXCHANGES: Exchange[] = [
   {
-    label: "KVK Dhanauri, 2023",
-    href: "/activities/phenocam-installation-kvk-2023",
+    question: "Where has Akash put up PhenoCams?",
+    answer:
+      "Two stations so far: a PhenoMet station at KVK Dhanauri near Haridwar in November 2023, and one in the pine and oak forest at Sitlakhet, Almora, in February 2026.",
+    links: [
+      {
+        label: "KVK Dhanauri, 2023",
+        href: "/activities/phenocam-installation-kvk-2023",
+      },
+      { label: "Almora, 2026", href: "/activities/almora-phenomet-2026" },
+    ],
   },
-  { label: "Almora, 2026", href: "/activities/almora-phenomet-2026" },
   {
-    label: "Kashmir site visit",
-    href: "/activities/kashmir-phenocam-sites-2025",
+    question: "Which drones does he fly?",
+    answer:
+      "The IdeaForge Q6, the Trinity F90+ fixed wing, a DJI Matrice 100 and an agri-spray drone, with Pix4D to turn the images into maps.",
+    links: [
+      { label: "IdeaForge Q6", href: "/skills#ideaforge-q6" },
+      { label: "Trinity F90+", href: "/skills#trinity-f90" },
+      { label: "DJI Matrice 100", href: "/skills#dji-matrice-100" },
+    ],
+  },
+  {
+    question: "What is his latest paper?",
+    answer:
+      "A 2026 paper in Ecological Informatics that checks PlanetScope and Sentinel-2 wheat phenology against an infrared PhenoCam and field observations.",
+    links: [
+      {
+        label: "Wheat phenology, 2026",
+        href: "/publications/wheat-phenology-phenocam-2026",
+      },
+    ],
   },
 ];
 
 type Beat = "rest" | "typing" | "sent" | "thinking" | "answering" | "done";
 
+const TYPE_MS = 16;
+const SENT_AT = 150;
+const THINK_MS = 450;
+const WRITE_MS = 1300;
+const HOLD_MS = 1100;
+
 /**
- * A faux Kasi window that plays one exchange: the cursor types a question,
- * the orb thinks, the answer streams in and its links light up. The payoff
- * frame is the resting state, so anyone who never presses play still sees
- * the whole answer, and the payoff also holds the window's height, so nothing
- * below it moves while it plays. It runs on its own: it plays when it comes
- * into view, waits while it is off screen, and plays again each time it
- * comes back after finishing. Clicking the window opens the real Kasi. Every
- * string is taken from the activities on this site.
+ * A faux Kasi window that plays a few quick exchanges in a row: the cursor
+ * types a question, the orb thinks, the answer streams in and its links
+ * light up, then the next question starts. It loops while it is on screen
+ * and waits while it is off screen. The longest exchange sets the window's
+ * height, so nothing below it moves. Clicking the window opens the real
+ * Kasi. Every string is taken from this site.
  */
 export default function KasiDemo() {
   const { setIsOpen } = useChatbot();
   const rootRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
   const [beat, setBeat] = useState<Beat>("done");
-  const [typed, setTyped] = useState(QUESTION.length);
-  const [shown, setShown] = useState(ANSWER.length);
+  const [typed, setTyped] = useState(EXCHANGES[0].question.length);
+  const [shown, setShown] = useState(EXCHANGES[0].answer.length);
   const [running, setRunning] = useState(false);
-  const clock = useRef({ t: 0, last: 0, raf: 0, started: false, done: false });
+  const clock = useRef({ t: 0, last: 0, raf: 0, index: 0 });
+  const { question, answer, links } = EXCHANGES[index];
 
-  // One timeline in ms; the beat and the typed counts are pure functions of t.
+  // One timeline per exchange in ms; the beat and the counts are pure
+  // functions of t. At the end it moves to the next exchange.
   useEffect(() => {
     if (!running) return;
     const c = clock.current;
     const step = (now: number) => {
-      c.t += c.last ? now - c.last : 0;
+      c.t += c.last ? Math.min(now - c.last, 64) : 0;
       c.last = now;
       const t = c.t;
-      if (t < 200) {
+      const ex = EXCHANGES[c.index];
+      const typeEnd = 150 + ex.question.length * TYPE_MS;
+      const sentEnd = typeEnd + SENT_AT;
+      const thinkEnd = sentEnd + THINK_MS;
+      const writeEnd = thinkEnd + WRITE_MS;
+      if (t < 150) {
         setBeat("rest");
         setTyped(0);
         setShown(0);
-      } else if (t < 1100) {
+      } else if (t < typeEnd) {
         setBeat("typing");
-        setTyped(Math.min(QUESTION.length, Math.floor((t - 200) / 26)));
-      } else if (t < 1300) {
+        setTyped(Math.floor((t - 150) / TYPE_MS));
+      } else if (t < sentEnd) {
         setBeat("sent");
-        setTyped(QUESTION.length);
-      } else if (t < 2200) {
+        setTyped(ex.question.length);
+      } else if (t < thinkEnd) {
         setBeat("thinking");
-      } else if (t < 5000) {
+      } else if (t < writeEnd) {
         setBeat("answering");
         setShown(
-          Math.min(
-            ANSWER.length,
-            Math.floor(((t - 2200) / 2800) * ANSWER.length),
-          ),
+          Math.floor(((t - thinkEnd) / WRITE_MS) * ex.answer.length),
         );
-      } else {
+      } else if (t < writeEnd + HOLD_MS) {
         setBeat("done");
-        setShown(ANSWER.length);
-        setRunning(false);
-        c.done = true;
-        return;
+        setShown(ex.answer.length);
+      } else {
+        c.index = (c.index + 1) % EXCHANGES.length;
+        c.t = 0;
+        setIndex(c.index);
+        setBeat("rest");
+        setTyped(0);
+        setShown(0);
       }
       c.raf = requestAnimationFrame(step);
     };
@@ -85,33 +125,15 @@ export default function KasiDemo() {
     return () => cancelAnimationFrame(c.raf);
   }, [running]);
 
-  // Starts when a quarter of it is on screen (with slack: a crossing can be
-  // reported as 0.2999 for a 0.3 threshold). Off screen it waits; back on
-  // screen it carries on, or starts over if it had finished. Reduced motion
-  // keeps the finished answer and never plays.
+  // Plays while at least a quarter of it is on screen. Reduced motion keeps
+  // the first exchange, finished, and never plays.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let away = true;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        const c = clock.current;
-        if (!entry.isIntersecting) {
-          away = true;
-          setRunning(false);
-          return;
-        }
-        if (!away || entry.intersectionRatio < 0.25) return;
-        away = false;
-        if (!c.started || c.done) {
-          c.t = 0;
-          c.done = false;
-        }
-        c.started = true;
-        setRunning(true);
-      },
-      { threshold: [0, 0.3, 0.6, 0.9] },
+      ([entry]) => setRunning(entry.isIntersecting && entry.intersectionRatio >= 0.25),
+      { threshold: [0, 0.25, 0.5] },
     );
     io.observe(root);
     return () => io.disconnect();
@@ -120,7 +142,12 @@ export default function KasiDemo() {
   const answerVisible = beat === "answering" || beat === "done";
   const questionSent = beat !== "rest" && beat !== "typing";
 
-  const answerBlock = (text: string, links: boolean, caret: boolean) => (
+  const answerBlock = (
+    text: string,
+    showLinks: boolean,
+    caret: boolean,
+    items = links,
+  ) => (
     <div className="flex max-w-[92%] flex-col gap-3">
       <p className="text-[15px] leading-relaxed">
         {text}
@@ -131,10 +158,10 @@ export default function KasiDemo() {
       <div
         className={cn(
           "flex flex-wrap gap-2 transition-opacity duration-300",
-          links ? "opacity-100" : "opacity-0",
+          showLinks ? "opacity-100" : "opacity-0",
         )}
       >
-        {LINKS.map((link) => (
+        {items.map((link) => (
           <span key={link.href} className="chip chip-accent">
             <MapPin className="size-3" aria-hidden />
             {link.label}
@@ -145,7 +172,7 @@ export default function KasiDemo() {
   );
   const questionBubble = (
     <p className="bg-foreground text-background ml-auto max-w-[80%] rounded-[16px] rounded-br-[6px] px-4 py-2.5 text-sm">
-      {QUESTION}
+      {question}
     </p>
   );
 
@@ -174,10 +201,17 @@ export default function KasiDemo() {
           </div>
           {/* Both layers share one cell; the invisible payoff sets the height. */}
           <div className="grid px-5 py-5" aria-hidden>
-            <div className="invisible col-start-1 row-start-1 flex flex-col gap-4">
-              {questionBubble}
-              {answerBlock(ANSWER, true, false)}
-            </div>
+            {EXCHANGES.map((ex) => (
+              <div
+                key={ex.question}
+                className="invisible col-start-1 row-start-1 flex flex-col gap-4"
+              >
+                <p className="ml-auto max-w-[80%] px-4 py-2.5 text-sm">
+                  {ex.question}
+                </p>
+                {answerBlock(ex.answer, true, false, ex.links)}
+              </div>
+            ))}
             <div className="col-start-1 row-start-1 flex flex-col gap-4">
               {questionSent && questionBubble}
               {beat === "thinking" && (
@@ -187,12 +221,12 @@ export default function KasiDemo() {
                     size={20}
                     className="text-foreground"
                   />
-                  Looking through the activities
+                  Looking through the site
                 </p>
               )}
               {answerVisible &&
                 answerBlock(
-                  ANSWER.slice(0, shown),
+                  answer.slice(0, shown),
                   beat === "done",
                   beat === "answering",
                 )}
@@ -202,7 +236,7 @@ export default function KasiDemo() {
             <div className="bg-muted text-foreground/80 flex h-11 min-w-0 flex-1 items-center rounded-[12px] px-3.5 text-sm">
               {beat === "typing" ? (
                 <span className="truncate">
-                  {QUESTION.slice(0, typed)}
+                  {question.slice(0, typed)}
                   <span className="bg-foreground/70 ml-px inline-block h-4 w-px translate-y-0.5" />
                 </span>
               ) : (
@@ -241,11 +275,11 @@ export default function KasiDemo() {
           </button>
         </div>
         <p className="sr-only" aria-live="polite">
-          {beat === "done" ? `Demo answer: ${ANSWER}` : ""}
+          {beat === "done" ? `Demo answer: ${answer}` : ""}
         </p>
       </div>
       <ul className="sr-only">
-        {LINKS.map((link) => (
+        {EXCHANGES.flatMap((ex) => ex.links).map((link) => (
           <li key={link.href}>
             <a href={link.href}>{link.label}</a>
           </li>

@@ -273,7 +273,30 @@ export async function POST(req: Request) {
       kind,
       error instanceof Error ? error.message : error,
     );
-    return errorResponse(kind);
+    // Every model is down or rate limited: answer from the site itself
+    // instead of an error, so the visitor still gets somewhere useful.
+    if (kind === "config") return errorResponse(kind);
+    const pages = knowledge.relevant
+      .slice(0, 4)
+      .map((activity) => `- [${activity.name}](/activities/${activity.slug})`);
+    const fallback = [
+      "My language model is not answering at the moment, so I can't write a proper reply. These pages are the closest match on the site:",
+      ...(pages.length
+        ? ["", ...pages]
+        : [
+            "",
+            "- [Publications](/publications)",
+            "- [Activities](/activities)",
+            "- [Skills and tools](/skills)",
+          ]),
+      "",
+      "Try me again in a minute, or write to Akash through [the contact form](/contact).",
+    ].join("\n");
+    upstream = {
+      first: fallback,
+      rest: (async function* () {})(),
+      model: () => "fallback:site-pages",
+    };
   }
 
   const encoder = new TextEncoder();

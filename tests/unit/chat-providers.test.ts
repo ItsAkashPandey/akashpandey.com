@@ -55,7 +55,7 @@ describe("chatAttempts", () => {
     expect(attempts.map((a) => `${a.provider.id}:${a.models[0]}`)).toEqual([
       "cerebras:qwen-3.8-27b",
       "cerebras:gpt-oss-120b",
-      "openrouter:google/gemma-4-31b-it:free",
+      "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
     ]);
     // OpenRouter falls back on its side and always ends with the free router.
     expect(attempts.at(-1)?.models.at(-1)).toBe("openrouter/free");

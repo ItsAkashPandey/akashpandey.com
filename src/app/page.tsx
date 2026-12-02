@@ -100,7 +100,7 @@ export default function Home() {
       {/* ------------------------------------------------------------ hero */}
       <section
         aria-labelledby="hero-heading"
-        className="grid items-center gap-12 pt-10 pb-16 sm:pt-14 lg:min-h-[calc(100svh-var(--header-h)-12px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8 lg:pt-6 lg:pb-12"
+        className="grid items-center gap-12 pt-10 pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8 lg:pt-10 lg:pb-14"
       >
         <div className="flex flex-col items-start gap-7">
           <h1 id="hero-heading" className="display">
@@ -136,6 +136,7 @@ export default function Home() {
         />
       </section>
 
+      <ContourBand seed={1} />
       {/* ------------------------------------------- experience, education */}
       <section
         id="experience"

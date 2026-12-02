@@ -38,13 +38,15 @@ type Provider = {
 
 /**
  * Free OpenRouter models (checked December 2026; the free list changes
- * every few weeks, and two of the September picks had been retired).
+ * every few weeks). The Gemma pair is often rate limited upstream, so the
+ * Nvidia models go first.
  * openrouter/free picks any free model that is up, so the chat still
  * answers when all of these are gone.
  */
 const OPENROUTER_FREE_MODELS = [
-  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
   "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
 ];
 
