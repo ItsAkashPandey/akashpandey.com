@@ -145,9 +145,11 @@ function DeckPhoto({
       onLoad={onLoad}
       className={cn(
         "pointer-events-none absolute inset-0 h-full w-full select-none",
-        !cached && "transition-opacity duration-500 ease-out",
+        !cached && !priority && "transition-opacity duration-500 ease-out",
         fit === "cover" ? "object-cover" : "object-contain",
-        loaded ? "opacity-100" : "opacity-0",
+        // The photo a page opens on shows as it arrives, without waiting for
+        // the script.
+        loaded || priority ? "opacity-100" : "opacity-0",
         imageClassName,
       )}
     />

@@ -1,8 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- pre-sized files from scripts/build-images.mjs and the 3D renders; next/image would re-encode them */
 import Icon3D from "@/components/fx/Icon3D";
 import NotFoundActions from "@/components/NotFoundActions";
+import { photoSrcSet } from "@/lib/photo";
+import { getPhoto } from "@/lib/photos";
 import Link from "next/link";
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 const piece = (
   x: number,
@@ -25,6 +30,7 @@ const piece = (
   }) as CSSProperties;
 
 export default function NotFound() {
+  const photo = getPhoto("/Almora_Phenocam_Installation/12.webp", false);
   return (
     <article className="page-shell">
       <section className="grid items-center gap-10 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-16">
@@ -68,8 +74,13 @@ export default function NotFound() {
             <div className="collage-piece" style={piece(10, 12, -3, 0, 44, { x: 6, y: 8, w: 62 })}>
               <span className="collage-sticker block">
                 <img
-                  src="/Almora_Phenocam_Installation/12.webp"
+                  src={photo.src}
+                  srcSet={photoSrcSet(photo) || undefined}
+                  sizes="(min-width: 1024px) 260px, 60vw"
                   alt=""
+                  // Next sends this page along with every other one; a lazy
+                  // image is not preloaded there.
+                  loading="lazy"
                   className="block aspect-[4/3] w-full object-cover"
                 />
                 <span className="collage-tape" />

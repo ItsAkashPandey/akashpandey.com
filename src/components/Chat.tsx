@@ -101,10 +101,8 @@ export default function Chat() {
             "kasi-divider transition-colors hover:no-underline [&>svg:last-child]:hidden",
             isOpen ? "border-b-[0.5px] px-5 py-3" : "h-[64px] px-3 py-2",
           )}
-          aria-label={
-            isOpen ? "Close Kasi" : "Open Kasi, Akash's portfolio guide"
-          }
         >
+          {isOpen && <span className="sr-only">Close</span>}
           <ChatHeader compact={!isOpen} />
         </AccordionTrigger>
         <AccordionContent

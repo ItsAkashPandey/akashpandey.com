@@ -45,8 +45,6 @@ logs/
 /public/_img/
 /.generated/
 
-# copied from node_modules by scripts/copy-maplibre-worker.mjs
-/public/maplibre/
 
 # test output
 /test-results/

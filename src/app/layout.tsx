@@ -36,7 +36,7 @@ const geistMono = Geist_Mono({
 });
 
 const description =
-  "Dr. Akash Kumar, geospatial researcher at IIT Roorkee: crop and vegetation phenology with PhenoCams, UAVs and satellite remote sensing, precision agriculture, and the Bhoomicam startup.";
+  "Dr. Akash Kumar (Akash Pandey) is a geospatial researcher at IIT Roorkee: crop phenology with PhenoCams, UAVs and satellites, and co-founder of Bhoomicam.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteData.url),
@@ -63,7 +63,6 @@ export const metadata: Metadata = {
     "Bhoomicam",
   ],
   alternates: {
-    canonical: "/",
     types: {
       "application/rss+xml": [
         { url: "/activities/feed.xml", title: "Activities · Dr. Akash Kumar" },

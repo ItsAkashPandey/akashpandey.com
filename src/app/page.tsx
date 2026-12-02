@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getActivityListItems } from "@/components/Activities";
 import PlacesGlobe, { type PlaceMoment } from "@/components/globe/PlacesGlobe";
 import HeroActions from "@/components/home/HeroActions";
@@ -88,6 +89,8 @@ function placesTour(): { data: GlobeData; moments: Record<string, PlaceMoment[]>
     moments,
   };
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   const { introduction, portraits } = homeContent;

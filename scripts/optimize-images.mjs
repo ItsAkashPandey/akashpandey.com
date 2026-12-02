@@ -74,8 +74,8 @@ async function optimizeSkillAssets() {
   }
 }
 
-// Generated output (pre-sized photos, the map worker) is left alone.
-const GENERATED = new Set(["_img", "maplibre"]);
+// Generated output (pre-sized photos, the globe's textures) is left alone.
+const GENERATED = new Set(["_img", "globe"]);
 
 async function walk(directory) {
   const entries = await fs.readdir(directory, { withFileTypes: true });

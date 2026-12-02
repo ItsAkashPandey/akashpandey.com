@@ -3,8 +3,8 @@ _Last updated: 3 December 2026_
 ## The short version
 
 This is a personal portfolio. It has no ads, marketing trackers or
-behavioural analytics. Kasi (the chat), the contact form, the map and the
-theme switch need a small amount of data to work, described below. Page speed
+behavioural analytics. Kasi (the chat), the contact form and the theme
+switch need a small amount of data to work, described below. Page speed
 is measured anonymously, without cookies.
 
 ## Kasi chat
@@ -51,17 +51,6 @@ the usual technical details of your browser to tell people from bots.
 To stop floods of messages, the site counts requests per IP address for a few
 minutes (in memory, or in an Upstash Redis store). The counts expire on their
 own and are not used for anything else.
-
-## Map
-
-MapLibre draws the map in your browser. Map tiles come from OpenFreeMap.
-Its servers receive the normal request
-details needed to send a tile, such as your IP address, browser and time.
-
-The distance feature can ask your browser for your location. If you allow it,
-your coordinates stay in the open tab: they are used to place your marker and
-measure the distance to Roorkee, and are never sent to my server, added to the
-chat logs or saved.
 
 ## Theme, page speed and server logs
 

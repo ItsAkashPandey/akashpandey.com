@@ -8,7 +8,7 @@
     "dev:lan": "node scripts/dev.mjs --lan",
     "images": "node scripts/build-images.mjs",
     "order-photos": "node scripts/order-photos.mjs",
-    "prebuild": "node scripts/build-images.mjs && node scripts/copy-maplibre-worker.mjs",
+    "prebuild": "node scripts/build-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -33,7 +33,6 @@
     "cmdk": "^1.1.1",
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",
-    "maplibre-gl": "^6.11.2",
     "next": "^16.3.6",
     "next-themes": "^0.4.6",
     "pg": "^8.18.0",
@@ -71,6 +70,7 @@
   },
   "overrides": {
     "postcss": "$postcss",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "postcss-selector-parser": "^6.1.5"
   }
 }

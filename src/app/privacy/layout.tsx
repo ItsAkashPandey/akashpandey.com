@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = sectionMetadata({
   title: "Privacy Policy",
   description:
-    "How this site handles Kasi chat messages, contact form messages, map location permission, and theme preferences.",
-  alternates: { canonical: "/privacy" },
-};
+    "How this site handles Kasi chat messages, contact form messages, spam limits, page speed numbers and theme preferences.",
+  path: "/privacy",
+  images: ["/opengraph-image"],
+});
 
 export default function PrivacyLayout({
   children,

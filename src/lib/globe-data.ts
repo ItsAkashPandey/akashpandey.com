@@ -10,6 +10,8 @@ export type GlobeItem = {
   category: MarkerCategory;
   /** The place's own name, e.g. "KVK Dhanauri, Haridwar". */
   place: string;
+  /** The key in places.json. */
+  placeId: string;
 };
 
 /** Everything in one city: one dot on the globe, one stop on the tour. */
@@ -82,7 +84,12 @@ export function buildGlobeData(): GlobeData {
       (stop.weight.get(point.place) ?? 0) + point.items.length,
     );
     for (const item of point.items) {
-      stop.items.push({ ...item, category: point.category, place: place.name });
+      stop.items.push({
+        ...item,
+        category: point.category,
+        place: place.name,
+        placeId: point.place,
+      });
     }
   }
 

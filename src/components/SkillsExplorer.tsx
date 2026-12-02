@@ -86,10 +86,10 @@ function ToolCard({
         <button
           type="button"
           onClick={() => onOpenPhotos(tool)}
-          aria-label={`${tool.name}: view photos`}
           className="press hover:bg-foreground/[0.035] focus-visible:outline-ring -mx-3 w-[calc(100%+1.5rem)] rounded-[16px] px-3 py-3 text-left transition-colors focus-visible:outline-2"
         >
           {body}
+          <span className="sr-only">View photos</span>
         </button>
       ) : (
         <div className="py-3">{body}</div>

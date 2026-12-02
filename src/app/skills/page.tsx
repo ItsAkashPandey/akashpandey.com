@@ -4,6 +4,7 @@ import SkillsExplorer, {
 } from "@/components/SkillsExplorer";
 import { getSkills } from "@/lib/content";
 import { getPhotos } from "@/lib/photos";
+import { breadcrumbSchema, jsonLdProps } from "@/lib/structured-data";
 
 export default function SkillsPage() {
   const categories: SkillCategoryView[] = getSkills().map((category) => ({
@@ -20,6 +21,14 @@ export default function SkillsPage() {
 
   return (
     <article className="page-shell relative gap-10">
+      <script
+        {...jsonLdProps(
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Skills", path: "/skills" },
+          ]),
+        )}
+      />
       <header className="page-heading">
         <h1 className="title">my skills.</h1>
       </header>

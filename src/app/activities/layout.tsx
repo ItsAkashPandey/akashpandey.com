@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = sectionMetadata({
   title: "Activities",
+  heading: "Fieldwork, Talks and Activities",
   description:
-    "Fieldwork, outreach, academic events, UAV mapping activities, and geospatial research highlights from Dr. Akash Kumar.",
-  alternates: { canonical: "/activities" },
-};
+    "Fieldwork, PhenoCam installations, UAV surveys, talks, conferences and farmer outreach by Dr. Akash Kumar, with photos and places, from 2022 to today.",
+  path: "/activities",
+});
 
 export default function ActivitiesLayout({
   children,

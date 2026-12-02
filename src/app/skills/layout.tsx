@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = sectionMetadata({
   title: "Skills",
+  heading: "Remote Sensing, UAV and GIS Skills",
   description:
     "Technical skills, instruments, software, and field tools used by Dr. Akash Kumar across UAVs, surveying, GIS, remote sensing, and civil engineering.",
-  alternates: { canonical: "/skills" },
-};
+  path: "/skills",
+});
 
 export default function SkillsLayout({
   children,

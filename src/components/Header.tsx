@@ -54,18 +54,18 @@ export default function Header() {
         <nav
           aria-label="Main"
           className={cn(
-            "glass flex h-14 items-center gap-2 rounded-[18px] pr-1.5 pl-3 transition-shadow duration-300 sm:pl-4",
+            "glass flex h-14 items-center gap-2 rounded-[18px] pr-1.5 pl-3 max-[359px]:gap-0 max-[359px]:pl-2 transition-shadow duration-300 sm:pl-4",
             !scrolled &&
               "shadow-[var(--glass-hi),var(--glass-ring),var(--e-1)]",
           )}
         >
           <Link
             href="/"
-            className="press group -ml-1 flex items-center gap-2.5 rounded-[10px] px-1 py-1"
+            className="press group -ml-1 flex items-center gap-2.5 rounded-[10px] px-1 py-1 max-[379px]:gap-1.5"
             aria-label="akash pandey, home"
           >
             <SiteMark className="transition-transform duration-300 ease-out group-hover:-rotate-6" />
-            <span className="headline text-[17px] leading-none whitespace-nowrap">
+            <span className="headline text-[17px] leading-none whitespace-nowrap max-[379px]:text-[15px]">
               akash pandey
             </span>
           </Link>

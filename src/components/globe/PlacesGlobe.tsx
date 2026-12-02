@@ -392,12 +392,12 @@ export default function PlacesGlobe({
             href={mapHref}
             className="link-ink inline-flex h-10 w-fit items-center gap-1 text-sm font-medium"
           >
-            See it on the map
+            See it on the globe
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         </div>
 
-        <ol className="mt-6 flex flex-wrap gap-1.5" aria-label="Places">
+        <ol className="mt-4 -ml-px flex flex-wrap" aria-label="Places">
           {stops.map((place, position) => (
             <li key={place.id}>
               <button
@@ -408,7 +408,7 @@ export default function PlacesGlobe({
                 }}
                 aria-current={position === index ? "true" : undefined}
                 aria-label={place.city}
-                className="place-dot press hit"
+                className="place-dot press"
               />
             </li>
           ))}

@@ -12,7 +12,7 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
       <span
         className={
           compact
-            ? "hidden min-w-0 flex-col items-start xl:flex"
+            ? "min-w-0 flex-col items-start max-xl:sr-only xl:flex"
             : "flex min-w-0 flex-col items-start"
         }
       >
@@ -25,7 +25,10 @@ export default function ChatHeader({ compact = false }: ChatHeaderProps) {
         >
           {compact ? "Ask Kasi" : "Kasi"}
         </span>
-        <span className="text-muted-foreground mt-1 truncate text-xs leading-none">
+        <span
+          aria-hidden
+          className="text-muted-foreground mt-1 truncate text-xs leading-none"
+        >
           {compact ? "Site guide" : "Akash's site guide"}
         </span>
       </span>

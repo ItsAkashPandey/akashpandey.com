@@ -154,6 +154,38 @@ export function publicationsSchema(publications: Publication[]) {
   };
 }
 
+/** What a section page is: a list of things, or how to get in touch. */
+export function pageSchema(
+  type: "CollectionPage" | "ContactPage",
+  name: string,
+  path: string,
+  items: { name: string; path: string }[] = [],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${SITE}${path}#page`,
+    url: `${SITE}${path}`,
+    name,
+    inLanguage: "en",
+    isPartOf: { "@id": `${SITE}/#website` },
+    about: { "@id": `${SITE}/#akash` },
+    ...(items.length
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: items.map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: item.name,
+              url: absolute(item.path),
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
 /** Home › Section › Page, for the trail search results show under the title. */
 export function breadcrumbSchema(trail: { name: string; path: string }[]) {
   return {

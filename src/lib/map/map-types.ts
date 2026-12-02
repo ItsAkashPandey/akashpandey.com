@@ -31,17 +31,3 @@ export type MapData = {
   home: { coordinates: LngLat; label: string };
   points: MapPoint[];
 };
-
-export const CATEGORY_LABELS: Record<
-  MarkerCategory,
-  { one: string; many: string; section: string }
-> = {
-  activity: { one: "activity", many: "activities", section: "Activities" },
-  education: { one: "programme", many: "programmes", section: "Education" },
-  experience: { one: "role", many: "roles", section: "Work" },
-};
-
-export function countLabel(category: MarkerCategory, count: number) {
-  const label = CATEGORY_LABELS[category];
-  return `${count} ${count === 1 ? label.one : label.many}`;
-}

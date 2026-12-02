@@ -1,12 +1,10 @@
 @config "../../tailwind.config.ts";
 @import "tailwindcss";
-/* In the base layer so the map styles further down can override it. */
-@import "maplibre-gl/dist/maplibre-gl.css" layer(base);
 
 /* ------------------------------------------------------------------------
    Tokens.
 
-   Colours stay as HSL triplets because the globe and the map read them with
+   Colours stay as HSL triplets because the home page globe reads them with
    getComputedStyle and parse them; the values themselves are a cool neutral
    scale (no cream), ink for text, and one chlorophyll green that marks every
    action, focus ring and data highlight. Real photos carry the rest of the
@@ -38,7 +36,6 @@
 
     --accent-ink: 153 64% 28%;
     --accent-warm: 24 72% 40%;
-    --map-accent: 153 64% 30%;
     --edge-accent: 222 12% 46%;
     --activity-accent: 341 68% 45%;
     --education-accent: 199 78% 34%;
@@ -126,7 +123,6 @@
 
     --accent-ink: 150 56% 58%;
     --accent-warm: 28 80% 62%;
-    --map-accent: 150 56% 58%;
     --edge-accent: 222 10% 66%;
     --activity-accent: 341 76% 68%;
     --education-accent: 199 80% 66%;
@@ -446,7 +442,7 @@
   }
 
   .header-icon-button {
-    @apply text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06] relative inline-flex size-10 items-center justify-center rounded-[10px];
+    @apply text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06] relative inline-flex size-10 items-center justify-center rounded-[10px] max-[359px]:size-9;
   }
 
   .header-icon-button::before {
@@ -568,298 +564,173 @@
     box-shadow: var(--glass-hi), var(--glass-ring), var(--e-2);
   }
 
-  /* -------------------------------------------------------------------- map */
-  .map-frame {
-    overflow: hidden;
-    border-radius: 24px;
+  /* ---------------------------------------------------------- contact globe */
+  .contact-globe {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
     isolation: isolate;
-    background: hsl(var(--card));
-    box-shadow:
-      0 0 0 0.5px hsl(var(--foreground) / 0.12),
-      var(--e-2);
   }
 
-  .map-frame .maplibregl-map {
-    background: #f5f6f7;
+  .contact-globe[data-dragging] {
+    cursor: grabbing;
   }
 
-  .dark .map-frame .maplibregl-map {
-    background: #1f242b;
-  }
-
-  .map-frame .maplibregl-ctrl-attrib {
-    background: hsl(var(--card) / 0.86);
-    color: hsl(var(--muted-foreground));
-    font-size: 11px;
-  }
-
-  .map-frame .maplibregl-ctrl-attrib a {
-    color: hsl(var(--foreground) / 0.85);
-    text-decoration: underline;
-    text-decoration-color: hsl(var(--foreground) / 0.35);
-    text-underline-offset: 2px;
-  }
-
-  .dark .map-frame .maplibregl-ctrl-attrib-button {
-    filter: invert(1);
-  }
-
-  /* Map popups are solid: blur over a moving map drops frames on phones. */
-  .map-frame .maplibregl-popup.map-popup .maplibregl-popup-content {
-    border-radius: 14px;
-    background: hsl(var(--popover));
-    color: hsl(var(--foreground));
-    box-shadow:
-      0 0 0 0.5px hsl(var(--foreground) / 0.12),
-      var(--e-3);
-    padding: 0;
-    width: 268px;
-    max-width: 80vw;
-  }
-
-  .map-frame .maplibregl-popup.map-popup .maplibregl-popup-tip {
-    border-top-color: hsl(var(--popover)) !important;
-    border-bottom-color: hsl(var(--popover)) !important;
-  }
-
-  .map-frame .maplibregl-popup.map-popup {
-    z-index: 35;
-  }
-
-  .map-frame .maplibregl-popup-close-button {
-    top: 6px;
-    right: 6px;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    font-size: 15px;
-    line-height: 1;
-    color: hsl(var(--muted-foreground));
-    transition:
-      background-color 0.12s ease,
-      color 0.12s ease;
-  }
-
-  .map-frame .maplibregl-popup-close-button:hover {
-    background: hsl(var(--foreground) / 0.08);
+  .globe-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
     color: hsl(var(--foreground));
   }
 
-  .map-popup-card {
-    display: flex;
-    flex-direction: column;
-    max-height: min(300px, calc(100cqh - 80px));
-    --popup-accent: var(--activity-accent);
+  .globe-pin[hidden] {
+    display: none;
   }
 
-  .map-popup-card[data-category="education"] {
-    --popup-accent: var(--education-accent);
-  }
-
-  .map-popup-card[data-category="experience"],
-  .map-popup-section[data-category="experience"] {
-    --popup-accent: var(--experience-accent);
-  }
-
-  .map-popup-section[data-category="activity"] {
-    --popup-accent: var(--activity-accent);
-  }
-
-  .map-popup-section[data-category="education"] {
-    --popup-accent: var(--education-accent);
-  }
-
-  .map-popup-card[data-category="mixed"] {
-    --popup-accent: var(--accent-ink);
-  }
-
-  .map-popup-section + .map-popup-section {
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 0.5px solid hsl(var(--foreground) / 0.12);
-  }
-
-  .map-popup-section > ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .map-popup-section-title {
-    display: flex;
-    justify-content: space-between;
-    margin: 2px 8px 2px;
-    font-size: 11px;
-    font-weight: 600;
-    color: hsl(var(--popup-accent));
-  }
-
-  .map-popup-home {
-    margin: 8px 12px 0;
-    font-size: 11px;
-    font-weight: 600;
-    color: hsl(var(--accent-warm));
-  }
-
-  .map-popup-site {
-    display: inline-flex;
-    align-self: center;
-    color: hsl(var(--muted-foreground));
-  }
-
-  .map-popup-site:hover,
-  .map-popup-site:focus-visible {
-    color: hsl(var(--popup-accent));
-  }
-
-  .map-popup-site svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  .map-popup-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 32px 8px 12px;
-    border-bottom: 0.5px solid hsl(var(--foreground) / 0.12);
-  }
-
-  .map-popup-place {
-    flex: 1;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: hsl(var(--foreground));
-    text-decoration: none;
-  }
-
-  a.map-popup-place:hover,
-  a.map-popup-place:focus-visible {
-    color: hsl(var(--popup-accent));
-    outline: none;
-  }
-
-  .map-popup-count {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    color: hsl(var(--popup-accent));
-  }
-
-  .map-popup-list {
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .map-popup-list li + li {
-    margin-top: 1px;
-  }
-
-  .map-popup-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-radius: 8px;
-    padding: 6px 8px;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  a.map-popup-row {
-    transition: background-color 0.12s ease;
-  }
-
-  a.map-popup-row:hover,
-  a.map-popup-row:focus-visible {
-    background: hsl(var(--popup-accent) / 0.1);
-    outline: none;
-  }
-
-  .map-popup-text {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .map-popup-name {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .map-popup-date {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: hsl(var(--muted-foreground));
-  }
-
-  .map-popup-list a svg {
-    flex-shrink: 0;
-    width: 12px;
-    height: 12px;
-    color: hsl(var(--popup-accent));
-    opacity: 0.7;
-  }
-
-  .map-popup-list::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .map-popup-list::-webkit-scrollbar-thumb {
-    background: hsl(var(--foreground) / 0.16);
+  /* The press area, larger than the dot. */
+  .globe-pin::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
     border-radius: 999px;
   }
 
-  /* The home pin's ring: a slow expanding ring, still under reduced motion. */
-  .marker-pulse {
-    opacity: 0.4;
+  .globe-pin-dot {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: hsl(var(--accent-ink));
+    box-shadow:
+      0 0 0 2px hsl(var(--card)),
+      0 1px 5px 1px rgb(8 12 18 / 0.32);
+    transition: transform 200ms var(--ease);
+  }
+
+  .globe-pin:hover .globe-pin-dot,
+  .globe-pin:focus-visible .globe-pin-dot {
+    transform: scale(1.3);
+  }
+
+  /* Several cities under one pin: a second line around it. */
+  .globe-pin[data-group="true"] .globe-pin-dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid hsl(var(--accent-ink) / 0.6);
+    border-radius: 999px;
+  }
+
+  .globe-pin-label {
+    position: absolute;
+    left: 13px;
+    top: 0;
+    transform: translateY(-50%);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    background: hsl(var(--popover));
+    box-shadow:
+      0 0 0 0.5px hsl(var(--foreground) / 0.12),
+      var(--e-1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+
+  .globe-pin:hover,
+  .globe-pin:focus-visible,
+  .globe-pin[data-selected="true"] {
+    z-index: 2;
+  }
+
+  .globe-pin:hover .globe-pin-label,
+  .globe-pin:focus-visible .globe-pin-label,
+  .globe-pin[data-selected="true"] .globe-pin-label {
+    opacity: 1;
+  }
+
+  .globe-pin:focus-visible {
+    outline: none;
+  }
+
+  .globe-pin:focus-visible::before {
+    outline: 2px solid hsl(var(--ring));
+  }
+
+  /* The chosen city's photo stands on its pin. */
+  .globe-pin-photo {
+    position: absolute;
+    left: -38px;
+    bottom: 20px;
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: hsl(var(--card));
+    padding: 3px;
+    box-shadow:
+      0 0 0 0.5px rgb(8 12 18 / 0.16),
+      0 10px 28px rgb(8 12 18 / 0.3);
+    transform-origin: 50% calc(100% + 20px);
+  }
+
+  .globe-pin-photo::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -15px;
+    width: 2px;
+    height: 15px;
+    margin-left: -1px;
+    background: hsl(var(--card));
+  }
+
+  .globe-pin-photo img {
+    width: 100%;
+    height: 100%;
+    border-radius: 17px;
+    object-fit: cover;
+  }
+
+  .globe-photo {
+    object-position: 50% 35%;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .marker-pulse {
-      animation: markerRing 2.8s var(--ease) infinite;
+    .globe-pin-photo {
+      animation: pin-photo 420ms var(--ease) both;
+    }
+
+    .globe-photo {
+      animation: photo-in 420ms var(--ease) both;
     }
   }
 
-  @keyframes markerRing {
-    0% {
-      transform: scale(0.9);
-      opacity: 0.5;
-    }
-    70%,
-    100% {
-      transform: scale(2.4);
+  @keyframes pin-photo {
+    from {
       opacity: 0;
+      transform: scale(0.6);
     }
   }
 
-  @media (max-width: 639px) {
-    .map-frame
-      .maplibregl-ctrl-attrib.maplibregl-compact
-      .maplibregl-ctrl-attrib-inner {
-      display: none !important;
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+      transform: scale(1.03);
     }
+  }
 
-    .map-frame
-      .maplibregl-ctrl-attrib.maplibregl-compact:focus-within
-      .maplibregl-ctrl-attrib-inner {
-      display: block !important;
-    }
+  .place-items {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
   }
 
   /* ------------------------------------------------------------------- Kasi */
@@ -1485,7 +1356,14 @@
 }
 
 .place-dot {
-  display: block;
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.place-dot::after {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 999px;
@@ -1495,11 +1373,11 @@
     background-color 200ms var(--ease);
 }
 
-.place-dot:hover {
+.place-dot:hover::after {
   background: hsl(var(--foreground) / 0.4);
 }
 
-.place-dot[aria-current="true"] {
+.place-dot[aria-current="true"]::after {
   width: 22px;
   background: hsl(var(--accent-ink));
 }

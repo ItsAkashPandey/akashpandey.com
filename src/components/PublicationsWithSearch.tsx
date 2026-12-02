@@ -323,9 +323,10 @@ export default function PublicationsWithSearch({
           </div>
         ) : (
           <div className="rows">
-            {filtered.map((pub) => (
+            {filtered.map((pub, index) => (
               <PublicationCard
                 key={pub.id}
+                priority={index === 0}
                 publication={pub}
                 query={filters.query.trim()}
               />
@@ -340,9 +341,11 @@ export default function PublicationsWithSearch({
 function PublicationCard({
   publication,
   query,
+  priority,
 }: {
   publication: PublicationListItem;
   query: string;
+  priority: boolean;
 }) {
   const typeConfig = typeStyles[publication.type];
   const venue = publicationVenue(publication);
@@ -454,6 +457,7 @@ function PublicationCard({
           <PublicationMediaPreview
             media={publication.media}
             title={publication.title}
+            priority={priority}
           />
         </div>
       )}
@@ -461,12 +465,14 @@ function PublicationCard({
   );
 }
 
-export function PublicationMediaPreview({
+function PublicationMediaPreview({
   media,
   title,
+  priority,
 }: {
   media: PublicationMediaItem[];
   title: string;
+  priority: boolean;
 }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -482,6 +488,7 @@ export function PublicationMediaPreview({
           sizes="(min-width: 640px) 344px, 288px"
           quality={88}
           fit="contain"
+          priority={priority}
           imageClassName="bg-white"
           stackSize={Math.min(3, media.length)}
           className="h-[216px] w-[288px] rounded-[18px] sm:h-[258px] sm:w-[344px]"

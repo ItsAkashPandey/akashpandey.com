@@ -190,7 +190,7 @@ function CollaboratorList({ text, query }: { text: string; query: string }) {
                       ? `${collaborator.label} on LinkedIn`
                       : `Search LinkedIn for ${collaborator.label}`
                   }
-                  className="text-foreground decoration-border hover:decoration-foreground inline-flex items-center gap-1 font-semibold underline decoration-1 underline-offset-4 transition-colors"
+                  className="text-foreground decoration-border hover:decoration-foreground inline-flex min-h-6 items-center gap-1 font-semibold underline decoration-1 underline-offset-4 transition-colors"
                 >
                   {name}
                   {collaborator.verified ? (

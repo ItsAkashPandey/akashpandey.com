@@ -243,7 +243,7 @@ export default function TimelineBar({
                     : "translate-y-[calc(-50%+18px)]",
                 isActive
                   ? "text-foreground"
-                  : "text-muted-foreground/70 hover:text-foreground",
+                  : "text-muted-foreground hover:text-foreground",
               )}
               style={{ top: `${year.start + 1}%` }}
             >

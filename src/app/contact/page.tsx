@@ -1,29 +1,26 @@
 import ContactForm from "@/components/ContactForm";
 import LocalTime from "@/components/contact/LocalTime";
-import ThinkingOrb from "@/components/fx/ThinkingOrb";
-import MapLegend from "@/components/map/MapLegend";
+import ContactGlobe from "@/components/globe/ContactGlobe";
 import Socials from "@/components/Socials";
-import { buildMapData } from "@/lib/map/map-data";
-import dynamic from "next/dynamic";
-import { preconnect, preloadModule } from "react-dom";
-
-const LocationMap = dynamic(() => import("@/components/LocationMap"), {
-  loading: () => (
-    <div className="bg-muted text-muted-foreground flex h-[29rem] w-full flex-col items-center justify-center gap-3 text-sm sm:h-[40rem] lg:h-[36rem]">
-      <ThinkingOrb variant="grid" size={64} className="text-foreground/60" />
-      Loading the map
-    </div>
-  ),
-});
+import { buildPlaceStops } from "@/lib/contact-globe";
+import {
+  breadcrumbSchema,
+  jsonLdProps,
+  pageSchema,
+} from "@/lib/structured-data";
 
 export default function ContactPage() {
-  // The map's own files, fetched while the page is still coming in.
-  preloadModule("/maplibre/maplibre-gl.mjs", { as: "script" });
-  preloadModule("/maplibre/maplibre-gl-shared.mjs", { as: "script" });
-  preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
-
   return (
     <article className="page-shell">
+      <script {...jsonLdProps(pageSchema("ContactPage", "Contact", "/contact"))} />
+      <script
+        {...jsonLdProps(
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Contact", path: "/contact" },
+          ]),
+        )}
+      />
       <header className="page-heading">
         <h1 className="title">contact me.</h1>
         <p className="page-lede">
@@ -61,15 +58,10 @@ export default function ContactPage() {
         aria-labelledby="map-heading"
         className="flex scroll-mt-24 flex-col gap-5 pt-8"
       >
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <h2 id="map-heading" className="section-title">
-            places
-          </h2>
-          <MapLegend />
-        </div>
-        <div className="map-frame relative">
-          <LocationMap data={buildMapData()} />
-        </div>
+        <h2 id="map-heading" className="section-title">
+          places
+        </h2>
+        <ContactGlobe stops={buildPlaceStops()} />
       </section>
     </article>
   );

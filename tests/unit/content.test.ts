@@ -46,7 +46,7 @@ describe("content data", () => {
   });
 });
 
-describe("contact map points", () => {
+describe("map points", () => {
   const data = buildMapData();
 
   it("puts every activity on the map exactly once", () => {

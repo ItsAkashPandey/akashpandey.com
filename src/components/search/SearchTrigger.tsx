@@ -64,14 +64,18 @@ export default function SearchTrigger() {
         // Start fetching the code as soon as a click looks likely.
         onPointerEnter={() => void loadPalette()}
         onFocus={() => void loadPalette()}
-        aria-label="Search the site"
         aria-keyshortcuts="Control+K Meta+K /"
         title="Search the site"
         className="header-icon-button relative w-auto gap-2 px-2 md:pr-2.5"
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden text-sm font-medium lg:inline">Search</span>
-        <kbd className="text-muted-foreground hidden rounded-[6px] px-1.5 py-px font-mono text-[11px] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.2)] lg:inline">
+        <span className="text-sm font-medium max-lg:sr-only">
+          Search<span className="sr-only"> the site</span>
+        </span>
+        <kbd
+          aria-hidden
+          className="text-muted-foreground hidden rounded-[6px] px-1.5 py-px font-mono text-[11px] shadow-[inset_0_0_0_0.5px_hsl(var(--foreground)/0.2)] lg:inline"
+        >
           {shortcut}
         </kbd>
       </Button>

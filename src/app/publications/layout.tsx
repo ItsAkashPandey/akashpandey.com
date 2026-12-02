@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = sectionMetadata({
   title: "Publications",
+  heading: "Publications on Phenology and Remote Sensing",
   description:
-    "Research publications by Dr. Akash Kumar in remote sensing, vegetation phenology, PhenoCam, UAV mapping, and geospatial analysis.",
-  alternates: { canonical: "/publications" },
-};
+    "Journal papers, book chapters and conference work by Dr. Akash Kumar on crop and vegetation phenology, PhenoCams, UAVs and satellite remote sensing.",
+  path: "/publications",
+});
 
 export default function PublicationsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <>{children}</>;
+  return children;
 }

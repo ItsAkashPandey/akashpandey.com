@@ -18,6 +18,5 @@ export default defineConfig([
     "next-env.d.ts",
     // generated or copied from node_modules
     "public/_img/**",
-    "public/maplibre/**",
   ]),
 ]);
